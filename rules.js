@@ -3,6 +3,7 @@ export const POINTS = { race: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], sprint: [8, 7
   short: [[.25, [6, 4, 3, 2, 1]], [.5, [13, 10, 8, 6, 5, 4, 3, 2, 1]], [.75, [19, 14, 12, 9, 8, 6, 5, 3, 2, 1]]] }; // below this share of the distance
 export const QUALIFYING = [{ name: 'Q1', min: 18, out: 6 }, { name: 'Q2', min: 15, out: 6 }, { name: 'Q3', min: 13, out: 0 }];
 export const TRACK_LIMITS = { warnAt: 3, penalty: 5 };     // 3rd strike: black and white flag. 4th and each one after: 5 s
+export const KIND = { away: .55, warnings: 5, penalty: 3, quali: .2 }; // the relaxed rules this game starts with: seconds off the road before it counts, warnings, and what comes after
 export const PIT = { limit: 80, small: 6, stop: 2.5 };     // km/h, km/h over that is still a small offence, seconds stationary
 export const ONE_TYPE = 30;                                // seconds added for using only one tyre type in a full race. The real sport disqualifies you
 export const JUMP_START = 5;                               // seconds, for a small movement before the lights go out

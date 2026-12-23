@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TEAMS, applyLivery, tyres } from './livery.js';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js';
 import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js';
 export { TEAMS };
 
@@ -197,14 +198,14 @@ export function buildCar() {
     metal: phys('Metal', { color: '#b9bec7', roughness: .25, metalness: 1 }),
     helmet: phys('Paint_Helmet', { map: painted('helmet', 2048, 1024).t, roughness: .22, metalness: .05, clearcoat: 1, clearcoatRoughness: .03 }),
     visor: phys('Visor', { map: painted('visor', 1024, 512).t, roughness: .07, metalness: .85, clearcoat: 1 }),
-    suit: phys('Suit', { map: painted('suit', 1024, 512).t, roughness: .88 }), glove: phys('Glove', { roughness: .72 }), belt: phys('Harness', { color: '#c62330', roughness: .8 }),
+    suit: phys('Suit', { roughness: .88 }), glove: phys('Glove', { roughness: .72 }), belt: phys('Harness', { color: '#c62330', roughness: .8 }),
     dash: phys('Display', { map: painted('dash', 1024, 600).t, roughness: .25 }), leds: phys('ShiftLights', { map: painted('leds', 1024, 72).t, roughness: .3 }), face: phys('WheelFace', { map: painted('face', 2048, 1321).t, roughness: .38, clearcoat: .8, clearcoatRoughness: .2 }),
     glassR: phys('MirrorGlass_R', { color: '#c9d2dc', roughness: .03, metalness: 1 }), glassL: phys('MirrorGlass_L', { color: '#c9d2dc', roughness: .03, metalness: 1 }),
     red: phys('Button_Red', { color: '#e8222c', roughness: .4 }), green: phys('Button_Green', { color: '#1fb455', roughness: .4 }), blue: phys('Button_Blue', { color: '#2b6cff', roughness: .4 }), white: phys('Button_White', { color: '#f1f3f5', roughness: .4 }), yellow: phys('Button_Yellow', { color: '#ffce1f', roughness: .4 }),
     light: phys('RainLight', { color: '#ff1a1a', emissive: '#ff1010', emissiveIntensity: 1.6 })
   };
   for (const k of ['dash', 'leds']) { M[k].emissive.set('#ffffff'); M[k].emissiveMap = M[k].map; M[k].emissiveIntensity = k === 'leds' ? 1.8 : .95; }
-  const car = new THREE.Group(); car.name = 'RaceCar';
+  suitCloth(M.suit); const car = new THREE.Group(); car.name = 'RaceCar';
   const parts = {};
   const part = (name, at = V(0, 0, 0), explode = V(0, 0, 0), parent = car) => {
     const o = new THREE.Group(); o.name = name; o.position.copy(at); o.userData = { home: at.toArray(), explode: explode.toArray() };
@@ -229,7 +230,7 @@ export function buildCar() {
   const shell = loft(chassisRows, { steps: 170, n: 72, hole });
   ch('chassis', shell); ch('chassis', edgeUV(skin([shrink(ringAt(chassisRows, 2.66), .02, .012), shrink(ringAt(chassisRows, 2.66), .7, .010), ringAt(chassisRows, 2.66)])));
   const right = shell.userData.rim, left = right.map(p => V(p.x, p.y, -p.z)).reverse(), loop = [...right, ...left];
-  const inner = [loop.map(p => V(p.x, p.y - .475, p.z * .9)), loop.map(p => V(p.x, p.y - .05, p.z * .96)), loop.map(p => V(p.x, p.y - .02, p.z * .97)), loop];
+  const inner = [loop.map(p => V(p.x, p.y - .475, p.z * 1.0)), loop.map(p => V(p.x, p.y - .06, p.z * 1.0)), loop.map(p => V(p.x, p.y - .02, p.z * .97)), loop];
   const well = skin(inner); { const ix = well.index.array; const n = well.attributes.normal; // make the well face inwards
     const probe = 60, pz = well.attributes.position.getZ(probe) * n.getZ(probe); if (pz > 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); } }
   { const ix = well.index.array, P = well.attributes.position, keep = []; // open the front wall so the legs can reach the pedals
@@ -261,15 +262,8 @@ export function buildCar() {
   ch('carbon', limb([V(-.30, .60, 0), V(-.275, .42, 0), V(-.17, .245, 0), V(.10, .212, 0), V(.19, .235, 0)], [.03, .035, .028, .016, .012], { up: V(1, 0, 0), flat: 5.6, seg: 40, n: 24 }));
   ch('carbon', limb([V(.60, .655, .15), V(.655, .668, 0), V(.60, .655, -.15)], [.020, .026, .020], { flat: 1.6, seg: 30 }));
 
-  // Driver: torso, legs, upper arms, harness, HANS collar
+  // Driver. One unbroken skin from the collar to the wrists and ankles, bent by bones that follow the steering and the pedals
   const dr = part('Driver', V(0, 0, 0), V(0, .56, 0)), D = parts.Driver;
-  dr('suit', limb([V(.01, .325, 0), V(-.088, .408, 0), V(-.175, .50, 0), V(-.165, .60, 0)], [.10, .118, .122, .075], { up: V(1, 0, 0), flat: 1.42, seg: 60, n: 36, fold: .0016 }));
-  dr.both('suit', new THREE.SphereGeometry(.064, 24, 16).translate(-.185, .535, .150), blob(-.055, .288, .082, .088, .080, .078));
-  dr.both('belt', limb([V(-.215, .655, .070), V(-.115, .628, .066), V(-.048, .555, .056), V(-.012, .475, .036), V(.006, .435, .012)], [.0045, .0045], { up: V(1, .7, 0), flat: 5, seg: 34, n: 12 }));
-  dr('metal', new THREE.CylinderGeometry(.024, .024, .014, 28).rotateZ(-Math.PI / 2 + .55).translate(.012, .432, 0));
-  dr('carbon', limb([V(-.045, .592, .092), V(-.13, .645, .105), V(-.225, .655, .06), V(-.245, .655, 0), V(-.225, .655, -.06), V(-.13, .645, -.105), V(-.045, .592, -.092)], [.011, .015, .016, .015, .011], { flat: 1.7, seg: 50 }));
-  dr('pad', limb([V(-.165, .57, 0), V(-.115, .67, 0)], [.066, .062], { up: V(1, 0, 0), n: 20 }));
-
   // Helmet: its own node so the head can turn, and so the driver's-eye camera can hide it
   const he = part('Helmet', V(-.10, .715, 0), V(0, .12, 0), D), AZ = 1.16, DY = .07, HB = .275;
   he('helmet', surf((u, v) => { const az = (u - .5) * 2 * Math.PI, t = v * 2.62, dy = Math.cos(t); return [headAt(az, dy), .5 - az / (2 * Math.PI), .5 + dy / 2]; }, 96, 60));
@@ -317,30 +311,17 @@ export function buildCar() {
   // Gloved hands. Built around the grip (origin = grip centre) with true finger proportions, and hinged on it.
   const GX = .1392;
   for (const m of [1, -1]) { const hn = part('Hand_' + (m > 0 ? 'R' : 'L'), V(0, 0, GX * m), V(0, 0, 0), parts.SteeringWheel), G = (k, ...gs) => gs.forEach(g => { turn(g); hn(k, m > 0 ? g : flipZ(g)); });
-    for (let i = 0; i < 4; i++) { const y = [.0300, .0102, -.0098, -.0285][i], q = [.97, 1.03, 1, .86][i], w = [.0094, .0097, .0093, .0083][i], b = [.002, 0, -.0005, -.0015][i]; // knuckle, middle joint, end joint, tip
-      G('glove', limb([V(.0330, y * .96, .012), V(.0365, y, -.0125), V(.0215 + b, y, -.0350 * q), V(-.0050, y * .98, -.0352 * q), V(-.0235 * q, y * .96, -.0215)], [w * 1.12, w * 1.14, w * 1.03, w * .95, w * .84], { seg: 34, n: 16 }));
-      G('pad', blob(.0435, y, -.0130, .0040, .0062, .0095)); }
-    G('glove', limb([V(.0215, -.004, .098), V(.0275, -.003, .062), V(.0335, .001, .024), V(.0345, .001, -.006)], [.0195, .0170, .0150, .0125], { up: V(1, 0, 0), flat: [1.25, 1.75, 2.5, 3.05], seg: 34, n: 28 }),
-      limb([V(.0180, .004, .080), V(.0135, .024, .055), V(.0080, .0360, .0395), V(-.0110, .0460, .0270), V(-.0310, .0495, .0215)], [.0155, .0150, .0124, .0108, .0092], { up: V(1, 0, 0), seg: 34, n: 18 }), blob(.0220, -.004, .092, .0215, .0235, .0230));
-    for (const y of [-.0165, -.001, .0145]) G('pad', limb([V(.0445, y * .8, .058), V(.0487, y, .026), V(.0475, y * 1.1, .002)], [.0014, .0020, .0014], { up: V(1, 0, 0), flat: 1.8, n: 10 })); // back-of-hand ribs
-    G('pad', limb([V(.0085, .0255, .0640), V(.0020, .0370, .0480), V(-.0120, .0480, .0365), V(-.0275, .0520, .0290)], [.0028, .0042, .0036, .0026], { up: V(0, .5, 1), flat: 2, n: 12, seg: 26 }), // grip patch along the thumb
-      limb([V(.0060, -.006, .0800), V(.0140, -.012, .0480), V(.0200, -.016, .0220)], [.0050, .0062, .0045], { up: V(1, 0, 0), flat: 3, n: 14 }));
-    hn.done(); }
+    G('glove', gloveOnRim()); hn.done(); }
 
-  // Arms: rigid upper arm and forearm, jointed at the elbow. Bone lengths never change; pose() solves the angles.
-  const UA = .285, FA_ = .262, SH = V(-.190, .528, .155);
-  for (const m of [1, -1]) { const k = m > 0 ? 'R' : 'L', u = part('UpperArm_' + k, V(SH.x, SH.y, SH.z * m), V(0, 0, 0), D), f = part('Forearm_' + k, V(0, UA, 0), V(0, 0, 0), parts['UpperArm_' + k]);
-    u('suit', limb([V(0, -.045, 0), V(0, UA * .5, 0), V(0, UA + .036, 0)], [.052, .046, .0400], { up: V(0, 0, 1), n: 28, seg: 56, fold: .0026 })); u.done();
-    f('suit', limb([V(0, -.036, 0), V(0, FA_ * .4, 0), V(0, FA_ - .022, 0)], [.0400, .0380, .0290], { up: V(0, 0, 1), n: 28, seg: 56, fold: .0020 }));
-    f('pad', limb([V(0, FA_ - .058, 0), V(0, FA_ - .030, 0), V(0, FA_ + .010, 0)], [.0305, .0290, .0242], { up: V(0, 0, 1), n: 28, seg: 30 })); f('glove', new THREE.TorusGeometry(.0272, .0024, 10, 36).rotateX(Math.PI / 2).translate(0, FA_ - .016, 0)); f.done(); }
+  // Arms: shoulder, elbow and wrist. Bone lengths never change; pose() solves the angles.
+  const UA = .285, FA_ = .262, SH = V(-.158, .532, .166);
+  for (const m of [1, -1]) { const k = m > 0 ? 'R' : 'L'; part('UpperArm_' + k, V(SH.x, SH.y, SH.z * m), V(0, 0, 0), D); part('Forearm_' + k, V(0, UA, 0), V(0, 0, 0), parts['UpperArm_' + k]); }
 
   // Legs: rigid thigh and shin with a knee, and a race boot that rolls on its heel. The pedals hinge at the heel, so the sole never slides on the plate.
-  const TL = .440, SL = .430, HIP = V(-.055, .285, .085), HEEL = V(.841, .232, .085), REST = 1.15, PUSH = { R: .25, L: .13 }; // throttle travels further than the stiff brake
+  const TL = .440, SL = .430, HIP = V(-.030, .242, .088), HEEL = V(.841, .232, .085), REST = 1.15, PUSH = { R: .25, L: .13 }; // throttle travels further than the stiff brake
   const pe = part('Pedals');
   for (const m of [1, -1]) { const k = m > 0 ? 'R' : 'L', t = part('Thigh_' + k, V(HIP.x, HIP.y, HIP.z * m), V(0, 0, 0), D), n = part('Shin_' + k, V(0, TL, 0), V(0, 0, 0), parts['Thigh_' + k]), b = part('Boot_' + k, V(0, SL, 0), V(0, 0, 0), parts['Shin_' + k]);
-    t('suit', limb([V(0, -.050, 0), V(0, TL * .45, 0), V(0, TL + .044, 0)], [.079, .066, .0500], { up: V(0, 0, 1), n: 32, seg: 64, fold: .0030 })); t.done();
-    n('suit', limb([V(0, -.040, 0), V(0, SL * .30, 0), V(0, SL * .62, 0), V(0, SL - .030, 0)], [.0500, .0530, .0435, .0360], { up: V(0, 0, 1), n: 32, seg: 60, fold: .0024 }));
-    n('pad', limb([V(0, SL - .085, 0), V(0, SL - .040, 0), V(0, SL + .012, 0)], [.0385, .0375, .0330], { up: V(0, 0, 1), n: 28, seg: 30 })); n('glove', new THREE.TorusGeometry(.0378, .0026, 10, 36).rotateX(Math.PI / 2).translate(0, SL - .062, 0)); n.done();
+    t.done(); n.done();
     const F = (q, ...g) => g.forEach(o => b(q, m > 0 ? o : flipZ(o))); // boot, drawn flat: x to the toe, y up, origin at the ankle
     F('glove', limb([V(-.040, -.040, 0), V(.010, -.034, 0), V(.070, -.044, .002), V(.130, -.0535, .003), V(.190, -.0580, -.004)], [.0300, .0340, .0270, .0205, .0150], { up: V(0, 1, 0), flat: [1.0, 1.05, 1.5, 2.2, 2.4], n: 30, seg: 50 }), blob(0, -.006, 0, .0370, .0390, .0340), blob(-.022, -.026, 0, .0250, .0380, .0280));
     F('pad', limb([V(-.0545, -.0200, 0), V(-.0530, -.0520, 0), V(-.0380, -.0690, 0), V(.030, -.0690, 0), V(.120, -.0700, .003), V(.198, -.0670, -.004)], [.0045, .0060, .0062, .0056, .0058, .0062], { up: V(.7, .7, 0), flat: [3.2, 4.2, 5.0, 5.0, 7.6, 5.4], n: 30, seg: 50 }));
@@ -495,6 +476,47 @@ export function buildCar() {
   const jobs = [{ material: M.chassis, size: 2048, geos: [shell] }, { material: M.cover, size: 2048, geos: [coverShell] }, { material: M.podR, size: 1024, geos: [podR] }, { material: M.podL, size: 1024, geos: [podL] }, { material: M.panels, size: 2048, geos: panelQuads() }];
   const livery = (renderer, key) => applyLivery(renderer, TEAMS[key], jobs, M, cv);
   const dash = (o = {}) => { drawScreen(cv.dash, o); drawLeds(cv.leds, o.rpm ?? 0, o.flash); };
-  drawFace(cv.face); dash(); pose();
+  drawFace(cv.face); dash(); pose(); driverSkin({ parts, D, M, SH, HIP, UA, FA_, TL, SL }); pose();
   return { car, parts, M, pose, clips, livery, tyres: k => tyres(cv.side, k), dash, drawFace: () => drawFace(cv.face) };
 }
+
+
+// ---------- the driver's body, sculpted in the seat with both hands on the wheel, then attached to its bones
+const ARR = v => [v.x, v.y, v.z];
+function gloveOnRim() { // a closed hand round the grip: palm, thumb and four fingers melted into one glove. Frame: grip along y, +z towards the driver, +x outwards
+  const P = (a, b, ra, rb, o = {}) => piece(a, b, ra, rb, 0, { k: .007, part: 1, ...o }), G = [];
+  G.push(P([.0180, -.004, .118], [.0225, -.003, .080], .0335, .0265, { k: .014 }), P([.0225, -.003, .080], [.0300, .001, .046], [.0270, .0205], [.0370, .0165], { x: [0, 1, 0], k: .018 }), P([.0300, .001, .046], [.0325, .001, .006], [.0370, .0165], [.0395, .0135], { x: [0, 1, 0], k: .016 }));
+  for (let i = 0; i < 4; i++) { const y = [.0300, .0102, -.0096, -.0282][i], q = [.97, 1.03, 1, .86][i], w = [.0098, .0101, .0097, .0087][i], b = [.002, 0, -.0005, -.0015][i], c = [[.0322, y * .97, .010], [.0352, y, -.0128], [.0215 + b, y, -.0338 * q], [-.0045, y * .985, -.0340 * q], [-.0222 * q, y * .97, -.0205]]; for (let j = 0; j < 4; j++) G.push(P(c[j], c[j + 1], w * [1.10, 1.08, 1.0, .95][j], w * [1.10, 1.02, .95, .86][j], { k: .0042 })); }
+  const t = [[.0170, .012, .078], [.0100, .0300, .0500], [.0010, .0400, .0350], [-.0160, .0470, .0245], [-.0310, .0495, .0205]]; for (let j = 0; j < 4; j++) G.push(P(t[j], t[j + 1], [.0185, .0150, .0125, .0110][j], [.0155, .0128, .0112, .0092][j], { k: j ? .006 : .016 })); return toMesh(skinOf([{ pieces: G }], .0032)); }
+function toMesh(g) { const o = new THREE.BufferGeometry(); o.setAttribute('position', g.attributes.position); o.setAttribute('normal', g.attributes.normal); o.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); o.setIndex(new THREE.BufferAttribute(new Uint32Array(g.index.array), 1)); return o; }
+
+function driverSkin({ parts, D, M, SH, HIP, UA, FA_, TL, SL }) { D.updateWorldMatrix(true, true); const inv = D.matrixWorld.clone().invert(), at = (o, y = 0) => ARR(new THREE.Vector3(0, y, 0).applyMatrix4(o.matrixWorld).applyMatrix4(inv)), T = [], P = (a, b, ra, rb, bone, o = {}) => piece(a, b, ra, rb, bone, o);
+  // bones: 0 trunk, then upper arm, forearm, thigh, shin on each side
+  const bones = [D]; for (const k of ['R', 'L']) bones.push(parts['UpperArm_' + k], parts['Forearm_' + k], parts['Thigh_' + k], parts['Shin_' + k]);
+  const up = unit([-.42, .90, 0]), fr = [up[1], -up[0], 0], Z = [0, 0, 1], o0 = [HIP.x - .012, HIP.y + .010, 0], sp = (u, f, z = 0) => [o0[0] + up[0] * u + fr[0] * f, o0[1] + up[1] * u + fr[1] * f, z]; // u along the back, f towards the chest
+  T.push(P(sp(0, 0), sp(0, 0), [.150, .108], [.150, .108], 0, { y: up, e: .10, k: .07 }), P(sp(.06, .006), sp(.17, .010), [.142, .106], [.150, .112], 0, { x: Z, k: .08 }), P(sp(.17, .010), sp(.265, .004), [.152, .114], [.156, .104], 0, { x: Z, k: .07 }));
+  for (const m of [1, -1]) T.push(P(sp(.225, .066, .070 * m), sp(.225, .066, .070 * m), [.080, .046], [.080, .046], 0, { y: up, e: .062, k: .06 }), P(sp(.385, -.020, .028 * m), [SH.x + .004, SH.y + .020, .140 * m], .043, .047, 0, { k: .06 }), P(sp(.26, -.055, .07 * m), sp(.17, -.05, .07 * m), .055, .05, 0, { k: .06 }));
+  T.push(P(sp(.31, -.012), sp(.420, -.012), .064, .054, 0, { k: .05 }));
+  const groups = [{ pieces: T }], J = []; bones.slice(1).forEach(() => 0);
+  [['R', 1], ['L', -1]].forEach(([k, m], i) => { const b = 1 + i * 4, s = at(parts['UpperArm_' + k]), e = at(parts['Forearm_' + k]), w = at(parts['Forearm_' + k], FA_), h = at(parts['Thigh_' + k]), n = at(parts['Shin_' + k]), a = at(parts['Shin_' + k], SL), se = unit(vsub(e, s)), along = (p, q) => vmix(p, q, 0);
+    groups.push({ at: s, reach: .15, k: .085, pieces: [P(vadd(s, [0, .006, .004 * m]), vadd(s, se, .02), .057, .057, b, { k: .05, from: -.02 }), P(s, vmix(s, e, .55), .058, .053, b, { k: .05 }), P(vmix(s, e, .5), e, .053, .047, b, { k: .05, from: UA * .5 }), P(e, vmix(e, w, .34), .047, .0475, b + 1, { k: .045, from: UA }), P(vmix(e, w, .34), vmix(e, w, .90), .0475, .0355, b + 1, { k: .045, from: UA + FA_ * .34 })] });
+    groups.push({ at: h, reach: .17, k: .06, pieces: [P(h, vmix(h, n, .5), .083, .074, b + 2, { k: .06 }), P(vmix(h, n, .4), n, .076, .060, b + 2, { k: .06, from: TL * .4 }), P(n, vmix(n, a, .35), .060, .058, b + 3, { k: .06, from: TL }), P(vmix(n, a, .3), vmix(n, a, .93), .058, .047, b + 3, { k: .05, from: TL + SL * .3 })] }); J.push([...s, .13], [...e, .12], [...vmix(e, w, .85), .06], [...h, .15], [...n, .15], [...vmix(n, a, .9), .08]); });
+  J.push([...sp(.05, .08), .16]);
+  // folds run round whatever part they are on, so they need the distance along the limb
+  const along = p => p[1] * .9 + p[0] * .75;
+  const g = skinOf(groups, .0085, { joints: J, soft: .014, along }), field = g.userData.field; g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.userData = {};
+  { const A = g.attributes.position, side = new Float32Array(A.count), wi = g.attributes.skinIndex, ww = g.attributes.skinWeight; for (let i = 0; i < A.count; i++) { const p = [A.getX(i), A.getY(i), A.getZ(i)]; let v = 0, w = 0; for (const G of groups.slice(1)) for (const q of G.pieces) { if (!q.L) continue; let have = 0; for (let c = 0; c < 4; c++) if (wi.array[i * 4 + c] === q.bone) have = ww.array[i * 4 + c]; if (!have) continue; const t = vdot(vsub(p, q.a), q.y), k = have * Math.max(.001, 1 - Math.max(0, -t, t - q.L) / .06), o = vsub(p, vadd(q.a, q.y, t)), m = Math.sign(G.at[2]), arm = q.bone % 4 === 1 || q.bone % 4 === 2, dir = arm ? unit(vcross([0, -.45 * m, 1], q.y)) : [0, 0, m]; v += k * vdot(unit(o), arm ? (dir[1] < 0 ? dir.map(x => -x) : dir) : dir) * (arm ? 1 : -1); w += k; } side[i] = w ? v / w : 0; } g.setAttribute('aSide', new THREE.BufferAttribute(side, 1)); }
+  const rest = bones.map(o => o.matrixWorld.clone().invert().multiply(D.matrixWorld)), mesh = new THREE.SkinnedMesh(g, M.suit); mesh.name = 'Driver_Suit'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; D.add(mesh); mesh.updateMatrixWorld(true);
+  mesh.bind(new THREE.Skeleton(bones, bones.map(o => o.matrixWorld.clone().invert())), mesh.matrixWorld.clone());
+  // straps and collar laid on the body: each point is pushed out until it touches the cloth
+  const lay = (p, d, off) => { let q = vadd(p, d, .16); for (let i = 0; i < 40; i++) { const f = field(...q); if (f < .0006) break; q = vadd(q, d, -Math.max(.0006, f * .7)); } return vadd(q, d, off); }, tape = (pts, dirs, w, th, seg = 36, off = .0022) => { const C = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), E = new THREE.CatmullRomCurve3(dirs.map(p => new THREE.Vector3(...p))), N = 8, pos = [], ix = [], rows = Array.from({ length: seg + 1 }, (_, i) => { const p = ARR(C.getPoint(i / seg)), d = unit(ARR(E.getPoint(i / seg))), t = unit(ARR(C.getTangent(i / seg))), s = unit(vcross(d, t)), top = Array.from({ length: N + 1 }, (_, j) => { const q = lay(vadd(p, s, (j / N - .5) * w), d, off + th); return q; }); return [top, top.map((q, j) => vadd(q, d, -th - .004))]; });
+      for (const [a, b] of rows) for (const q of [...a, ...b.reverse()]) pos.push(...q); const R = (N + 1) * 2; for (let i = 0; i < seg; i++) for (let j = 0; j < R; j++) { const a = i * R + j, b = i * R + (j + 1) % R; ix.push(a, a + R, b, b, a + R, b + R); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(ix); const flat = q.toNonIndexed(); flat.computeVertexNormals(); return flat; };
+  const mk = (m, ...gs) => { for (const q of gs) { if (!q.attributes.uv) q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); const o = new THREE.Mesh(q, M[m]); o.name = 'Driver_' + m; o.castShadow = o.receiveShadow = true; D.add(o); } }, side = q => { const l = vadd(q, [0, 0, 0]); return l; };
+  const dbl = mats => { for (const m of mats) M[m].side = THREE.DoubleSide; }; dbl(['belt']);
+  for (const m of [1, -1]) mk('belt', tape([sp(.40, -.07, .078 * m), sp(.36, .0, .080 * m), sp(.27, .05, .074 * m), sp(.17, .06, .058 * m), sp(.085, .06, .030 * m), sp(.055, .06, .012 * m)], [[-.6, 1, 0], [.1, 1, .08 * m], [.9, .6, .12 * m], fr, fr, fr], .046, .0026));
+  { const c = lay(sp(.052, .06), fr, .006), q = new THREE.CylinderGeometry(.027, .029, .012, 32), k = new THREE.CylinderGeometry(.017, .019, .006, 24).translate(0, .008, 0); for (const [g, m] of [[q, 'metal'], [k, 'dark']]) mk(m, g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...fr))).translate(...c)); }
+  // head restraint: a carbon yoke over the shoulders, melted into one piece like the real thing
+  const H = []; for (const m of [1, -1]) { const a = lay(sp(.40, -.04, .062 * m), [-.3, 1, 0], .006), b = lay(sp(.33, .04, .083 * m), [.5, 1, 0], .006), c = lay(sp(.245, .07, .086 * m), fr, .006); H.push(P(a, b, [.024, .0070], [.022, .0065], 0, { x: Z, k: .02 }), P(b, c, [.022, .0065], [.017, .0055], 0, { x: Z, k: .02 }), P(a, [-.250, .690, .040 * m], [.026, .0085], [.030, .0085], 0, { x: Z, k: .024 })); } H.push(P([-.250, .690, .040], [-.250, .690, -.040], [.030, .0085], [.030, .0085], 0, { x: [0, 1, 0], k: .02 })); mk('carbon', toMesh(skinOf([{ pieces: H }], .0045))); }
+
+// the fabric: team colours by place on the body, and creases that gather at the elbows, shoulders and waist
+export function suitCloth(mat) { mat.userData.tint = { a: { value: new THREE.Color('#888') }, b: { value: new THREE.Color('#ddd') } }; mat.onBeforeCompile = s => { s.uniforms.uA = mat.userData.tint.a; s.uniforms.uB = mat.userData.tint.b; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFold;attribute float aSide;varying float vSd;varying vec2 vF;varying vec3 vP,vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vR=normal;vF=aFold;vSd=aSide;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSd;varying vec2 vF;varying vec3 vP,vR;uniform vec3 uA,uB;float cr;\n' + CLOTH + '\nfloat ed(float d){float w=fwidth(d)*.7+1e-5;return smoothstep(-w,w,d);}').replace('#include <color_fragment>', `cr=crease(vP,vF);{float az=abs(vP.z);vec3 c=diffuse;float leg=step(.05,vP.x)*step(vP.y,.47);float arm=ed(az-.150)*(1.-leg);float yoke=ed(vP.y-.505-.10*(vP.x+.16))*(1.-arm)*(1.-leg);c=mix(c,uA,yoke);float st=ed(vSd-.90);c=mix(c,uB,ed(vSd-.86));c=mix(c,uA,st);c=mix(c,uA,ed(-.92-vSd));diffuseColor.rgb=c*(.64+.42*(1.-cr*.55));}`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=bend3(normal,-vViewPosition,cr*.0105);'); }; }

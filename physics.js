@@ -1,7 +1,7 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
 import * as K from './circuit.js';
-import { TRACK_LIMITS, JUMP_START } from './rules.js';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js';
 import { wearTyres } from './pit.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
@@ -86,7 +86,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     // gears, battery and what the driver feels
     c.up = Math.max(0, c.up - dt * 7); c.down = Math.max(0, c.down - dt * 7); if (c.gear < 8 && c.v > UP[c.gear] && c.thr > .3 && !c.cut) { c.gear++; c.up = 1; c.cut = .04; } if (c.gear > 1 && c.v < UP[c.gear - 1] * .88 && !c.cut) { c.gear--; c.down = 1; c.cut = .08; }
     const lo = c.gear > 1 ? UP[c.gear - 1] * .62 : 0, hi = UP[c.gear] ?? 100; c.rpm = V < 1 ? .06 + c.thr * .6 : clamp((c.v - lo) / (hi - lo) + c.spin * c.thr * .15, .1, 1);
-    c.kw = V < 1 ? 0 : c.brk > .05 ? -350 * Math.min(1, c.brk * 1.6) : c.thr > .1 ? c.thr * (boost ? 350 : V > 80 ? 60 : 230) : -140; c.soc = clamp(c.soc - c.kw * dt / (c.kw < 0 ? 2500 : 6500), .05, 1);
+    c.kw = V < 1 ? 0 : c.brk > .05 ? -350 * Math.min(1, c.brk * 1.6) : c.thr > .1 ? c.thr * (boost ? 350 : V > 80 ? 60 : 230) : -140; c.soc = clamp(c.soc - c.kw * dt / (c.kw < 0 ? 2500 : 6500 * (c.save || 1)), .05, 1);
     const e = 1 - Math.exp(-dt * 11), acc = (Math.abs(c.v) - Math.abs(v0)) / dt / 9.81; c.g += (clamp(acc, -7, 3) - c.g) * e; c.gl += (clamp(ay / 9.81, -6, 6) - c.gl) * e; c.off = c.wheels.every(w => w !== 'road'); if (c.tyre) wearTyres(c, dt); return c; };
   c.put(s, lat); return c;
 }
@@ -129,18 +129,20 @@ export function makeAI(skill = .955) { const P = K.profile(skill * skill); let b
 }
 
 // Lap timing, sectors, track limits, pit-lane speed and the start
-export function makeClock(c) { const E = []; const r = { t: 0, lap: 0, last: null, best: null, bests: [null, null, null], splits: [], sector: 0, strikes: 0, penalty: 0, valid: true, live: false, notes: E, prev: c.s, was: false, pit: false, over: false, served: 0, armed: false };
+export function makeClock(c) { const E = []; const r = { t: 0, lap: 0, last: null, best: null, bests: [null, null, null], splits: [], sector: 0, strikes: 0, penalty: 0, valid: true, live: false, notes: E, prev: c.s, was: false, pit: false, over: false, served: 0, armed: false, rules: 'relaxed', quali: false, add: 0, outlap: false };
   const from = s => (s - K.START + K.LENGTH) % K.LENGTH, note = (text, kind = '') => E.push({ text, kind }); let dist = from(c.s), away = 0; if (dist > K.LENGTH / 2) dist -= K.LENGTH;
-  r.sync = () => { dist = from(c.s); if (dist > K.LENGTH / 2) dist -= K.LENGTH; r.prev = c.s; r.sector = 0; r.splits = []; r.valid = true; r.live = false; r.t = 0; r.was = false; };
-  r.jump = () => { r.penalty += JUMP_START; note(`Jump start: ${JUMP_START} second penalty`, 'bad'); };
+  r.clean = true; r.sync = () => { r.add = r.wide = 0; r.outlap = false;  dist = from(c.s); if (dist > K.LENGTH / 2) dist -= K.LENGTH; r.prev = c.s; r.sector = 0; r.splits = []; r.valid = true; r.live = false; r.t = 0; r.was = false; };
+  r.jump = () => { if (r.rules !== 'real') return; r.penalty += JUMP_START; note(`Jump start: ${JUMP_START} second penalty`, 'bad'); };
   r.step = dt => { let ds = c.s - r.prev; if (ds > K.LENGTH / 2) ds -= K.LENGTH; if (ds < -K.LENGTH / 2) ds += K.LENGTH; r.prev = c.s; const d0 = dist; dist += ds; if (r.live) r.t += dt;
     const S1 = K.LENGTH * .33, S2 = K.LENGTH * .68, split = n => { const prev = r.splits.reduce((a, b) => a + b, 0), t = r.t - prev; r.splits.push(t); const b = r.bests[n], best = b === null || t < b; if (best && r.valid) r.bests[n] = t; r.sector = n + 1; r.flash = { n, t, best }; };
     if (d0 < 0 && dist >= 0) { r.live = true; r.t = 0; r.lap = 1; r.sector = 0; r.splits = []; r.valid = true; }
     if (r.live && r.sector === 0 && d0 < S1 && dist >= S1) split(0); if (r.live && r.sector === 1 && d0 < S2 && dist >= S2) split(1);
-    if (dist >= K.LENGTH) { if (r.live && r.sector === 2) { split(2); r.last = { t: r.t, valid: r.valid, splits: [...r.splits] }; if (r.valid && (r.best === null || r.t < r.best)) { r.best = r.t; note('Best lap', 'good'); } r.lap++; } dist -= K.LENGTH; r.t = 0; r.sector = 0; r.splits = []; r.valid = true; }
+    if (dist >= K.LENGTH) { if (r.live && r.sector === 2) { split(2); if (r.rules === 'relaxed' && !r.quali && r.clean && r.strikes) { r.strikes--; } r.clean = true; r.t += r.add; r.last = { t: r.t, valid: r.valid, out: r.outlap, splits: [...r.splits] }; if (r.valid && (r.best === null || r.t < r.best)) { r.best = r.t; note('Best lap', 'good'); } r.lap++; } dist -= K.LENGTH; r.t = 0; r.sector = 0; r.splits = []; r.add = 0; r.wide = 0; r.outlap = r.pit; r.valid = !r.pit; }
     const inPit = c.lat > K.PIT.wallL && c.s > K.PIT.wallA && c.s < K.PIT.wallB;
-    if (c.off && !inPit && Math.abs(c.lat) > K.HALF + .4 && !(c.s > 150 && c.s < K.PIT.wallB + 120 && c.lat > 0)) away += dt; else if (!c.off) { away = 0; r.was = false; }
-    if (away > .12 && !r.was) { r.was = true; if (r.live) { r.valid = false; r.strikes++; if (r.strikes > TRACK_LIMITS.warnAt) { r.penalty += TRACK_LIMITS.penalty; note(`Track limits, strike ${r.strikes}: ${TRACK_LIMITS.penalty} second penalty`, 'bad'); } else note(r.strikes === TRACK_LIMITS.warnAt ? 'Track limits: black and white flag. The next one costs 5 seconds' : `Track limits, strike ${r.strikes}: lap deleted`, 'warn'); } }
-    if (inPit !== r.pit) { r.pit = inPit; if (inPit) r.valid = false; }
+    if (c.off && !inPit && Math.abs(c.lat) > K.HALF + .4 && !(c.s > 150 && c.s < K.PIT.wallB + 120 && c.lat > 0)) { if (!away) r.v0 = c.v; away += dt; } else if (!c.off) { away = 0; r.was = false; }
+    if (r.rules === 'real' && away > .12 && !r.was) { r.was = true; if (r.live) { r.valid = false; r.strikes++; if (r.quali) note('Track limits: lap deleted', 'warn'); else if (r.strikes > TRACK_LIMITS.warnAt) { r.penalty += TRACK_LIMITS.penalty; note(`Track limits, strike ${r.strikes}: ${TRACK_LIMITS.penalty} second penalty`, 'bad'); } else note(r.strikes === TRACK_LIMITS.warnAt ? 'Track limits: black and white flag. The next one costs 5 seconds' : `Track limits, strike ${r.strikes}`, 'warn'); } }
+    // relaxed: running wide only counts if you stayed out there and kept your speed, and in qualifying it adds a little time, never costs the lap
+    if (r.rules === 'relaxed' && away > KIND.away && !r.was) { r.was = true; if (r.live && c.v > 30 && c.v > r.v0 * .93) { if (r.quali) { r.wide = (r.wide || 0) + 1; if (r.wide > 1) { r.add += KIND.quali; note(`Ran wide: +${KIND.quali} s on this lap`, 'warn'); } else note('Ran wide. That one is free', ''); } else { r.strikes++; r.clean = false; if (r.strikes > KIND.warnings) { r.strikes = 2; r.penalty += KIND.penalty; note(`Running wide too often: ${KIND.penalty} seconds`, 'bad'); } else if (r.strikes >= 3) note(`Track limits warning ${r.strikes} of ${KIND.warnings}`, 'warn'); } } }
+    if (inPit !== r.pit) { r.pit = inPit; if (inPit) r.valid = false; else r.outlap = true; }
     r.wrong = c.v > 6 && Math.cos(c.yaw) * K.C.TX[c.i] + Math.sin(c.yaw) * K.C.TZ[c.i] < -.4; r.dist = dist; };
   return r; }
