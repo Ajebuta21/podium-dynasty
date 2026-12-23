@@ -1,8 +1,8 @@
 // The career. You drive for a team and you run it: parts, buildings, sponsors, your teammate and your own training. Plain data and sums, no drawing here.
-import { POINTS } from './rules.js?v=83c99902';
-import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=83c99902';
+import { POINTS } from './rules.js?v=9989c2f5';
+import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=9989c2f5';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), copy = o => JSON.parse(JSON.stringify(o));
-export const ROUNDS = [['solara', 0], ['velden', 0], ['monteval', 0], ['zahra', 1], ['velden', 1], ['solara', 1], ['zahra', 0], ['monteval', 1]].map(([track, night], i, a) => ({ track, night, laps: i === a.length - 1 ? 10 : 5 }));
+export const ROUNDS = [['bahrain', 1], ['suzuka', 0], ['monaco', 0], ['silverstone', 0], ['spa', 0], ['zandvoort', 0], ['monza', 0], ['interlagos', 1]].map(([track, night], i, a) => ({ track, night, laps: i === a.length - 1 ? 10 : 5 }));
 // the parts of your car. w: share of the car's rating. does: what you feel on track
 export const PARTS = { engine: { name: 'Engine', w: .22, does: 'Speed on the straights' }, floor: { name: 'Floor', w: .22, does: 'Grip in every corner', air: 1 }, fw: { name: 'Front wing', w: .14, does: 'Turns in more sharply', air: 1 }, rw: { name: 'Rear wing', w: .12, does: 'Steady at high speed', air: 1 }, pods: { name: 'Sidepods', w: .10, does: 'Cooling and clean air', air: 1 }, box: { name: 'Gearbox', w: .10, does: 'Quicker acceleration' }, sus: { name: 'Suspension', w: .10, does: 'Kinder to the tyres' } };
 export const PLANS = { safe: { name: 'Safe', races: 1, gain: [2, 3.4], ok: 1, cost: 1 }, steady: { name: 'Balanced', races: 2, gain: [4, 6.2], ok: .86, cost: 1.6 }, bold: { name: 'Bold', races: 3, gain: [6.5, 11], ok: .64, cost: 2.4 } };

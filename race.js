@@ -1,16 +1,16 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=83c99902';
-import { makeCar, makeAI, AIDS } from './physics.js?v=83c99902';
-import { makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder } from './pit.js?v=83c99902';
-import { ONE_TYPE } from './rules.js?v=83c99902';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=83c99902';
+import * as K from './circuit.js?v=9989c2f5';
+import { makeCar, makeAI, AIDS } from './physics.js?v=9989c2f5';
+import { makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder } from './pit.js?v=9989c2f5';
+import { ONE_TYPE } from './rules.js?v=9989c2f5';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=9989c2f5';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 export const PACE = { Easy: [.70, .80], Medium: [.80, .885], Hard: [.89, .955] };
 const HX = 2.62, HZ = .97; // half length and half width of a car
 
 // Two cars as turned rectangles: find the shallowest way out, then share one bump between them
-export function touch(a, b) { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > 32) return 0; if (Math.abs((a.wreck ? a.wreck.p[1] - K.height(a.x, a.z) : 0) - (b.wreck ? b.wreck.p[1] - K.height(b.x, b.z) : 0)) > 1.1) return 0;
+export function touch(a, b) { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > 32) return 0; const di = Math.abs(a.i - b.i); if (Math.min(di, K.N - di) > 40) return 0; if (Math.abs((a.wreck ? a.wreck.p[1] - K.height(a.x, a.z, a.i) : 0) - (b.wreck ? b.wreck.p[1] - K.height(b.x, b.z, b.i) : 0)) > 1.1) return 0;
   const A = [Math.cos(a.yaw), Math.sin(a.yaw)], B = [Math.cos(b.yaw), Math.sin(b.yaw)]; let deep = 1e9, nx = 0, nz = 0;
   for (const [ux, uz] of [A, [-A[1], A[0]], B, [-B[1], B[0]]]) { const r = c => HX * Math.abs(c[0] * ux + c[1] * uz) + HZ * Math.abs(-c[1] * ux + c[0] * uz), d = dx * ux + dz * uz, o = r(A) + r(B) - Math.abs(d); if (o <= 0) return 0; if (o < deep) { deep = o; const s = sgn(d) || 1; nx = ux * s; nz = uz * s; } }
   let px = 0, pz = 0, n = 0; const inside = (c, C, o, O) => { for (const i of [-1, 1]) for (const j of [-1, 1]) { const x = c.x + C[0] * HX * i - C[1] * HZ * j, z = c.z + C[1] * HX * i + C[0] * HZ * j, ex = x - o.x, ez = z - o.z; if (Math.abs(ex * O[0] + ez * O[1]) < HX + .06 && Math.abs(-ex * O[1] + ez * O[0]) < HZ + .06) { px += x; pz += z; n++; } } }; inside(a, A, b, B); inside(b, B, a, A); if (n) { px /= n; pz /= n; } else { px = (a.x + b.x) / 2; pz = (a.z + b.z) / 2; }

@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=83c99902';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=83c99902';
-import { wearTyres } from './pit.js?v=83c99902';
+import * as K from './circuit.js?v=9989c2f5';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=9989c2f5';
+import { wearTyres } from './pit.js?v=9989c2f5';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];
@@ -41,7 +41,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     if (hard > 2.5) c.crash = { j: Math.max(hard, c.crash?.j || 0), g: Math.max(hard / .9, c.crash?.g || 0) };
     if (hard > 17) tumble(hn, hard); };
   // A big one leaves the ground: from here the car is a free solid body until it comes to rest
-  const tumble = (n, j) => { const f = Math.cos(c.yaw), q = Math.sin(c.yaw), side = n[0] * -q + n[1] * f, ahead = n[0] * f + n[1] * q, k = n[2] ? 1.25 : 1; const h = K.height(c.x, c.z);
+  const tumble = (n, j) => { const f = Math.cos(c.yaw), q = Math.sin(c.yaw), side = n[0] * -q + n[1] * f, ahead = n[0] * f + n[1] * q, k = n[2] ? 1.25 : 1; const h = K.height(c.x, c.z, c.i);
     c.wreck = body({ p: [c.x, h + .32, c.z], v: [f * c.v - q * c.u, Math.min(5.2, j * .105 * k), q * c.v + f * c.u], q: [0, Math.sin(-c.yaw / 2), 0, Math.cos(-c.yaw / 2)], w: [0, -c.w, 0] }); const roll = clamp(side * j * .11 * k, -6, 6), pitch = clamp(-ahead * j * .05 * k, -2.6, 2.6); c.wreck.w[0] += f * roll - q * pitch; c.wreck.w[2] += q * roll + f * pitch; c.wreck.t = 0; };
   c.launch = tumble;
   // a push from another car at a point on the ground plane. jx, jz: change of speed it gives; n points at the other car
@@ -67,7 +67,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     c.cut = Math.max(0, c.cut - dt); const boost = hand.boost && c.soc > .06 && c.thr > .5 && V > 20; c.boost = !!boost;
     const bend = Math.max(Math.abs(c.w * c.v), Math.abs(Math.tan(c.delta) / BASE * V * V)), used = g => Math.min(.985, bend / Math.max(1, g)), room = g => Math.sqrt(1 - used(g) ** 2);
     const ask = c.thr * (c.cut ? .35 : 1) * Math.min(K.push(V) * c.tune * (1 - .5 * D.eng) * (boost ? 1.14 : 1), Gr * 1.05), tcMax = A.tc > 1 ? Gr * Math.max(.10, room(Gr)) * .86 : A.tc > 0 ? Gr * Math.max(.3, room(Gr)) * .95 : 1e9, drive = Math.min(ask, tcMax); c.tc = ask > tcMax * 1.04 && V > 3 ? 1 : 0; c.spin = A.tc ? 0 : clamp((ask / Math.max(1, Gr) - .75) * 3);
-    const slope = (K.height(c.x + F * 2, c.z + Q * 2) - K.height(c.x - F * 2, c.z - Q * 2)) / 4, Gb = G * (gf * c.tf + gr * c.tr) / 2, askB = c.brk * Gb * K.CAR.brake * bite * (A.abs ? 1 : 1.12), absMax = A.abs ? Gb * Math.max(.45, Math.sqrt(1 - .8 * used(Gb) ** 2)) * bite : 1e9, brake = Math.min(askB, absMax), lockF = !A.abs && c.brk > .93 && V > 4; c.abs = askB > absMax * 1.03 && V > 4 ? 1 : 0; c.lock = lockF ? 1 : 0;
+    const slope = (K.height(c.x + F * 2, c.z + Q * 2, c.i) - K.height(c.x - F * 2, c.z - Q * 2, c.i)) / 4, Gb = G * (gf * c.tf + gr * c.tr) / 2, askB = c.brk * Gb * K.CAR.brake * bite * (A.abs ? 1 : 1.12), absMax = A.abs ? Gb * Math.max(.45, Math.sqrt(1 - .8 * used(Gb) ** 2)) * bite : 1e9, brake = Math.min(askB, absMax), lockF = !A.abs && c.brk > .93 && V > 4; c.abs = askB > absMax * 1.03 && V > 4 ? 1 : 0; c.lock = lockF ? 1 : 0;
     const dir = sgn(c.v) || 1, drag = (K.CAR.drag + (K.CAR.dragOpen - K.CAR.drag) * c.wings) * V * V * (1 + .14 * D.floor + .06 * D.fw - .16 * D.rw) * (1 - .30 * c.tow) + (V > .2 ? K.CAR.roll + rough * Math.min(1, V / 8) + (1 - c.thr) * Math.min(1.8, V * .12) : 0);
     let rev = 0; if (hand.reverse && c.v < 1) rev = -3.2; const ax = drive + rev - (V > .05 ? dir * (brake * (lockF ? .8 : 1) + drag) : 0) - slope * 9.81 * (V > .3 ? 1 : 0);
     // tyres: each axle slides a little to make sideways force, and has less to give while braking or accelerating
@@ -99,7 +99,7 @@ export function body(o) { const turn = v => { const [x, y, z, w] = o.q, t = cros
   const inv = (v, B) => { const r = [0, 0, 0]; for (let i = 0; i < 3; i++) { const k = dot(v, B[i]) * INV[i]; r[0] += B[i][0] * k; r[1] += B[i][1] * k; r[2] += B[i][2] * k; } return r; };
   const push = (r, n, e, mu, B) => { const at = cross(o.w, r).map((x, i) => x + o.v[i]), vn = dot(at, n); if (vn >= 0) return 0; const rn = cross(r, n), jn = -(1 + e) * vn / (1 + dot(cross(inv(rn, B), r), n)); const t = at.map((x, i) => x - n[i] * vn), tl = Math.hypot(...t); let J = n.map(x => x * jn); if (tl > .01) { const d = t.map(x => x / tl), rt = cross(r, d), jt = Math.min(mu * jn, tl / (1 + dot(cross(inv(rt, B), r), d))); J = J.map((x, i) => x - d[i] * jt); } o.v = o.v.map((x, i) => x + J[i]); const dw = inv(cross(r, J), B); o.w = o.w.map((x, i) => clamp(x + dw[i], -12, 12)); if (tl > 6 && jn > .05) o.sparks.push([o.p[0] + r[0], o.p[1] + r[1], o.p[2] + r[2], tl]); return jn; };
   o.step = (dt, c) => { o.hit = 0; o.sparks.length = 0; o.t += dt; const n = 3, h = dt / n; let near = c.i; for (let k = 0; k < n; k++) { o.v[1] -= 9.81 * h; for (let i = 0; i < 3; i++) o.p[i] += o.v[i] * h; const [x, y, z, w] = o.q, [a, b, d] = o.w, H = h / 2; o.q = [x + H * (a * w + b * z - d * y), y + H * (b * w + d * x - a * z), z + H * (d * w + a * y - b * x), w - H * (a * x + b * y + d * z)]; const l = Math.hypot(...o.q); o.q = o.q.map(v => v / l);
-      const B = [o.axis(0), o.axis(1), o.axis(2)]; let lift = 0, wx = 0, wz = 0, wd = 0, down = 0; for (const P of PTS) { const r = turn(P), px = o.p[0] + r[0], py = o.p[1] + r[1], pz = o.p[2] + r[2], g = K.height(px, pz) - py; if (g > 0) { down++; lift = Math.max(lift, g); const L = K.locate(px, pz, near), soil = Math.abs(L.lat) > K.HALF + K.S[L.lat > 0 ? 'runR' : 'runL'][L.i]; o.hit = Math.max(o.hit, push(r, [0, 1, 0], soil ? .08 : .18, soil ? .72 : .42, B)); }
+      const B = [o.axis(0), o.axis(1), o.axis(2)]; let lift = 0, wx = 0, wz = 0, wd = 0, down = 0; for (const P of PTS) { const r = turn(P), px = o.p[0] + r[0], py = o.p[1] + r[1], pz = o.p[2] + r[2], g = K.height(px, pz, near) - py; if (g > 0) { down++; lift = Math.max(lift, g); const L = K.locate(px, pz, near), soil = Math.abs(L.lat) > K.HALF + K.S[L.lat > 0 ? 'runR' : 'runL'][L.i]; o.hit = Math.max(o.hit, push(r, [0, 1, 0], soil ? .08 : .18, soil ? .72 : .42, B)); }
         const L = K.locate(px, pz, near), sd = sgn(L.lat) || 1, over = Math.abs(L.lat) - K.pick(sd > 0 ? K.S.offR : K.S.offL, L.s); if (over > 0) { const nn = [K.C.TZ[L.i] * sd, 0, -K.C.TX[L.i] * sd], t = soft(L.i, sd); if (over > wd) { wd = over; wx = nn[0]; wz = nn[2]; } o.hit = Math.max(o.hit, push(r, nn, .1, t ? .6 : .3, B)); } }
       o.p[1] += lift * .6; o.p[0] += wx * wd; o.p[2] += wz * wd; o.air = down ? 0 : o.air + h; const drag = down ? 1.1 : .1; o.w = o.w.map(v => v * (1 - drag * h)); }
     const quiet = Math.hypot(...o.v) < .7 && Math.hypot(...o.w) < .6; o.still = quiet ? o.still + dt : 0; if (o.still > .35 || o.t > 14) { o.rest = true; o.v = [0, 0, 0]; o.w = [0, 0, 0]; } }; return o; }

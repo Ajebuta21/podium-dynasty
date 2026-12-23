@@ -1,33 +1,19 @@
 // The circuit as pure geometry: centre line, hills, kerbs, run-off, barriers, racing line and target speeds.
 // Ground plane is x/z in metres, y is up. Heading 0 points along +x and right-hand turns are positive.
 const R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
-// Each circuit is a list of straights and corners: [length] is a straight, [turn in degrees, radius, name] is a corner.
-// 'A' and 'B' are solved so that the lap closes exactly. hill: how tall the ground rolls. look: the scenery around it
-export const TRACKS = {
-  solara: { name: 'Costa Solara', note: 'Seaside, mixed corners', look: 'coast', hill: 1, plan: [['A'], [96, 36, 'Harbour'], [70], [-61, 58, 'Lantern'], [120], [55, 120, 'Sweep'], [300], [-75, 34, 'Mill'], [95], [110, 42, 'Quarry'], [170], [-40, 170, 'Esses'], [50, 150, 'Esses'], [-35, 180, 'Esses'], [130], [80, 72, 'Orchard'],
-    [430], [-28, 330, 'Long Bend'], [150], [28, 360, 'Long Bend'], [330], [165, 19, 'Anvil'], [230], [-120, 52, 'Hollow'], [190], [45, 230, 'Ridge'], ['B'], [-50, 34, 'Gate'], [22], [70, 40, 'Gate'], [70], [70, 78, 'Solara']] },
-  velden: { name: 'Veldenwald', note: 'Forest hills, very fast', look: 'forest', hill: 1.7, plan: [['A'], [75, 95, 'Oak'], [140], [-50, 140, 'Kettle'], [220], [65, 115, 'Sawmill'], [260], [-35, 230, 'Wave'], [35, 230, 'Wave'], [180], [90, 62, 'Hunter'], [520], [-40, 210, 'Falcon'], [60], [40, 210, 'Falcon'], [300], [-70, 75, 'Brook'], [160], [70, 85, 'Brook'], [350], [90, 90, 'Grove'],
-    ['B'], [-45, 60, 'Steps'], [40], [45, 70, 'Steps'], [60], [90, 58, 'Velden']] },
-  zahra: { name: 'Zahra Oasis', note: 'Desert, long straights, big stops', look: 'desert', hill: .55, plan: [['A'], [90, 32, 'Caravan'], [180], [-90, 34, 'Well'], [260], [120, 30, 'Minaret'], [560], [-30, 160, 'Dune'], [90], [90, 48, 'Bazaar'], [330], [-90, 40, 'Palm'], [240], [90, 44, 'Palm'], [620], [-35, 270, 'Ridge Road'], [35, 270, 'Ridge Road'], [280], [90, 34, 'Citadel'],
-    ['B'], [-60, 55, 'Souk'], [60], [60, 55, 'Souk'], [80], [90, 50, 'Zahra']] },
-  monteval: { name: 'Monteval', note: 'Mountain, short and twisty', look: 'alpine', hill: 2.3, plan: [['A'], [110, 52, 'Chapel'], [90], [-80, 48, 'Cellar'], [240], [95, 62, 'Vine'], [130], [-150, 32, 'Goat'], [200], [130, 40, 'Bell'], [300], [75, 115, 'Larch'], [260], [-60, 85, 'Saddle'], [110], [60, 85, 'Saddle'], [420], [-90, 42, 'Pass'], [170], [90, 46, 'Pass'], [240], [90, 64, 'Lake'],
-    ['B'], [-40, 70, 'Bridge'], [30], [40, 70, 'Bridge'], [60], [90, 66, 'Monteval']] } };
+// Eight real circuits. src/tracks.mjs fits each one to the long, level straight that the pits and the grid need; km, corners [from, to, signed radius, name] and hills [x, z, metres] come with it
+import { TRACKS } from './tracks.js?v=9989c2f5'; export { TRACKS };
+const OLD = { solara: 'monaco', velden: 'spa', zahra: 'bahrain', monteval: 'suzuka' }; export const real = k => TRACKS[k] ? k : OLD[k] ?? 'monza'; // saves made before the real circuits
 // The choice is kept on this device; changing circuit reloads the page, because everything here is worked out once
-const chosen = () => { let k = globalThis.process?.env?.TRACK; try { k ??= localStorage.getItem('solara-track'); } catch { } if (!TRACKS[k] && typeof window !== 'undefined' && /^track-/.test(window.name)) k = window.name.slice(6).split('|')[0]; return TRACKS[k] ? k : 'solara'; };
-export const TRACK = chosen(), INFO = TRACKS[TRACK], NAME = INFO.name; const PLAN = INFO.plan;
+const chosen = () => { let k = globalThis.process?.env?.TRACK; try { k ??= localStorage.getItem('solara-track'); } catch { } if (!k && typeof window !== 'undefined' && /^track-/.test(window.name)) k = window.name.slice(6).split('|')[0]; return real(k); };
+export const TRACK = chosen(), INFO = TRACKS[TRACK], NAME = INFO.name;
 export const HALF = 7, START = 640, STEP = 3, SLOTS = 22; // half width of the road, start line position on the main straight, metres per sample
 
-function lay(A, B, step, plan = PLAN) { // walk the plan and return points, heading and curvature
-  const P = []; let x = 0, z = 0, h = 0; const names = [];
-  let s = 0; for (const p of plan) { const turn = p.length > 1, len = turn ? Math.abs(p[0]) * R * p[1] : p[0] === 'A' ? A : p[0] === 'B' ? B : p[0], k = turn ? Math.sign(p[0]) / p[1] : 0; if (turn) names.push({ s: s + len / 2, a: s, b: s + len, r: p[1], dir: Math.sign(p[0]), name: p[2] });
-    const n = Math.max(1, Math.round(len / step)), d = len / n; for (let i = 0; i < n; i++) { P.push([x, z, h, k]); h += k * d / 2; x += Math.cos(h) * d; z += Math.sin(h) * d; h += k * d / 2; } s += len; }
-  return { P, x, z, h, L: s, names };
-}
-function solve(plan = PLAN) { const e0 = lay(0, 0, .5, plan); // the two unknown straights point along +x and -z, so closing is one small linear solve
-  const a = lay(1, 0, .5, plan), b = lay(0, 1, .5, plan), ax = a.x - e0.x, az = a.z - e0.z, bx = b.x - e0.x, bz = b.z - e0.z, D = ax * bz - bx * az; return [(-e0.x * bz + bx * e0.z) / D, (-ax * e0.z + az * e0.x) / D]; }
-export const SOLVED = solve();
-const raw = lay(...SOLVED, .5);
-export const outline = k => { const plan = TRACKS[k].plan, r = lay(...solve(plan), 12, plan); return { pts: r.P.map(p => [p[0], p[1]]), km: r.L / 1000, corners: r.names.length }; }; // for the small pictures in the menu
+const points = k => { const v = TRACKS[k].path.match(/-?\d+/g), p = []; let x = 0, z = 0; for (let i = 0; i < v.length; i += 2) p.push([(x += +v[i]) / 10, (z += +v[i + 1]) / 10]); return p; };
+export const outline = k => ({ pts: points(k).filter((_, i) => i % 2 === 0), km: TRACKS[k].km, corners: TRACKS[k].corners.length }); // for the small pictures in the menu
+const raw = (() => { const p = points(TRACK), n = p.length, P = []; let L = 0; for (let i = 0; i < n; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map(k => p[(i + k + n) % n]), t = (u, v) => Math.sqrt(Math.hypot(v[0] - u[0], v[1] - u[1])) || 1e-3, t1 = t(a, b), t2 = t1 + t(b, c), t3 = t2 + t(c, d), l = Math.hypot(c[0] - b[0], c[1] - b[1]), m = Math.max(1, Math.round(l / .5)); L += l;
+    for (let q = 0; q < m; q++) { const u = t1 + (t2 - t1) * q / m, W = (e, f, x, y) => [(e[0] * (y - u) + f[0] * (u - x)) / (y - x), (e[1] * (y - u) + f[1] * (u - x)) / (y - x)], A = W(a, b, 0, t1), B = W(b, c, t1, t2), D = W(c, d, t2, t3); P.push(W(W(A, B, 0, t2), W(B, D, t1, t3), t1, t2)); } }
+  return { P, L, names: INFO.corners.map(([a, b, r, name]) => ({ s: (a + b) / 2, a, b, r: Math.abs(r), dir: Math.sign(r), name })) }; })();
 
 // Resample evenly and ease the bends in, so the steering is never asked to jump
 function smooth(a, r, passes = 3) { const n = a.length; for (let p = 0; p < passes; p++) { const o = new Float64Array(n); let sum = 0; for (let i = -r; i <= r; i++) sum += a[(i + n) % n]; for (let i = 0; i < n; i++) { o[i] = sum / (2 * r + 1); sum += a[(i + r + 1) % n] - a[(i - r + n) % n]; } a = o; } return a; }
@@ -36,6 +22,8 @@ const cum = [0]; for (let i = 1; i <= sx.length; i++) { const j = i % sx.length;
 export const LENGTH = cum[sx.length], N = Math.round(LENGTH / STEP), DS = LENGTH / N; const kS = LENGTH / raw.L;
 export const CORNERS = raw.names.map(c => ({ ...c, s: c.s * kS, a: c.a * kS, b: c.b * kS }));
 const X = new Float64Array(N), Z = new Float64Array(N); { let j = 0; for (let i = 0; i < N; i++) { const s = i * DS; while (cum[j + 1] < s) j++; const t = (s - cum[j]) / (cum[j + 1] - cum[j]), q = (j + 1) % sx.length; X[i] = sx[j] + (sx[q] - sx[j]) * t; Z[i] = sz[j] + (sz[q] - sz[j]) * t; } }
+// On the pit straight x and the distance round the lap are the same number: garages, boxes and grid places rely on it
+const SHIFT = (() => { const i = Math.floor(START / DS), t = START / DS - i, d = START - (X[i] + (X[i + 1] - X[i]) * t); for (let k = 0; k < N; k++) X[k] += d; return d; })();
 const at = i => (i % N + N) % N;
 const TX = new Float64Array(N), TZ = new Float64Array(N), K = new Float64Array(N);
 for (let i = 0; i < N; i++) { const a = at(i - 1), b = at(i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz); TX[i] = dx / l; TZ[i] = dz / l; }
@@ -44,28 +32,40 @@ export const C = { X, Z, TX, TZ, K }; // the normal (-TZ, TX) points to the driv
 
 // Rolling ground. One height function serves the road, the grass, the stands and the cars, so nothing floats
 const cx = (Math.min(...X) + Math.max(...X)) / 2, cz = (Math.min(...Z) + Math.max(...Z)) / 2; export const CENTRE = [cx, cz];
-export function height(x, z) { const flat = ease((Math.abs(z) - 70) / 260); // level around the pits
-  return .8 * INFO.hill * flat * (9 * Math.sin(x * .0062 + .6) * Math.cos(z * .0071 - .5) + 5 * Math.sin(z * .0113 + x * .0031) + 3.5 * Math.cos(x * .0127 - z * .004)); }
+// Real rises and falls are spread from the listed places into a coarse grid, then read back smoothly. Level around the pits
+const HILL = (() => { const G = 50, x0 = Math.min(...X) - 900, z0 = Math.min(...Z) - 900, w = Math.ceil((Math.max(...X) + 900 - x0) / G) + 4, h = Math.ceil((Math.max(...Z) + 900 - z0) / G) + 4, a = new Float32Array(w * h), pin = INFO.hills.map(([x, z, y]) => [x + SHIFT, z, y]); for (let x = 60; x < START + 330; x += 130) pin.push([x, 0, 0]);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i * G, z = z0 + j * G; let s = 0, q = 0; for (const [px, pz, y] of pin) { const d = (x - px) ** 2 + (z - pz) ** 2 + 4900, k = 1 / (d * d); s += k * y; q += k; } a[j * w + i] = s / q; }
+  const B = (t, o) => { const u = 1 - t; o[0] = u * u * u / 6; o[1] = (3 * t * t * t - 6 * t * t + 4) / 6; o[2] = (3 * u * u * u - 6 * u * u + 4) / 6; o[3] = t * t * t / 6; }, bx = [0, 0, 0, 0], bz = [0, 0, 0, 0];
+  return (x, z) => { const u = clamp((x - x0) / G, 1, w - 3.001), v = clamp((z - z0) / G, 1, h - 3.001), i = Math.floor(u), j = Math.floor(v); B(u - i, bx); B(v - j, bz); let y = 0; for (let q = 0; q < 4; q++) { const r = (j + q - 1) * w + i - 1; y += bz[q] * (bx[0] * a[r] + bx[1] * a[r + 1] + bx[2] * a[r + 2] + bx[3] * a[r + 3]); } return y; }; })();
+// Where the lap crosses itself, the second visit goes over the first on a bridge. The ground dips to let the lower road through
+export const BRIDGE = (() => { if (!INFO.cross) return null; let b = 1e9, lo = 0, hi = 0; for (let i = 0; i < N; i++) for (let j = i + 60; j < N - 60; j++) { const d = (X[i] - X[j]) ** 2 + (Z[i] - Z[j]) ** 2; if (d < b) { b = d; lo = i; hi = j; } } return { lo, hi, x: X[hi], z: Z[hi], R: 165, deep: 6.9, n: Math.round(190 / DS) }; })();
+export const onBridge = i => !!BRIDGE && i !== undefined && Math.abs(at(i - BRIDGE.hi + (N >> 1)) - (N >> 1)) < BRIDGE.n;
+// i is the place on the lap of whoever asks: without it you get the ground, with it you get the road you are on
+export function height(x, z, i) { const fx = Math.max(0, 40 - x, x - START - 340), fz = Math.max(0, Math.abs(z) - 70), flat = ease(Math.hypot(fx, fz) / 240); let y = flat ? flat * (HILL(x, z) + .22 * (9 * Math.sin(x * .0062 + .6) * Math.cos(z * .0071 - .5) + 5 * Math.sin(z * .0113 + x * .0031) + 3.5 * Math.cos(x * .0127 - z * .004))) : 0;
+  if (BRIDGE && !onBridge(i)) { const d = Math.hypot(x - BRIDGE.x, z - BRIDGE.z); if (d < BRIDGE.R) y -= BRIDGE.deep * ease((BRIDGE.R - d) / (BRIDGE.R - 16)); } return y; }
 
 // Kerbs, tarmac run-off and gravel on each side, then the barrier distance
-const zero = () => new Float64Array(N);
+const zero = () => new Float64Array(N), TIGHT = !!INFO.tight; // a street circuit has barriers instead of run-off
 export const S = { kerbL: zero(), kerbR: zero(), runL: zero(), runR: zero(), gravL: zero(), gravR: zero(), offL: zero(), offR: zero(), brakeAt: zero() };
-for (let i = 0; i < N; i++) { S.offL[i] = S.offR[i] = HALF + 9; S.runL[i] = S.runR[i] = 1.2; }
+for (let i = 0; i < N; i++) { S.offL[i] = S.offR[i] = HALF + (TIGHT ? 3.4 : 9); S.runL[i] = S.runR[i] = TIGHT ? 14 : 1.2; }
 const mark = (a, from, to, v) => { for (let i = Math.floor(from / DS); i <= to / DS; i++) a[at(i)] = Math.max(a[at(i)], v); };
 for (const c of CORNERS) { const inn = c.dir > 0 ? 'R' : 'L', out = c.dir > 0 ? 'L' : 'R', slow = c.r < 90;
   mark(S['kerb' + inn], c.a + (c.b - c.a) * .18, c.b - (c.b - c.a) * .12, 1.4); mark(S['kerb' + out], c.b - 6, c.b + 44, 1.4); mark(S['kerb' + out], c.a - 34, c.a + 2, 1.1);
-  mark(S['run' + inn], c.a - 10, c.b + 12, 3); mark(S['run' + out], c.a - 30, c.b + 70, slow ? 11 : 6); mark(S['grav' + out], c.a - 8, c.b + 40, 1);
-  mark(S['off' + out], c.a - 25, c.b + 55, HALF + (slow ? 38 : 30)); mark(S['off' + inn], c.a, c.b, HALF + 11); }
+  mark(S['run' + inn], c.a - 10, c.b + 12, 3); mark(S['run' + out], c.a - 30, c.b + 70, slow ? 11 : 6); if (!TIGHT) mark(S['grav' + out], c.a - 8, c.b + 40, 1);
+  mark(S['off' + out], c.a - 25, c.b + 55, HALF + (TIGHT ? slow ? 9 : 5 : slow ? 38 : 30)); mark(S['off' + inn], c.a, c.b, HALF + (TIGHT ? 4 : 11)); }
 // The pit side of the main straight is all tarmac. Pit lane: entry after the last corner, exit before the first
 export const PIT = { wallA: START - 330, wallB: START + 150, wallL: HALF + 7, wallT: .7, laneIn: HALF + 9.2, laneMid: HALF + 18, laneOut: HALF + 27, boxA: START - 300, boxB: START + 110, box: START - 300 + 410 * 10.5 / 22 };
 for (let i = 0; i < N; i++) { const s = i * DS; if (s > 60 && s < START + 330) { const w = ease((s - 60) / 200) * ease((START + 330 - s) / 150); S.offR[i] = HALF + 9 + (PIT.laneOut - HALF - 9) * w; S.runR[i] = Math.max(S.runR[i], S.offR[i] - HALF); S.gravR[i] = 0; } }
 function blur(k, r) { S[k] = smooth(S[k], r, 2); } for (const k of ['runL', 'runR', 'gravL', 'gravR']) blur(k, 4); for (const k of ['kerbL', 'kerbR']) blur(k, 1); blur('offL', 9); blur('offR', 9);
 // Never let a barrier reach into another part of the circuit, or fold over itself inside a tight bend
-export function nearestAny(x, z) { let b = 1e9, j = 0; for (let i = 0; i < N; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; j = i; } } return [Math.sqrt(b), j]; }
+const CELL = 48, GRID = new Map(); for (let i = 0; i < N; i++) { const k = Math.floor(X[i] / CELL) * 4096 + Math.floor(Z[i] / CELL); GRID.has(k) ? GRID.get(k).push(i) : GRID.set(k, [i]); }
+export function nearestAny(x, z) { let b = 1e12, j = 0; const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL); for (let r = 0; r < 14; r++) { for (let u = -r; u <= r; u++) for (let v = -r; v <= r; v += Math.abs(u) === r ? 1 : 2 * r || 1) { const g = GRID.get((cx + u) * 4096 + cz + v); if (g) for (const i of g) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; j = i; } } } if (b <= (r * CELL) ** 2) return [Math.sqrt(b), j]; }
+  for (let i = 0; i < N; i++) { const d = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (d < b) { b = d; j = i; } } return [Math.sqrt(b), j]; }
 for (const [k, m] of [['offL', -1], ['offR', 1]]) { const o = S[k], lim = new Float64Array(N);
   for (let i = 0; i < N; i++) { let d = HALF + 2; for (; d < o[i] + 6; d += 1) if (nearestAny(X[i] - TZ[i] * d * m, Z[i] + TX[i] * d * m)[0] < d - .6) break; lim[i] = Math.max(HALF + 2.5, Math.min(o[i], d >= o[i] + 6 ? o[i] : d * .8 - 1)); }
   const mn = lim.map((_, i) => { let v = 1e9; for (let q = -4; q <= 4; q++) v = Math.min(v, lim[at(i + q)]); return v; }); S[k] = smooth(mn, 3, 2); }
 
+if (BRIDGE) for (let i = 0; i < N; i++) if (onBridge(i)) { const q = 1 - ease((BRIDGE.n - Math.abs(at(i - BRIDGE.hi + (N >> 1)) - (N >> 1))) / 8); for (const m of 'LR') { S['off' + m][i] = Math.min(S['off' + m][i], HALF + 2.6 + 8 * q); S['grav' + m][i] = 0; S['run' + m][i] = Math.max(S['run' + m][i], 4 * (1 - q)); } }
 // Racing line: the path of least bending that fits between the edges, found on a coarse copy first and then refined
 export const LINE = (() => { let m = 160, o = new Float64Array(m); while (true) { const n = m, px = [], pz = [], nx = [], nz = []; for (let i = 0; i < n; i++) { const j = at(Math.round(i * N / n)); px.push(X[j]); pz.push(Z[j]); nx.push(-TZ[j]); nz.push(TX[j]); }
     const w = HALF - 1.15, q = i => (i + n) % n; for (let it = 0; it < 5000; it++) for (let i = it & 1; i < n; i++) { let gx = 0, gz = 0; for (const [d, c] of [[-2, 1], [-1, -4], [1, -4], [2, 1]]) { const j = q(i + d); gx += c * (px[j] + nx[j] * o[j]); gz += c * (pz[j] + nz[j] * o[j]); }

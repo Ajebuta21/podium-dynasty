@@ -1,10 +1,10 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=83c99902';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=83c99902';
-import { glove as realGlove, build as realBody } from './folk.js?v=83c99902';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=83c99902';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=9989c2f5';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=9989c2f5';
+import { glove as realGlove, build as realBody } from './folk.js?v=9989c2f5';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=9989c2f5';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
