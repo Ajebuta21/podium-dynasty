@@ -2,9 +2,9 @@
 // the new one, two jacks, people steadying the car, and a second team that carries a broken nose or rear wing away and fits a new one.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './circuit.js';
-import { TYRES, STOP } from './pit.js';
-import { person, makePeople } from './body.js';
+import * as K from './circuit.js?v=e405cb74';
+import { TYRES, STOP } from './pit.js?v=e405cb74';
+import { person, makePeople } from './body.js?v=e405cb74';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, go = (t, a, b) => ease((t - a) / (b - a)), lerp = (a, b, t) => a + (b - a) * t, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 const cyl = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);

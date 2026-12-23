@@ -1,9 +1,9 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js';
-import { makeCar, makeAI, AIDS } from './physics.js';
-import { makePit, fit, worn, rivalPlan, twoTypes, bay, SPOTS } from './pit.js';
-import { ONE_TYPE } from './rules.js';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js';
+import * as K from './circuit.js?v=e405cb74';
+import { makeCar, makeAI, AIDS } from './physics.js?v=e405cb74';
+import { makePit, fit, worn, rivalPlan, twoTypes, bay, SPOTS } from './pit.js?v=e405cb74';
+import { ONE_TYPE } from './rules.js?v=e405cb74';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=e405cb74';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 export const PACE = { Easy: [.70, .80], Medium: [.80, .885], Hard: [.89, .955] };
