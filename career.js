@@ -1,6 +1,6 @@
 // The career. You drive for a team and you run it: parts, buildings, sponsors, your teammate and your own training. Plain data and sums, no drawing here.
-import { POINTS } from './rules.js?v=3dbe962a';
-import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=3dbe962a';
+import { POINTS } from './rules.js?v=83c99902';
+import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=83c99902';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), copy = o => JSON.parse(JSON.stringify(o));
 export const ROUNDS = [['solara', 0], ['velden', 0], ['monteval', 0], ['zahra', 1], ['velden', 1], ['solara', 1], ['zahra', 0], ['monteval', 1]].map(([track, night], i, a) => ({ track, night, laps: i === a.length - 1 ? 10 : 5 }));
 // the parts of your car. w: share of the car's rating. does: what you feel on track

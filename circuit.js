@@ -57,7 +57,7 @@ for (const c of CORNERS) { const inn = c.dir > 0 ? 'R' : 'L', out = c.dir > 0 ? 
   mark(S['run' + inn], c.a - 10, c.b + 12, 3); mark(S['run' + out], c.a - 30, c.b + 70, slow ? 11 : 6); mark(S['grav' + out], c.a - 8, c.b + 40, 1);
   mark(S['off' + out], c.a - 25, c.b + 55, HALF + (slow ? 38 : 30)); mark(S['off' + inn], c.a, c.b, HALF + 11); }
 // The pit side of the main straight is all tarmac. Pit lane: entry after the last corner, exit before the first
-export const PIT = { wallA: START - 330, wallB: START + 150, wallL: HALF + 7, wallT: .7, laneIn: HALF + 9.2, laneMid: HALF + 18, laneOut: HALF + 27, boxA: START - 300, boxB: START + 110, box: START - 96 };
+export const PIT = { wallA: START - 330, wallB: START + 150, wallL: HALF + 7, wallT: .7, laneIn: HALF + 9.2, laneMid: HALF + 18, laneOut: HALF + 27, boxA: START - 300, boxB: START + 110, box: START - 300 + 410 * 10.5 / 22 };
 for (let i = 0; i < N; i++) { const s = i * DS; if (s > 60 && s < START + 330) { const w = ease((s - 60) / 200) * ease((START + 330 - s) / 150); S.offR[i] = HALF + 9 + (PIT.laneOut - HALF - 9) * w; S.runR[i] = Math.max(S.runR[i], S.offR[i] - HALF); S.gravR[i] = 0; } }
 function blur(k, r) { S[k] = smooth(S[k], r, 2); } for (const k of ['runL', 'runR', 'gravL', 'gravR']) blur(k, 4); for (const k of ['kerbL', 'kerbR']) blur(k, 1); blur('offL', 9); blur('offR', 9);
 // Never let a barrier reach into another part of the circuit, or fold over itself inside a tight bend

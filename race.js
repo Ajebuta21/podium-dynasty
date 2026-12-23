@@ -1,9 +1,9 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=3dbe962a';
-import { makeCar, makeAI, AIDS } from './physics.js?v=3dbe962a';
-import { makePit, fit, worn, rivalPlan, twoTypes, bay, SPOTS } from './pit.js?v=3dbe962a';
-import { ONE_TYPE } from './rules.js?v=3dbe962a';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=3dbe962a';
+import * as K from './circuit.js?v=83c99902';
+import { makeCar, makeAI, AIDS } from './physics.js?v=83c99902';
+import { makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder } from './pit.js?v=83c99902';
+import { ONE_TYPE } from './rules.js?v=83c99902';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=83c99902';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 export const PACE = { Easy: [.70, .80], Medium: [.80, .885], Hard: [.89, .955] };
@@ -26,7 +26,8 @@ export function lineup({ team = 'Solara', seat = 0, start = null, rnd = Math.ran
 // quali: { time, target(o) } turns this into a qualifying session: cars come and go, and the best lap counts
 export function makeRace(hero, { roster = null, laps = 3, pace = 'Medium', team = 'Solara', watch = false, rnd = Math.random, plan = null, tyres = true, real = false, quali = null } = {}) {
   roster ||= lineup({ team, rnd }); const cars = roster.length, start = roster.findIndex(d => d.me), [lo, hi] = PACE[pace] || PACE.Medium, all = [];
-  roster.forEach((d, g) => { const p = K.slot(g), me = !!d.me, S = me ? hero : makeCar(p.s, p.lat), skill = d.skill ?? lo + (hi - lo) * clamp(strength(d.car ?? 80, d.rate ?? 80) + (rnd() - .5) * .16); if (!me) { S.put(p.s, p.lat); S.tyreSkill = d.care; } S.pit = makePit(S, me ? bay(10) : bay(SPOTS[all.filter(o => !o.me).length]), rnd); S.pit.laps = quali ? 8 : laps; const strat = quali ? { start: 'S', stops: [] } : me && plan ? plan : rivalPlan(laps, rnd, d.care); if (tyres) fit(S, strat.start, S.pit.laps, quali ? .95 : .9); else { S.tyre = null; S.tf = S.tr = S.tg = 1; }
+  const lane = pitOrder(Object.keys(TEAMS), roster[start]?.team ?? team), took = {}, spot = d => { if (d.me) return 10; const i = Math.max(0, lane.indexOf(d.team)) * 2; return i === 10 ? 11 : i + (took[i] = (took[i] ?? -1) + 1) % 2; };
+  roster.forEach((d, g) => { const p = K.slot(g), me = !!d.me, S = me ? hero : makeCar(p.s, p.lat), skill = d.skill ?? lo + (hi - lo) * clamp(strength(d.car ?? 80, d.rate ?? 80) + (rnd() - .5) * .16); if (!me) { S.put(p.s, p.lat); S.tyreSkill = d.care; } S.pit = makePit(S, bay(spot(d)), rnd); S.pit.laps = quali ? 8 : laps; const strat = quali ? { start: 'S', stops: [] } : me && plan ? plan : rivalPlan(laps, rnd, d.care); if (tyres) fit(S, strat.start, S.pit.laps, quali ? .95 : .9); else { S.tyre = null; S.tf = S.tr = S.tg = 1; }
     all.push({ S, me, name: d.name, code: d.code, team: d.team, grid: g + 1, skill, power: me ? 1 : 1 + ((d.car ?? 82) - 82) * .0006, starts: d.starts ?? 82, ai: makeAI(me ? .88 : skill), prog: -(K.START - p.s), prev: p.s, end: null, out: false, gone: false, lat: p.lat, w: 1, react: .16 + rnd() * .22 - ((d.starts ?? 82) - 82) * .004, bold: .3 + rnd() * .7, stuck: 0, still: 0, pen: 0, side: 0, pos: g + 1, plan: strat, used: new Set([strat.start]), auto: !me || watch, best: null }); });
   const R = { all, laps, t: 0, going: false, order: [...all], won: false, two: real && !quali && tyres && twoTypes(laps), quali, left: quali?.time || 0, tick: 0, me: all[start], spot: [0, 0], pace, finished: () => R.me.end !== null };
   // what one rival wants to do this instant
@@ -49,7 +50,9 @@ export function makeRace(hero, { roster = null, laps = 3, pace = 'Medium', team 
     const h = o.ai(S, 0, cap, o.w > .01 ? { w: o.w, lat: o.lat } : null); if (!quali && R.t < 6) h.aids = AIDS.Easy; h.boost = h.boost && o.w < .5 || (want !== null && !near && h.gas > .9 && S.soc > .3); if (panic > 0 && R.t > 1.2) { h.gas = 0; h.boost = false; h.brake = Math.max(h.brake, clamp(panic * 1.15, .25, 1)); h.bite = .6; } return h; };
   // when a car wants to stop: its plan, tyres that are finished, or a broken front wing. A rival close to a car that has just stopped may answer it at once
   const strategy = o => { if (quali) return; const S = o.S, p = S.pit, lap = R.lap(o); if (!o.auto || !tyres || p.on || o.end !== null || lap >= laps || o.prog < 0) return; const next = o.plan.stops.find(s => !s.used); if (next) p.next = next.type; if (p.call) return; const undercut = next && next.lap === lap + 1 && o.near && o.near === lap && o.bold > .62 && worn(S) > .4;
-    if (next && lap >= next.lap || undercut || worn(S) > (next ? .9 : 1.12) || S.dmg.fw > .4 && lap < laps - 1) { if (next) next.used = true; else p.next = o.used.size < 2 && R.two ? (o.used.has('H') ? 'M' : 'H') : laps - lap > laps * .5 ? 'H' : laps - lap > laps * .3 ? 'M' : 'S'; p.call = true; } };
+    // when you come in, up to two cars close by who were due soon answer straight away, as real teams do
+    const me = R.me, cover = next && me && !me.auto && me.S.pit.call && next.lap > lap && next.lap - lap <= 2 && Math.abs(o.prog - me.prog) < 420 && all.filter(q => !q.me && (q.S.pit.call || q.S.pit.on)).length < 2;
+    if (next && lap >= next.lap || undercut || cover || worn(S) > (next ? .9 : 1.12) || S.dmg.fw > .4 && lap < laps - 1) { if (next) next.used = true; else p.next = o.used.size < 2 && R.two ? (o.used.has('H') ? 'M' : 'H') : laps - lap > laps * .5 ? 'H' : laps - lap > laps * .3 ? 'M' : 'S'; p.call = true; } };
   // qualifying: who is out on track, who waits in the garage, and what they have set
   const post = (o, t) => { const first = R.order[0]?.best; if (o.best === null || t < o.best) { o.best = t; sortQ(); R.posted?.(o, t, first === undefined || first === null || t < first); } }, sortQ = () => { R.order.sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9) || a.grid - b.grid); R.order.forEach((o, i) => o.pos = i + 1); };
   const send = o => { const S = o.S; S.fix(); S.wreck = null; S.stalled = false; S.ghost = 0; fit(S, 'S', 8, .9); S.pit.leave(); o.gone = o.out = false; o.still = o.stuck = 0; o.state = 'out'; o.runs = 1 + (rnd() < .6 ? 1 : 0); o.done = 0; o.prev = S.s; o.prog = wrap(S.s - K.START); };

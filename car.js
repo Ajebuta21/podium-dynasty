@@ -1,10 +1,10 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=3dbe962a';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=3dbe962a';
-import { glove as realGlove, build as realBody } from './folk.js?v=3dbe962a';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=3dbe962a';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=83c99902';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=83c99902';
+import { glove as realGlove, build as realBody } from './folk.js?v=83c99902';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=83c99902';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -438,22 +438,22 @@ export function buildCar() {
   const Zq = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -TILT), q = new THREE.Quaternion(), axis = outer.clone().sub(hinge).normalize();
   for (const k of ['FR', 'FL', 'RR', 'RL']) parts['Wheel_' + k].rotation.order = 'YXZ';
   const LOCK = 1.15; // steering-wheel travel each way, radians
-  function pose({ steer = 0, wings = 0, look = steer * .26, throttle = 0, brake = 0, up = 0, down = 0, g = -brake * 4 + throttle * .8 } = {}) {
+  function pose({ steer = 0, wings = 0, look = steer * .40, throttle = 0, brake = 0, up = 0, down = 0, g = -brake * 4 + throttle * .8 } = {}) {
     const Q = parts.SteeringWheel.quaternion.copy(Zq).multiply(q.setFromAxisAngle(V(1, 0, 0), steer * LOCK));
-    parts.Helmet.rotation.set(steer * .10, -look, g * .016); parts.Paddle_R.rotation.y = -up * .11; parts.Paddle_L.rotation.y = down * .11; // braking throws the head forward
+    parts.Helmet.rotation.set(steer * .15, -look, g * .016); parts.Paddle_R.rotation.y = -up * .11; parts.Paddle_L.rotation.y = down * .11; // braking throws the head forward
     for (const m of [1, -1]) { // each hand turns freely about its grip; pick the angle that keeps the wrist straightest
-      let best; const N = 24, cost = [];
-      const solve = a => { const hq = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x, SH.y, SH.z * m);
+      let best; const N = 24, cost = [], up = -m * steer, slip = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -steer * LOCK * .30).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), .33 + .10 * up)); // up: this hand is the high one. The palm slips round the grip a little, so the wrist need not follow the whole turn
+      const solve = a => { const hq = slip.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x + .020 * up, SH.y + .024 * up, SH.z * m);
         const e = T.clone().sub(S0); let d = e.length(); e.normalize();
         const slack = (UA + FA_) * .985, reach = Math.max(0, d - slack + .03); const give = Math.min(.09, reach * reach / (reach + .03) * 1.6); S0.addScaledVector(e, give); d = Math.min(d - give, slack); // the shoulder blade slides forward before the arm locks out
-        const ca = (UA * UA + d * d - FA_ * FA_) / (2 * UA * d), P = V(0, -1, .12 * m); P.addScaledVector(e, -P.dot(e)).normalize();
+        const ca = (UA * UA + d * d - FA_ * FA_) / (2 * UA * d), P = V(0, -1, (.34 + (up > 0 ? .55 : .20) * up) * m); P.addScaledVector(e, -P.dot(e)).normalize();
         const E = S0.clone().addScaledVector(e, UA * ca).addScaledVector(P, UA * Math.sqrt(1 - ca * ca)), back = V(-.985, -.03, -.165 * m).applyQuaternion(hq).applyQuaternion(Q), fore = T.clone().sub(E).normalize();
-        const bend = back.angleTo(fore.clone().negate()); return { a, E, T, S0, fore, n: e.clone().cross(P).normalize(), bend, c: bend * bend + .30 * a * a }; };
+        const bend = back.angleTo(fore.clone().negate()); return { a, hq, E, T, S0, fore, n: e.clone().cross(P).normalize(), bend, c: bend * bend + .30 * a * a }; };
       for (let i = 0; i <= N; i++) { const t = solve(lerp(-.55, .55, i / N)); cost.push(t.c); if (!best || t.c < best.c) { best = t; best.i = i; } }
       if (best.i > 0 && best.i < N) { const [l, c, r] = [cost[best.i - 1], best.c, cost[best.i + 1]]; best = solve(best.a + .5 * (l - r) / (l - 2 * c + r) * 1.1 / N); }
       const k = m > 0 ? 'R' : 'L', basis = y => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(best.n, y, best.n.clone().cross(y)));
       const uq = basis(best.E.clone().sub(best.S0).normalize()), fq = basis(best.fore);
-      parts['Hand_' + k].rotation.y = best.a; parts['UpperArm_' + k].position.copy(best.S0); parts['UpperArm_' + k].quaternion.copy(uq); parts['Forearm_' + k].quaternion.copy(uq.invert().multiply(fq)); pose.info ??= {}; pose.info[k] = best;
+      parts['Hand_' + k].quaternion.copy(best.hq); parts['UpperArm_' + k].position.copy(best.S0); parts['UpperArm_' + k].quaternion.copy(uq); parts['Forearm_' + k].quaternion.copy(uq.invert().multiply(fq)); pose.info ??= {}; pose.info[k] = best;
     }
     for (const m of [1, -1]) { const k = m > 0 ? 'R' : 'L', on = m > 0 ? throttle : brake, th = REST - on * PUSH[k], H = V(HEEL.x, HEEL.y, HEEL.z * m);
       const lift = m > 0 ? .05 * Math.max(0, 1 - on * 9) * Math.min(1, brake * 5) : .06 * Math.max(0, 1 - on * 9), fa = th + lift; // an idle foot hovers just off its pedal
