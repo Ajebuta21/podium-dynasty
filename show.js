@@ -1,9 +1,9 @@
 // The ceremony after a race: a podium on the main straight, the top three with trophies and champagne, their mechanics below, and confetti.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=e405cb74';
-import { person, makePeople } from './body.js?v=e405cb74';
-import { FONTS } from './livery.js?v=e405cb74';
-import { TEAMS, BRANDS } from './teams.js?v=e405cb74';
+import * as K from './circuit.js?v=15c8db64';
+import { person, makePeople } from './body.js?v=15c8db64';
+import { FONTS } from './livery.js?v=15c8db64';
+import { TEAMS, BRANDS } from './teams.js?v=15c8db64';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), go = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, mixp = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const SKINS = ['#c99474', '#8a5a3c', '#e0b394', '#5b3a28', '#b07b55', '#d8a887'];
 export const skinOf = code => SKINS[(code.charCodeAt(0) * 3 + code.charCodeAt(1) * 5 + (code.charCodeAt(2) || 0)) % SKINS.length];
