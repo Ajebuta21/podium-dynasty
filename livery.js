@@ -5,7 +5,7 @@ const X0 = -2.75, X1 = 3.0, YT = 1.15, S = 600; // decal sheets: metres covered,
 export const FONTS = ['800 40px "Saira Condensed"', '40px "Michroma"', '40px "Racing Sans One"', '800 40px "Exo 2"', '40px "Audiowide"'];
 const F = { sans: '800 #px "Saira Condensed"', wide: '#px "Michroma"', race: '#px "Racing Sans One"', exo: 'italic 800 #px "Exo 2"', tech: '#px "Audiowide"' };
 
-import { TEAMS } from './teams.js?v=3a157de5';
+import { TEAMS } from './teams.js?v=c661f20b';
 export { TEAMS };
 
 // ---------- decal sheets
@@ -23,7 +23,7 @@ function mark(g, kind, r) { // simple sponsor symbols, drawn around 0,0
   if (kind === 'wing') for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-r + i * r * .25, -r * .7 + i * r * .55); g.lineTo(r, -r * .7 + i * r * .55); g.lineTo(r * .7 - i * r * .1, -r * .35 + i * r * .55); g.lineTo(-r * .7 + i * r * .25, -r * .35 + i * r * .55); g.fill(); }
   if (kind === 'bolt') { g.moveTo(r * .35, -r); g.lineTo(-r * .6, r * .15); g.lineTo(-r * .05, r * .15); g.lineTo(-r * .35, r); g.lineTo(r * .6, -r * .2); g.lineTo(r * .05, -r * .2); g.fill(); }
 }
-function word(g, s, font, h, col, kind, maxW) { if (!s) return; // centred on 0,0; h is the cap height in pixels
+export function word(g, s, font, h, col, kind, maxW) { if (!s) return; // centred on 0,0; h is the cap height in pixels
   g.font = F[font].replace('#', Math.round(h * 1.4)); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = g.strokeStyle = col;
   const w = g.measureText(s).width, m = kind ? h * 1.45 : 0, k = maxW ? Math.min(1, maxW / (w + m)) : 1; g.save(); g.scale(k, k); g.translate(-(w + m) / 2, 0);
   if (kind) { g.save(); g.translate(h * .5, 0); mark(g, kind, h * .56); g.restore(); } g.fillText(s, m, h * .5); g.restore();
@@ -182,6 +182,6 @@ function helmet({ a, b, c, d, id: art, num, big, font }, { g, t, c: k }, vis) { 
 let shod = 'M'; // a repaint keeps the tyres that are on
 export function tyres({ g, t, c: k }, kind = shod) { shod = kind; const col = { S: '#ff3a34', M: '#ffd21f', H: '#f3f5f6' }[kind], label = { S: 'SOFT  18', M: 'MEDIUM  18', H: 'HARD  18' }[kind]; // u around the tyre, v from rim to tread
   const W = k.width, H = k.height; g.clearRect(0, 0, W, H);
-  for (const o of [0, .5]) { g.fillStyle = col; g.fillRect(W * (o + .015), H * .10, W * .47, H * .09); g.save(); g.translate(W * (o + .16), H * .58); word(g, 'TORVANE', 'race', 62, col); g.restore(); g.save(); g.translate(W * (o + .36), H * .58); word(g, label, 'sans', 34, '#e9e9e9'); g.restore(); }
+  for (const o of [0, .5]) { g.fillStyle = col; g.fillRect(W * (o + .065), H * .10, W * .37, H * .09); g.save(); g.translate(W * (o + .16), H * .58); word(g, 'TORVANE', 'race', 62, col); g.restore(); g.save(); g.translate(W * (o + .36), H * .58); word(g, label, 'sans', 34, '#e9e9e9'); g.restore(); }
   t.needsUpdate = true;
 }

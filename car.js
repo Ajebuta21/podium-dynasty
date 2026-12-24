@@ -1,10 +1,11 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=3a157de5';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=3a157de5';
-import { glove as realGlove, build as realBody } from './folk.js?v=3a157de5';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=3a157de5';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=c661f20b';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=c661f20b';
+import { glove as realGlove, build as realBody } from './folk.js?v=c661f20b';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=c661f20b';
+import { cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=c661f20b';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -204,7 +205,7 @@ export function buildCar() {
     glassR: phys('MirrorGlass_R', { color: '#c9d2dc', roughness: .03, metalness: 1 }), glassL: phys('MirrorGlass_L', { color: '#c9d2dc', roughness: .03, metalness: 1 }),
     red: phys('Button_Red', { color: '#e8222c', roughness: .4 }), green: phys('Button_Green', { color: '#1fb455', roughness: .4 }), blue: phys('Button_Blue', { color: '#2b6cff', roughness: .4 }), white: phys('Button_White', { color: '#f1f3f5', roughness: .4 }), yellow: phys('Button_Yellow', { color: '#ffce1f', roughness: .4 }),
     light: phys('RainLight', { color: '#ff1a1a', emissive: '#ff1010', emissiveIntensity: 1.6 })
-  };
+  }; Object.assign(M, cabinMaterials(phys, painted)); treaded(M.tyre);
   for (const k of ['dash', 'leds']) { M[k].emissive.set('#ffffff'); M[k].emissiveMap = M[k].map; M[k].emissiveIntensity = k === 'leds' ? 1.8 : .95; }
   suitCloth(M.suit); const car = new THREE.Group(); car.name = 'RaceCar';
   const parts = {};
@@ -255,7 +256,8 @@ export function buildCar() {
 
   // Halo
   const hd = part('Halo', V(0, 0, 0), V(.05, 1.0, 0));
-  hd('carbon', tube([V(-.52, .62, .27), V(-.38, .79, .29), V(-.10, .868, .275), V(.20, .872, .225), V(.42, .862, .13), V(.50, .857, 0), V(.42, .862, -.13), V(.20, .872, -.225), V(-.10, .868, -.275), V(-.38, .79, -.29), V(-.52, .62, -.27)], .027, 90, false, 14));
+  const haloPts = [V(-.52, .62, .27), V(-.38, .79, .29), V(-.10, .868, .275), V(.20, .872, .225), V(.42, .862, .13), V(.50, .857, 0), V(.42, .862, -.13), V(.20, .872, -.225), V(-.10, .868, -.275), V(-.38, .79, -.29), V(-.52, .62, -.27)];
+  hd('carbon', tube(haloPts, .027, 90, false, 14)); buildCabin({ part, skin, limb, tube, box, flipZ, blob, loop, hole, haloPts, build, smooth: smoothSeams });
   hd('carbon', strut(V(.505, .85, 0), V(.700, .60, 0), .034, .013));
 
   // Cockpit furniture: padded head surround, seat, dash bulkhead, column
@@ -476,7 +478,7 @@ export function buildCar() {
     pose(); return c;
   }
   const jobs = [{ material: M.chassis, size: 2048, geos: [shell] }, { material: M.cover, size: 2048, geos: [coverShell] }, { material: M.podR, size: 1024, geos: [podR] }, { material: M.podL, size: 1024, geos: [podL] }, { material: M.panels, size: 2048, geos: panelQuads() }];
-  const livery = (renderer, key) => applyLivery(renderer, TEAMS[key], jobs, M, cv);
+  const livery = (renderer, key) => { applyLivery(renderer, TEAMS[key], jobs, M, cv); paintCabin(cv, M, { name: key, ...TEAMS[key] }); };
   const dash = (o = {}) => { drawScreen(cv.dash, o); drawLeds(cv.leds, o.rpm ?? 0, o.flash); };
   drawFace(cv.face); dash(); pose(); driverSkin({ parts, D, M, SH, HIP, UA, FA_, TL, SL }); pose();
   return { car, parts, M, pose, clips, livery, tyres: k => tyres(cv.side, k), dash, drawFace: () => drawFace(cv.face) };
