@@ -1,11 +1,11 @@
 // The ceremony after a race: a podium on the main straight, the top three with trophies and champagne, their mechanics below, and confetti.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=c661f20b';
+import * as K from './circuit.js?v=44f7864f';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makePeople, makeCast, looks, solve, ROW } from './folk.js?v=c661f20b';
-import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=c661f20b';
-import { FONTS } from './livery.js?v=c661f20b';
-import { TEAMS, BRANDS } from './teams.js?v=c661f20b';
+import { makePeople, makeCast, looks, solve, ROW } from './folk.js?v=44f7864f';
+import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=44f7864f';
+import { FONTS } from './livery.js?v=44f7864f';
+import { TEAMS, BRANDS } from './teams.js?v=44f7864f';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), go = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, mixp = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 // treads to climb by: [x from, x to, z from, z to, height], on the platform
 const TREAD = [[-1.12, -.675, .62, 1.24, .27], [-1.12, -.675, -.62, .62, .54], [-.675, .675, 2.41, 2.98, .19]], EDGE = 4.8, RISE = [[EDGE, EDGE + .5, .15]];

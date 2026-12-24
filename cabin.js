@@ -1,6 +1,6 @@
 // Tyres that show they are turning, and the cockpit around the wheel: carbon tub, padding, switch panels, cables, dash cowl, halo artwork.
 import * as THREE from 'three';
-import { word } from './livery.js?v=c661f20b';
+import { word } from './livery.js?v=44f7864f';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- tread. Red: broad scuffed patches. Green: fine graining and picked-up rubber. Blue: what is left of it at speed, streaks round the tyre
@@ -16,10 +16,8 @@ export function treaded(m) { const was = m.onBeforeCompile; m.onBeforeCompile = 
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTy=position;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy;uniform sampler2D uWear;uniform float uRoll;float tyRough;').replace('#include <color_fragment>', `#include <color_fragment>
   { float r=length(vTy.xy),a=atan(vTy.y,vTy.x)*.1591549,k=.1591549/max(r*r,.01);vec2 tn=vec2(-vTy.y,vTy.x)*k;vec2 uv=vec2(a,vTy.z/.42+.5);vec2 gx=vec2(dot(dFdx(vTy.xy),tn),dFdx(vTy.z)/.42),gy=vec2(dot(dFdy(vTy.xy),tn),dFdy(vTy.z)/.42);
-   float tread=smoothstep(.343,.353,r),wall=smoothstep(.243,.250,r)*(1.-smoothstep(.334,.340,r));vec3 w=textureGrad(uWear,uv,gx,gy).rgb;float fast=smoothstep(3.,26.,uRoll);
-   float g=w.r*mix(.62,.80,fast)+mix(w.g*.42,w.b*.42,fast);diffuseColor.rgb+=vec3(.105,.100,.094)*g*tread;tyRough=(w.r*.20-w.b*.16)*tread;
-   float tick=step(abs(abs(vTy.z)-.112),.010)*(step(abs(a-.11),.013)+step(abs(a+.36),.007));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.38),tick*tread*.75);
-   float rib=step(.5,fract(a*60.))*step(.30,fract(a*3.))*step(abs(r-.306),.011)+step(abs(fract(a*3.)-.12),.05)*step(abs(r-.292),.022);diffuseColor.rgb+=vec3(.050)*rib*wall; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+tyRough,.3,1.);'); }; const key = m.customProgramCacheKey?.() || ''; m.customProgramCacheKey = () => key + 'tread'; m.needsUpdate = true; return m; }
+   float tread=smoothstep(.343,.353,r);vec3 w=textureGrad(uWear,uv,gx,gy).rgb;float fast=smoothstep(3.,26.,uRoll);
+   float g=w.r*.62+mix(w.g*.34,w.b*.22,fast);diffuseColor.rgb+=vec3(.064,.063,.061)*g*tread;tyRough=(w.r*.16-w.b*.10)*tread; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+tyRough,.3,1.);'); }; const key = m.customProgramCacheKey?.() || ''; m.customProgramCacheKey = () => key + 'tread'; m.needsUpdate = true; return m; }
 
 // ---------- carbon cloth, woven in the shader so it stays sharp up close and never shimmers far away
 function woven(m) { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;');
@@ -50,14 +48,15 @@ export function paintCabin(cv, M, t) { const { g, t: tex } = cv.cabin; g.clearRe
   at('pin', (w, h) => { g.fillStyle = '#f1f3f5'; g.beginPath(); g.roundRect(2, 2, w - 4, h - 4, 12); g.fill(); put('LIFT PINS', 'sans', 30, '#c8262e', w / 2, 40); put('BOTH SIDES', 'sans', 24, '#111111', w / 2, 90); });
   tex.needsUpdate = true; }
 
+export const WIDE = 1.22; // how much wider the tub is below the rim than the opening
 // ---------- the parts. H holds the shape helpers of car.js
 export function buildCabin(H) { const { part, skin, limb, tube, box, flipZ, blob, loop, hole, haloPts, build, smooth } = H, c = part('Cabin'), EYE = V(-.03, .782, 0);
   const sheet = (f, nu, nv, k) => { const [x, y, w, h] = AT[k], P = [], U = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv, p = f(u, v); P.push(p.x, p.y, p.z); U.push((x + u * w) / SH, 1 - (y + (1 - v) * h) / SH); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); } const g = build(P, U, ix); // turned so that the print faces the driver
     { const A = V(...P.slice(0, 3)), n = V(P[3], P[4], P[5]).sub(A).cross(V(P[(nu + 1) * 3], P[(nu + 1) * 3 + 1], P[(nu + 1) * 3 + 2]).sub(A)); if (n.dot(EYE.clone().sub(A)) < 0) for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); } return smooth(g); };
   const facing = (at, w, h, k, m = 'print', lift = 0) => { const n = EYE.clone().sub(at).normalize(), r = V(0, 1, 0).cross(n).normalize(), u = n.clone().cross(r); return [m, sheet((a, b) => at.clone().addScaledVector(n, lift).addScaledVector(r, (a - .5) * w).addScaledVector(u, (b - .5) * h), 1, 1, k)]; };
   // carbon flange round the opening, with its screws
-  const inn = (p, k, dy) => V(lerp(.14, p.x, 1 - k * .5), p.y + dy, p.z * (1 - k)); c('weave', skin([loop.map(p => inn(p, -.045, .001)), loop.map(p => inn(p, -.02, .010)), loop.map(p => inn(p, .05, .009)), loop.map(p => inn(p, .105, -.004)), loop.map(p => inn(p, .115, -.060))]));
-  { let run = 0, was = loop[0]; for (const p of loop) { run += p.distanceTo(was); was = p; if (run > .075) { run = 0; const q = inn(p, .035, .0105); c('metal', new THREE.CylinderGeometry(.0052, .0056, .003, 14).translate(q.x, q.y, q.z)); c('dark', new THREE.CylinderGeometry(.0024, .0024, .0034, 6).translate(q.x, q.y + .0002, q.z)); } } }
+  const inn = (p, k, dy) => V(lerp(.14, p.x, 1 - k * .5), p.y + dy, p.z * (1 - k)); c('weave', skin([loop.map(p => inn(p, -.045, .001)), loop.map(p => inn(p, -.02, .010)), loop.map(p => inn(p, .0, .010)), loop.map(p => inn(p, .018, .002)), loop.map(p => inn(p, .018, -.020))]));
+  { let run = 0, was = loop[0]; for (const p of loop) { run += p.distanceTo(was); was = p; if (run > .075) { run = 0; const q = inn(p, -.022, .0105); c('metal', new THREE.CylinderGeometry(.0052, .0056, .003, 14).translate(q.x, q.y, q.z)); c('dark', new THREE.CylinderGeometry(.0024, .0024, .0034, 6).translate(q.x, q.y + .0002, q.z)); } } }
   // wind lip across the front of the opening
   { const n = loop.length / 2, front = [...loop.slice(n), ...loop.slice(0, n)].filter(p => p.x > .44), up = p => .034 * ss(.44, .60, p.x), top = front.map(p => V(p.x + .010 * ss(.44, .6, p.x), p.y + .010 + up(p), p.z)); const P = [], U = [], ix = []; front.forEach((p, i) => { P.push(p.x, p.y + .004, p.z, top[i].x, top[i].y, top[i].z); U.push(0, 0, 0, 1); if (i) { const a = i * 2 - 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }); c('weave', smooth(build(P, U, ix))); c('accent', tube(top, .0030, 60, false, 6)); }
   // dash cowl, name plate and the two marshal lights
@@ -67,19 +66,19 @@ export function buildCabin(H) { const { part, skin, limb, tube, box, flipZ, blob
   for (const m of [1, -1]) { const at = cowl(.123 * m, .55, .019), n = EYE.clone().sub(at).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(-1, 0, 0), n), place = g => g.applyQuaternion(q).translate(at.x, at.y, at.z);
     c('carbon', place(new THREE.BoxGeometry(.018, .031, .058))); c('dark', place(new THREE.BoxGeometry(.004, .036, .063).translate(.006, 0, 0))); c('marsh', place(new THREE.PlaneGeometry(.052, .025).rotateY(-Math.PI / 2).translate(-.0096, 0, 0))); c('carbon', new THREE.CylinderGeometry(.005, .006, .02, 10).translate(at.x, at.y - .02, at.z)); }
   // head and shoulder padding in the team's colour, printed and stitched
-  for (const m of [1, -1]) { const Z = x => (hole(x) * .985 - .006), top = x => .704 - .022 * ss(.02, .34, x), row = Array.from({ length: 7 }, (_, i) => lerp(-.24, .33, i / 6)); const g = limb(row.map(x => V(x, top(x) - .012, Z(x) * m)), [.022, .024, .024, .023, .021, .018, .012], { flat: 1.15, seg: 40, n: 16 }); c('trim', g);
+  for (const m of [1, -1]) { const Z = x => hole(x) + .013, top = x => .712 - .020 * ss(.02, .34, x), row = Array.from({ length: 7 }, (_, i) => lerp(-.24, .33, i / 6)); const g = limb(row.map(x => V(x, top(x) - .012, Z(x) * m)), [.022, .024, .024, .023, .021, .018, .012], { flat: 1.15, seg: 40, n: 16 }); c('trim', g);
     c('print', sheet((u, v) => { const x = m > 0 ? lerp(.29, .02, u) : lerp(.02, .29, u), r = .0238 - .010 * ss(.16, .33, x), a = lerp(.45, 1.65, v); return V(x, top(x) - .012 + Math.sin(a) * r, (Z(x) - Math.cos(a) * r * 1.15) * m); }, 22, 6, 'pad')); { const seam = Array.from({ length: 14 }, (_, i) => lerp(-.20, .285, i / 13)); for (const q of [.42, 1.78]) c('foam', tube(seam.map(x => { const r = .0242 - .0085 * ss(.14, .33, x); return V(x, top(x) - .012 + Math.sin(q) * r, (Z(x) - Math.cos(q) * r * 1.15) * m); }), .0012, 60, false, 5)); } }
   // side walls: carbon skin, knee foam, switch panels, looms
-  for (const m of [1, -1]) { const w = x => hole(x) * .90 * m; c('weave', patch((u, v) => { const x = lerp(-.05, .585, u); return V(x, lerp(.34, .664, v), w(x) * lerp(.93, 1, v)); }, 26, 6));
-    c('foam', limb([V(.20, .560, w(.20) * .93), V(.34, .552, w(.34) * .92), V(.47, .546, w(.47) * .88)], [.017, .021, .015], { flat: 1.5, seg: 24 })); 
-    const px = [.255, .435], py = [.578, .652], on = (u, v, d) => { const x = m > 0 ? lerp(px[1], px[0], u) : lerp(px[0], px[1], u); return V(x, lerp(py[0], py[1], v), w(x) * lerp(.97, .995, v) - m * d); }; const pan = (u, v) => on(u, v, .008); // left to right as the driver reads it
+  for (const m of [1, -1]) { const w = x => hole(x) * WIDE * .985 * m; c('weave', patch((u, v) => { const x = lerp(-.05, .600, u), y = lerp(.34, .668, v); return V(x, y, w(x) * lerp(1, 1 / WIDE, ss(.615, .668, y))); }, 26, 14));
+    c('foam', limb([V(.20, .505, w(.20) * .95), V(.34, .500, w(.34) * .95), V(.47, .496, w(.47) * .94)], [.012, .015, .011], { flat: 1.5, seg: 24 })); 
+    const px = [.255, .435], py = [.545, .619], on = (u, v, d) => { const x = m > 0 ? lerp(px[1], px[0], u) : lerp(px[0], px[1], u); return V(x, lerp(py[0], py[1], v), w(x) - m * d); }; const pan = (u, v) => on(u, v, .008); // left to right as the driver reads it
     c('print', sheet(pan, 6, 1, m > 0 ? 'right' : 'left')); c('carbon', limb([on(0, .5, .002), on(1, .5, .002)], [.006, .006], { flat: 1, seg: 8 }));
     for (let i = 0; i < 3; i++) { const u = (i + .5) / 3, a = pan(u, .48), n = V(-.25, .25, -m).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), n), put = (k, g) => c(k, g.applyQuaternion(q).translate(a.x, a.y, a.z));
       if (i === 1 || (m > 0 && i === 0)) { put('metal', new THREE.CylinderGeometry(.0062, .0070, .005, 6).translate(0, .0025, 0)); put('metal', new THREE.CylinderGeometry(.0030, .0018, .018, 10).rotateZ(.35).translate(-.003, .012, 0)); put(m > 0 ? 'green' : 'white', new THREE.SphereGeometry(.0036, 10, 8).translate(-.006, .0205, 0)); }
       else if (m > 0) { put('red', new THREE.CylinderGeometry(.0095, .0095, .010, 20).translate(0, .006, 0)); put('yellow', new THREE.TorusGeometry(.0118, .0016, 6, 24).rotateX(Math.PI / 2).translate(0, .002, 0)); }
       else { put(i ? 'blue' : 'yellow', new THREE.CylinderGeometry(.0085, .0100, .011, 14).translate(0, .006, 0)); put('dark', new THREE.BoxGeometry(.0022, .0014, .015).translate(0, .012, 0)); } }
-    [['wireO', .000], ['dark', .0065], ['wireB', .0120], ['dark', .0200]].forEach(([k, d], i) => c(k, tube([V(.02, .628 - d, w(.02) * .975), V(.13, .626 - d, w(.13) * .975), V(.21, .600 - d, w(.21) * .965), V(.30, .562 - d, w(.30) * .955), V(.45, .558 - d, w(.45) * .95), V(.57, .585 - d, w(.57) * .90)], i % 2 ? .0034 : .0021, 50, false, 7)));
-    for (const x of [.09, .16]) c('foam', box(.010, .034, .010, x, x < .1 ? .618 : .610, w(x) * .968)); }
+    [['wireO', .000], ['dark', .0065], ['wireB', .0120], ['dark', .0200]].forEach(([k, d], i) => c(k, tube([V(.02, .600 - d, w(.02) * .985), V(.13, .598 - d, w(.13) * .985), V(.21, .570 - d, w(.21) * .98), V(.30, .530 - d, w(.30) * .98), V(.45, .528 - d, w(.45) * .98), V(.57, .560 - d, w(.57) * .97)], i % 2 ? .0034 : .0021, 50, false, 7)));
+    for (const x of [.09, .16]) c('foam', box(.010, .034, .010, x, x < .1 ? .590 : .582, w(x) * .985)); }
   // rim stickers the driver can read
   c(...facing(V(.545, .690, -.172), .030, .030, 'e', 'print', .002)); c(...facing(V(.545, .688, .174), .046, .024, 'warn', 'print', .002));
   // halo: sponsor along both arms, clamps, bolts and a seam down the front blade

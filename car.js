@@ -1,11 +1,11 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=c661f20b';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=c661f20b';
-import { glove as realGlove, build as realBody } from './folk.js?v=c661f20b';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=c661f20b';
-import { cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=c661f20b';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=44f7864f';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=44f7864f';
+import { glove as realGlove, build as realBody } from './folk.js?v=44f7864f';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=44f7864f';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=44f7864f';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -232,7 +232,7 @@ export function buildCar() {
   const shell = loft(chassisRows, { steps: 170, n: 72, hole });
   ch('chassis', shell); ch('chassis', edgeUV(skin([shrink(ringAt(chassisRows, 2.66), .02, .012), shrink(ringAt(chassisRows, 2.66), .7, .010), ringAt(chassisRows, 2.66)])));
   const right = shell.userData.rim, left = right.map(p => V(p.x, p.y, -p.z)).reverse(), loop = [...right, ...left];
-  const inner = [loop.map(p => V(p.x, p.y - .475, p.z * 1.0)), loop.map(p => V(p.x, p.y - .06, p.z * 1.0)), loop.map(p => V(p.x, p.y - .02, p.z * .97)), loop];
+  const inner = [loop.map(p => V(p.x, p.y - .475, p.z * WIDE)), loop.map(p => V(p.x, p.y - .06, p.z * WIDE)), loop.map(p => V(p.x, p.y - .012, p.z * 1.01)), loop];
   const well = skin(inner); { const ix = well.index.array; const n = well.attributes.normal; // make the well face inwards
     const probe = 60, pz = well.attributes.position.getZ(probe) * n.getZ(probe); if (pz > 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); } }
   { const ix = well.index.array, P = well.attributes.position, keep = []; // open the front wall so the legs can reach the pedals
@@ -240,7 +240,7 @@ export function buildCar() {
   const tunnelRows = [[.42, .180, .612, .186, .5, 5, 5], [.55, .180, .618, .200, .5, 5, 5], [.75, .180, .610, .212, .5, 5, 5], [1.00, .188, .588, .205, .5, 5, 5], [1.20, .200, .560, .188, .5, 5, 5]];
   const tunnel = loft([...tunnelRows], { steps: 30, n: 48 }); ch('tub', well, tunnel, box(1.0, .012, .42, CX, .186, 0), box(.02, .37, .39, 1.195, .38, 0));
   const rimPts = loop.filter((_, i) => i % 3 === 0).map(p => V(p.x, p.y + .004, p.z));
-  ch('pad', tube(rimPts, .017, 120, true, 8));
+  ch('pad', tube(rimPts, .011, 120, true, 8));
   // antennae, camera pods, mirrors
   ch('carbon', strut(V(1.02, .60, 0), V(1.00, .72, 0), .012, .004));
   // Mirrors: slim rounded-rectangle pods on two aero stays, one from the tub and one from the sidepod
