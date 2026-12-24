@@ -132,33 +132,33 @@ body.t #endq{display:none}
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=bb2dd9ca';
-import { FONTS } from './livery.js?v=bb2dd9ca';
-import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=bb2dd9ca';
-import * as K from './circuit.js?v=bb2dd9ca';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=bb2dd9ca';
-import { buildWorld } from './world.js?v=bb2dd9ca';
-import { makeFinish } from './look.js?v=bb2dd9ca';
-import { makeRace, lineup, PACE } from './race.js?v=bb2dd9ca';
-import { ONE_TYPE } from './rules.js?v=bb2dd9ca';
-import * as C from './career.js?v=bb2dd9ca';
-import { makeField } from './field.js?v=bb2dd9ca';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=bb2dd9ca';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=bb2dd9ca';
-import { makePad } from './pad.js?v=bb2dd9ca';
-import { makeSound } from './sound.js?v=bb2dd9ca';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=bb2dd9ca';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=bb2dd9ca';
-import { FOLK } from './crowd.js?v=bb2dd9ca';
-import { makePicture } from './picture.js?v=bb2dd9ca';
-import { makeBlueprint } from './blueprint.js?v=bb2dd9ca';
-import { makeCrew } from './crew.js?v=bb2dd9ca';
-import { makePaddock } from './paddock.js?v=bb2dd9ca';
-import { makeShow } from './show.js?v=bb2dd9ca';
-import { makePeople, looks as faceOf, badges } from './folk.js?v=bb2dd9ca';
-import { POINTS } from './rules.js?v=bb2dd9ca';
-import { makeHQ, outline, swatch } from './hq.js?v=bb2dd9ca';
-import { TYRES, STOP, choices, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=bb2dd9ca';
+import { buildCar, TEAMS } from './car.js?v=5164116e';
+import { FONTS } from './livery.js?v=5164116e';
+import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=5164116e';
+import * as K from './circuit.js?v=5164116e';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=5164116e';
+import { buildWorld } from './world.js?v=5164116e';
+import { makeFinish } from './look.js?v=5164116e';
+import { makeRace, lineup, PACE } from './race.js?v=5164116e';
+import { ONE_TYPE } from './rules.js?v=5164116e';
+import * as C from './career.js?v=5164116e';
+import { makeField } from './field.js?v=5164116e';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=5164116e';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=5164116e';
+import { makePad } from './pad.js?v=5164116e';
+import { makeSound } from './sound.js?v=5164116e';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=5164116e';
+import { makeMusic, THEME, MAXSONGS } from './music.js?v=5164116e';
+import { FOLK } from './crowd.js?v=5164116e';
+import { makePicture } from './picture.js?v=5164116e';
+import { makeBlueprint } from './blueprint.js?v=5164116e';
+import { makeCrew } from './crew.js?v=5164116e';
+import { makePaddock } from './paddock.js?v=5164116e';
+import { makeShow } from './show.js?v=5164116e';
+import { makePeople, looks as faceOf, badges } from './folk.js?v=5164116e';
+import { POINTS } from './rules.js?v=5164116e';
+import { makeHQ, outline, swatch } from './hq.js?v=5164116e';
+import { TYRES, STOP, choices, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=5164116e';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); } catch { } } };
 if (touchy) document.body.classList.add('t');
@@ -542,5 +542,5 @@ R.setAnimationLoop(t => { t /= 1000; const raw = t - last; if (raw < (steady() ?
 { const alone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone; if (self === top && !alone && /iPhone|iPad/.test(navigator.userAgent)) $('inst').hidden = false; let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('inst').hidden = false; $('insth').hidden = true; $('instb').hidden = false; }); $('instb').onclick = async () => { const a = ask; ask = null; await a?.prompt(); $('inst').hidden = true; }; }
 // keep the screen lit while driving
 let awake = null; const stayOn = async () => { if (awake || document.hidden || mode === 'menu') return; try { awake = await navigator.wakeLock?.request('screen') || null; awake?.addEventListener('release', () => { awake = null; }); } catch { } }; addEventListener('pointerdown', stayOn); addEventListener('keydown', stayOn); document.addEventListener('visibilitychange', () => { if (!document.hidden) stayOn(); });
-self.dbg = { pad, OWN, blowout, corner, radio, music, songs, honours, newYear, signed, sign, ceremony, get scene1() { return scene1; }, get voice() { return voice; }, set robot(v) { robot = v; }, get robot() { return robot; }, enter, show, hq, base, endIntro, skipShow, get intro() { return intro; }, get fin() { return fin; }, names: editNames, endRace, C, get noise() { return noise; }, get noisy() { return noisy; }, get race() { return race; }, field, S, clock, K, W, R, cam, scene, look, cfg, go, setView, setNight, setFans, setTeam, setLevel, tick, parts, B, car, keys, hud, THREE, loose, get mode() { return mode; }, get career() { return career; }, set career(v) { career = v; }, get quali() { return quali; }, get plan() { return plan; }, setEvent, strat, winter, get pr() { return pr; }, get slow() { return slow; }, get T() { return T; }, crew, freeze: v => frozen = v, box(to, dmg = {}, slow) { frozen = true; go('grid'); mode = 'race'; race.going = true; W.lights(0); $('lights').hidden = true; for (const o of race.all) if (!o.me) o.gone = true; S.put(S.pit.box - 34, K.HALF + 13.6); S.v = 18; Object.assign(S.dmg, dmg); for (let i = 0; i < 900 && !(S.pit.phase === 'stop' && S.pit.t >= to); i++) tick(1 / 60); return S.pit.t; }, at(s, v, n = 40, vw) { frozen = true; if (mode !== 'watch' && mode !== 'race') go('watch'); S.put(s, K.pick(K.LINE, s)); S.v = v; clock.sync(); $('msg').hidden = true; if (vw) setView(vw); cut = true; for (let i = 0; i < n; i++) tick(1 / 60); } };
+self.dbg = { pad, OWN, sparks, shards, puff, blowout, corner, radio, music, songs, honours, newYear, signed, sign, ceremony, get scene1() { return scene1; }, get voice() { return voice; }, set robot(v) { robot = v; }, get robot() { return robot; }, enter, show, hq, base, endIntro, skipShow, get intro() { return intro; }, get fin() { return fin; }, names: editNames, endRace, C, get noise() { return noise; }, get noisy() { return noisy; }, get race() { return race; }, field, S, clock, K, W, R, cam, scene, look, cfg, go, setView, setNight, setFans, setTeam, setLevel, tick, parts, B, car, keys, hud, THREE, loose, get mode() { return mode; }, get career() { return career; }, set career(v) { career = v; }, get quali() { return quali; }, get plan() { return plan; }, setEvent, strat, winter, get pr() { return pr; }, get slow() { return slow; }, get T() { return T; }, crew, freeze: v => frozen = v, box(to, dmg = {}, slow) { frozen = true; go('grid'); mode = 'race'; race.going = true; W.lights(0); $('lights').hidden = true; for (const o of race.all) if (!o.me) o.gone = true; S.put(S.pit.box - 34, K.HALF + 13.6); S.v = 18; Object.assign(S.dmg, dmg); for (let i = 0; i < 900 && !(S.pit.phase === 'stop' && S.pit.t >= to); i++) tick(1 / 60); return S.pit.t; }, at(s, v, n = 40, vw) { frozen = true; if (mode !== 'watch' && mode !== 'race') go('watch'); S.put(s, K.pick(K.LINE, s)); S.v = v; clock.sync(); $('msg').hidden = true; if (vw) setView(vw); cut = true; for (let i = 0; i < n; i++) tick(1 / 60); } };
 </script><script>if('serviceWorker'in navigator&&self===top)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
