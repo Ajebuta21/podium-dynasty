@@ -1,8 +1,8 @@
 // People. Real human bodies (people.js) dressed for racing: many builds, faces, skin tones and hair, all drawn in one go.
 // The same people make the pit crews, the podium and the driver on the start screen.
 import * as THREE from 'three';
-import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=e8f7b790';
-import DATA from './people.js?v=e8f7b790';
+import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=6fb727bb';
+import DATA from './people.js?v=6fb727bb';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }, i16 = s => new Int16Array(raw(s)), u16 = s => new Uint16Array(raw(s)), u8 = s => new Uint8Array(raw(s));
 export const B = { hips: 0, waist: 1, chest: 2, head: 3, armR: 4, foreR: 5, handR: 6, armL: 7, foreL: 8, handL: 9, legR: 10, shinR: 11, footR: 12, legL: 13, shinL: 14, footL: 15, colR: 16, colL: 17 }, BONES = 18, ROW = BONES * 3 + 6;
@@ -105,7 +105,7 @@ const PAINT = (E, H) => `vec3 paintMan(){vec4 a=texelFetch(uB,ivec2(${BONES * 3}
   if(az<.150&&y>1.05&&y<1.33&&arm<.5){float fr=x>0.?1.:-1.;vec2 u=vec2(.5-vP.z*fr/.235,(y-(fr>0.?1.165:1.19))/(fr>0.?.054:.066));if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uL,vec2(u.x,1.-(a.w+1.-u.y)/16.));c=mix(c,t.rgb/max(t.a,.01),t.a);}}
   if(a.w>14.5&&vLay<=0.){c=vS;float v=(y-1.165)*.30,sh=step(0.,x)*(1.-arm)*step(1.165,y)*ed(v-az);c=mix(c,vS*.55,step(0.,x)*(1.-arm)*step(.99,y)*max(bl(az-v,.0022)*step(1.165,y),step(y,1.165)*bl(az,.0018)));c=mix(c,vS*1.35,step(0.,x)*(1.-arm)*step(1.165,y)*step(v,az)*ed(v+.032-az));c=mix(c,vec3(.80,.82,.84),sh);c=mix(c,vec3(.16,.02,.03),sh*ed(.017-abs(vP.z)-(1.42-y)*-.004));if(x>0.&&arm<.5)c=mix(c,vec3(.03),ed(.0065-length(vec2(vP.z-.004,y-1.12))));}
   c*=.62+.44*(1.-cr*.55);}
- else if(vPart<1.5){c=mix(vec3(.020),vT*.85,b.w);cr=nn(vP*120.)*.5;bmp=.0012;rgh=.72;if(a.w>14.5){c=k.rgb;cr=.2;bmp=.0003;rgh=.5;}}
+ else if(vPart<1.5){c=mix(vec3(.020),vT*.85,b.w);cr=nn(vP*120.)*.5;bmp=.0012;rgh=.72;if(a.w>14.5||b.w>2.){c=k.rgb;cr=.2;bmp=.0003;rgh=.5;}}
  else if(vPart<2.5){c=mix(vec3(.014),vS*.5,.15);c=mix(c,vec3(.62),ed(.011-y));cr=nn(vP*80.)*.4;bmp=.001;rgh=.55;}
  else if(vPart<3.5){c=vec3(.78,.80,.82);float yy=y-1.655;c=mix(c,vT,ed(yy-.050+x*.10));c=mix(c,vS*.8,ed(.010-abs(yy-.048+x*.10)));float v=ed(x-.028)*ed(.040-abs(yy-.012));c=mix(c,vec3(.012,.014,.02),v);c=mix(c,vec3(.03),ed(-.066-yy));c=mix(c,vec3(.02),ed(az-.128));rgh=mix(.32,.06,v);}
  else if(vPart<4.5){float ex=x-${E[0].toFixed(4)},ey=y-${E[1].toFixed(4)},ez=az-${E[2].toFixed(4)};if(texelFetch(uB,ivec2(${BONES * 3 + 5},vRow),0).w>.5){c=vec3(.028);rgh=.9;}else if(vLay>0.){float s=nn(vec3(vP.z*420.,y*70.,x*110.));c=h.rgb*(.30+.80*vLay)*(.65+.7*s);rgh=.72;}else{sss=1.;c=k.rgb;float fem=h.a,lum=dot(k.rgb,vec3(.33)),pale=smoothstep(.10,.42,lum),n=nn(vP*55.),n2=nn(vP*700.),fr=smoothstep(.075,.10,x);vec3 red=mix(vec3(.92,.74,.70),vec3(1.,.70,.64),pale);
