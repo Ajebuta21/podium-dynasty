@@ -1,9 +1,9 @@
 // Everything around the car: road, kerbs, run-off, barriers, pits, grandstands, people, harbour, sky and lights.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './circuit.js?v=b854323c';
-import { slice } from './lean.js?v=b854323c';
-import { stones, turf, leaves, blades, crown, rail, weather } from './look.js?v=b854323c';
+import * as K from './circuit.js?v=0b9aed6e';
+import { slice } from './lean.js?v=0b9aed6e';
+import { stones, turf, leaves, blades, crown, rail, weather } from './look.js?v=0b9aed6e';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const H = K.height, { X, Z, TX, TZ } = K.C, N = K.N, DS = K.DS;
@@ -20,6 +20,8 @@ const NOISE = `float h21(vec2 p){p=mod(p,256.);p=fract(p*vec2(123.34,456.21));p+
 uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uNz,(mod(i,256.)+f+.5)/256.).r;}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.25+vn(p*4.1+3.7)*.125+vn(p*8.3+1.9)*.0625;}`;
 
+// circles that spread where raindrops land on standing water: xy is the slope of the wave, z its height
+const RINGS = `vec3 rings(vec2 p,float t){vec2 i=floor(p),f=fract(p);vec3 o=vec3(0.);for(int k=0;k<2;k++){float a=fract(sin(dot(i,vec2(127.1,311.7))+float(k)*17.3)*43758.5453),q=t*(1.5+.7*a)+a*9.+float(k)*.5,n=floor(q),l=q-n;vec2 h=fract(sin(vec2(dot(i+n,vec2(269.5,183.3)),dot(i-n,vec2(113.5,271.9)))+float(k))*43758.5453);vec2 d=f-(.32+.36*h);float r=length(d),R=l*.34,w=(r-R)*46.,e=exp(-w*w*.055)*(1.-l)*(1.-l)*step(r,.34)*smoothstep(0.,.1,l);o+=vec3(d/max(r,.001)*cos(w)*e,sin(w)*e);}return o;}`;
 export function buildWorld(renderer, { people = 1, lite = false } = {}) {
   const SIGNS = [], world = new THREE.Group(), U = { uNight: { value: 0 }, uTime: { value: 0 }, uCar: { value: V(0, 0, 0) }, uWet: { value: 0 }, uRain: { value: 0 }, uGrey: { value: 0 }, uDryL: { value: 0 }, uFlood: { value: 0 }, uLight: { value: new THREE.Color(1, 1, 1) }, uFog: { value: new THREE.Color() }, uFogD: { value: .0004 }, uCheer: { value: 0 }, uAsp: { value: stones(1024, 104, { vary: .62, fill: .5 }) }, uGrv: { value: stones(512, 34, { vary: .8, fill: .52, seed: 5 }) }, uTurf: { value: turf(lite ? 512 : 1024) }, uShade: { value: null }, uNz: { value: field() }, uShB: { value: new THREE.Vector4() }, uMid: { value: new THREE.Vector2() }, uDirt: { value: new THREE.Color(TONE[0]) }, uDry: { value: TONE[1] }, uSkyA: { value: V(...TONE[2]) }, uSkyB: { value: V(...TONE[3]) } };
   // Materials lit by the floodlights at night: they give back a share of their own colour
@@ -63,9 +65,9 @@ export function buildWorld(renderer, { people = 1, lite = false } = {}) {
         if(lat>0.&&s>${f(P.wallA - 40)}&&s<${f(P.wallB + 40)}){ float inb=BAND(s,${f(P.boxA)},${f(P.boxB)},fs); white=max(white,BAND(lat,${f(P.laneMid - .08)},${f(P.laneMid + .08)},fw)); white=max(white,BAND(lat,${f(P.laneIn - .1)},${f(P.laneIn + .1)},fw)); white=max(white,inb*step(${f(P.laneMid)},lat)*step(lat,${f(P.laneOut - 1.)})*BAND(fract((s-${f(P.boxA)})/18.64),.0,.012,fs/18.)); }
         float hold=smoothstep(.18,.42,as1.b+.25*n1); c=mix(c,vec3(.66,.66,.64)*(.7+.35*as1.b),clamp(white,0.,1.)*(.62+.33*hold)); float shd=texture2D(uShade,(vW-uShB.xy)*uShB.zw).r; c*=mix(1.,mix(.42,1.,shd),smoothstep(66.,84.,distance(vW,uMid))*(1.-uNight)*(1.-uGrey));
         // rain: the road turns dark and shiny, water stands in the hollows, and a dry line opens where the cars run
-        gWet=0.; if(uWet>.01){ float asph=max(max(road,rn),k),wt=uWet*(1.-uDryL*exp(-d*d/6.5)*.95),gw=clamp(wt*1.35,0.,1.)*asph,pn=fbm(vW*.105+7.)*.8+fbm(vec2(lat*.42,s*.021)+3.)*.35,pd=smoothstep(.70-.17*wt,.98-.17*wt,pn)*smoothstep(.22,.55,wt)*asph; c*=mix(1.,.52,gw)*(1.-.24*uWet*(1.-asph)); rough=mix(rough,.30-.12*uWet,gw*.94); rough=mix(rough,.06,pd); c*=1.-.25*pd; bump*=1.-.72*gw; bump*=1.-pd; if(uRain>.05&&fw<.05)bump+=(vec2(vn(vW*13.+uTime*9.),vn(vW*13.-uTime*8.+5.))-.5)*.075*uRain*max(pd,gw*.35)*(1.-smoothstep(.015,.05,fw)); gWet=mix(gw*.42,1.,pd); }
+        gWet=0.; if(uWet>.01){ float asph=max(max(road,rn),k),wt=uWet*(1.-uDryL*exp(-d*d/6.5)*.95),gw=clamp(wt*1.35,0.,1.)*asph,pn=fbm(vW*.105+7.)*.8+fbm(vec2(lat*.42,s*.021)+3.)*.35,pd=smoothstep(.70-.17*wt,.98-.17*wt,pn)*smoothstep(.22,.55,wt)*asph; c*=mix(1.,.52,gw)*(1.-.24*uWet*(1.-asph)); rough=mix(rough,.30-.12*uWet,gw*.94); rough=mix(rough,.06,pd); c*=1.-.25*pd; bump*=1.-.72*gw; bump*=1.-pd; if(uRain>.05&&fw<.07){ vec3 rp=rings(vW*2.6,uTime)+rings(vW*3.7+4.7,uTime*1.13+.4); float ra=uRain*max(pd,gw*.45)*(1.-smoothstep(.02,.07,fw)); bump+=rp.xy*.34*ra; c+=max(rp.z,0.)*.050*ra; } gWet=mix(gw*.42,1.,pd); }
         diffuseColor.rgb=c;`).replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-gWet*.98;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(bump.x,0.,bump.y,0.)).xyz*1.1);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rough;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular=reflectedLight.directSpecular/(1.+dot(reflectedLight.directSpecular,vec3(1.6)));'); };
-    extra.head = 'float gWet;varying vec4 vA,vB;varying vec2 vW;uniform vec3 uDirt;uniform float uDry;uniform sampler2D uAsp,uGrv,uTurf,uShade;uniform vec4 uShB;uniform vec2 uMid;' + NOISE; extra.pool = '.60+.62*pow(.5+.5*cos(vA.y*.10472),2.)'; extra.key = 'road';
+    extra.head = RINGS + 'float gWet;varying vec4 vA,vB;varying vec2 vW;uniform vec3 uDirt;uniform float uDry;uniform sampler2D uAsp,uGrv,uTurf,uShade;uniform vec4 uShB;uniform vec2 uMid;' + NOISE; extra.pool = '.60+.62*pow(.5+.5*cos(vA.y*.10472),2.)'; extra.key = 'road';
     const m = flood(new THREE.MeshStandardMaterial({ color: '#fff', roughness: .9, side: THREE.DoubleSide }), .92, extra); const strip = add(g, m); strip.renderOrder = -3; slice(strip, (p, i, t) => Math.floor(t / (2 * (Wd - 1)) * DS / 420)); }
 
   // ---------------------------------------------------------------- countryside, sea and far hills

@@ -114,6 +114,7 @@ export const CLIPS = {
   "box.S.1": [1183200, 17520, 3.45, "s", "Box, box. Box this lap. Soft tyres."],
   "next.S.1": [1200720, 11040, 2.16, "s", "Soft tyres next. Copy."],
   "box.M.1": [1211760, 18240, 3.6, "s", "Box, box. Box this lap. Medium tyres."],
+  "box.any.1": [1211760, 11760, 2.35, "s", "Box, box. Box this lap."],
   "next.M.1": [1230000, 11400, 2.22, "s", "Medium tyres next. Copy."],
   "box.H.1": [1241400, 17880, 3.51, "s", "Box, box. Box this lap. Hard tyres."],
   "next.H.1": [1259280, 10920, 2.12, "s", "Hard tyres next. Copy."],

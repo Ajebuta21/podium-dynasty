@@ -132,35 +132,35 @@ body.t #endq{display:none}
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=b854323c';
-import { FONTS } from './livery.js?v=b854323c';
-import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=b854323c';
-import * as K from './circuit.js?v=b854323c';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=b854323c';
-import { buildWorld } from './world.js?v=b854323c';
-import { makeFinish, mirrored, mirrorU } from './look.js?v=b854323c';
-import { makeRace, lineup, PACE } from './race.js?v=b854323c';
-import { ONE_TYPE } from './rules.js?v=b854323c';
-import * as C from './career.js?v=b854323c';
-import { makeField } from './field.js?v=b854323c';
-import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=b854323c';
-import { makeRain } from './rain.js?v=b854323c';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=b854323c';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=b854323c';
-import { makePad } from './pad.js?v=b854323c';
-import { makeSound } from './sound.js?v=b854323c';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=b854323c';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=b854323c';
-import { FOLK } from './crowd.js?v=b854323c';
-import { makePicture } from './picture.js?v=b854323c';
-import { makeBlueprint } from './blueprint.js?v=b854323c';
-import { makeCrew } from './crew.js?v=b854323c';
-import { makePaddock } from './paddock.js?v=b854323c';
-import { makeShow } from './show.js?v=b854323c';
-import { makePeople, looks as faceOf, badges } from './folk.js?v=b854323c';
-import { POINTS } from './rules.js?v=b854323c';
-import { makeHQ, outline, swatch } from './hq.js?v=b854323c';
-import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=b854323c';
+import { buildCar, TEAMS } from './car.js?v=0b9aed6e';
+import { FONTS } from './livery.js?v=0b9aed6e';
+import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=0b9aed6e';
+import * as K from './circuit.js?v=0b9aed6e';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=0b9aed6e';
+import { buildWorld } from './world.js?v=0b9aed6e';
+import { makeFinish, mirrored, mirrorU } from './look.js?v=0b9aed6e';
+import { makeRace, lineup, PACE } from './race.js?v=0b9aed6e';
+import { ONE_TYPE } from './rules.js?v=0b9aed6e';
+import * as C from './career.js?v=0b9aed6e';
+import { makeField } from './field.js?v=0b9aed6e';
+import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=0b9aed6e';
+import { makeRain } from './rain.js?v=0b9aed6e';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=0b9aed6e';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=0b9aed6e';
+import { makePad } from './pad.js?v=0b9aed6e';
+import { makeSound } from './sound.js?v=0b9aed6e';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=0b9aed6e';
+import { makeMusic, THEME, MAXSONGS } from './music.js?v=0b9aed6e';
+import { FOLK } from './crowd.js?v=0b9aed6e';
+import { makePicture } from './picture.js?v=0b9aed6e';
+import { makeBlueprint } from './blueprint.js?v=0b9aed6e';
+import { makeCrew } from './crew.js?v=0b9aed6e';
+import { makePaddock } from './paddock.js?v=0b9aed6e';
+import { makeShow } from './show.js?v=0b9aed6e';
+import { makePeople, looks as faceOf, badges } from './folk.js?v=0b9aed6e';
+import { POINTS } from './rules.js?v=0b9aed6e';
+import { makeHQ, outline, swatch } from './hq.js?v=0b9aed6e';
+import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=0b9aed6e';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK + (AIR.wet > .1 ? '-wet' : '') : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); } catch { } } };
 if (touchy) document.body.classList.add('t');
@@ -401,7 +401,7 @@ function callPit() { const p = S.pit; if (!p || p.on || mode !== 'race' || race.
 function pickTyre(k) { const p = S.pit; if (!p || p.on || !TYRES[k] || TYRES[k].rain && !race.air) return; if (p.call && p.next !== k && !quali) radio.box('tyre', k); p.next = k; if (p.call) say(`${TYRES[k].name} tyres next`, '', 1.6); showPit(); }
 function showPit() { const p = S.pit; if (!p) return; txt($('boxb').firstElementChild, p.call ? 'Pitting' : 'Pit'); $('boxb').classList.toggle('on', p.call || p.on); $('nextt').hidden = !p.call || p.on; press('#nextt button', b => b.dataset.ty === p.next); for (const b of $('nextt').children) b.hidden = TYRES[b.dataset.ty].rain && !race?.air; }
 function pitTick() { const p = S.pit, me = race.me, lap = race.lap(me); if (!p || mode !== 'race') return; if (p.phase === 'stop' && (msgT < .5 || !p.mended)) say(p.t.toFixed(1) + (p.fixes.length ? `  Changing the ${p.fixes.map(f => ({ fw: 'front wing', rw: 'rear wing', sus: 'suspension' })[f]).join(' and ')}` : p.slow >= 0 && p.t > p.base * .8 ? '  A wheel is stuck' : ''), p.slow >= 0 && p.t > p.base * .8 ? 'warn' : '', .4); if (race.air && !quali && !p.on && !p.call && p.asked !== lap && (me.prog / K.LENGTH) % 1 > .5 && me.prog > 0) { p.asked = lap; const a = race.advice(me); if (a && !me.plan.stops.some(q => !q.used && q.lap === lap + 1)) { p.next = a.type; say(`${TYRES[a.type].name} tyres are quicker now. ${pad.live ? 'X' : touchy ? 'Pit' : 'P'} to stop this lap`, 'warn', 5); radio.box('wet', a.type); } }
-  if (race.air && !quali) { const r = AIR.rain > .06; if (p.wasRain !== undefined && p.wasRain !== r) { say(r ? 'It is starting to rain' : 'The rain has stopped', r ? 'warn' : 'good', 4); radio.box(r ? 'rain' : 'clear'); } p.wasRain = r; }
+  if (race.air && !quali) { const r = AIR.rain > .06; if (p.wasRain !== undefined && p.wasRain !== r) { say(r ? 'It is starting to rain' : 'The rain has stopped', r ? 'warn' : 'good', 4); radio.box(r ? 'rain' : 'clear'); } p.wasRain = r; const l = me.prog / K.LENGTH; radio.weather({ ...AIR, soon: l > .1 && l + .8 < race.laps && race.air.rainAt(l + .8) > .06, slick: !p.on && !!S.tyre && !TYRES[S.tyre.type].rain }); }
   if (!quali && p.lap !== lap) { p.lap = lap; const s = me.plan.stops.find(q => !q.used); if (s && lap >= s.lap && lap < race.laps && !p.on) { s.used = true; p.next = s.type; p.call = true; radio.box('plan', s.type); say(`Box this lap. ${TYRES[s.type].name} tyres`, 'good', 4); } else if (lap === race.laps - 1 && race.two && me.used.size < 2 && !p.call) radio.box('must'), say('You must use two tyre types. Stop this lap', 'warn', 5); } const key = `${p.on}${p.call}${p.next}`; if (key !== p.seen) { p.seen = key; showPit(); } }
 $('boxb').onclick = callPit; for (const k in TYRES) { const b = document.createElement('button'); b.dataset.ty = k; b.textContent = k; b.ariaLabel = TYRES[k].name; b.style.setProperty('--c', TYRES[k].col); b.onclick = () => pickTyre(k); $('nextt').append(b); }
 $('repcar').append(document.createElement('canvas'));
@@ -419,9 +419,10 @@ function airFor(laps) { if (cfg.event === 'trial') return cfg.sky === 'dry' ? nu
 function setAir(a) { a ? a.now(0) : clear(); const on = !!a; if (look.mirror !== (on && TIERS[tier].mirror)) { look.mirror = on && TIERS[tier].mirror; if (!TIERS[tier].ao) size(); } look.grey = on; look.lens = 0; rain.much = { low: 0, medium: 1, high: 2 }[tier]; rain.clear(); sky(a); }
 function sky(a) { W.setAir(scene, { grey: a ? a.grey : 0, rain: AIR.rain, wet: AIR.wet, dry: AIR.dry }, night); }
 const nowAir = () => race ? race.air : rainyMenu; let rainyMenu = null; function preview() { if (race) return; rainyMenu = airFor(cfg.event === 'trial' ? 5 : raceLaps()); setAir(rainyMenu); }
-const sprayers = []; function rainTick(dt) { const a = nowAir(), on = !!a; if (on || look.grey) sky(a); look.wet = AIR.wet > .05 ? 1 : 0; const eye = view === "Driver's eye" || view === 'Onboard'; look.lens = AIR.rain * (still || mode === 'menu' || intro || fin || mode === 'podium' ? 0 : eye ? 1 : view === 'Chase' ? .45 : .3); sprayers.length = 0;
-  if (AIR.wet > .08 && mode !== 'menu' && mode !== 'podium') for (const o of race ? race.all : [{ S, me: true }]) { const q = o.S; if (o.gone || o.out || q.wreck || q.pit?.on || q.v < 11) continue; const away = Math.hypot(q.x - cam.position.x, q.z - cam.position.z); if (away < 330) sprayers.push({ o, x: q.x, y: K.height(q.x, q.z, q.i), z: q.z, yaw: q.yaw, v: q.v, away }); }
-  rain.step(dt, cam, R.domElement.height, { rain: AIR.rain, wet: AIR.wet, dry: AIR.dry, night, cars: sprayers }); }
+const sprayers = []; let gi = 0; const groundAt = (x, z) => K.height(x, z, gi); function rainTick(dt) { const a = nowAir(), on = !!a; if (on || look.grey) sky(a); look.wet = AIR.wet > .05 ? 1 : 0; const eye = view === "Driver's eye" || view === 'Onboard'; look.lens = AIR.rain * (still || mode === 'menu' || intro || fin || mode === 'podium' ? 0 : eye ? 1 : view === 'Chase' ? .45 : .3); sprayers.length = 0;
+  if (AIR.wet > .08 && mode !== 'menu' && mode !== 'podium') for (const o of race ? race.all : [{ S, me: true }]) { const q = o.S; if (o.gone || o.out || q.wreck || q.v < 2) continue; const away = Math.hypot(q.x - cam.position.x, q.z - cam.position.z); if (away < 330) sprayers.push({ o, x: q.x, y: K.height(q.x, q.z, q.i), z: q.z, yaw: q.yaw, v: q.v, away }); }
+  if (AIR.rain > .04 || AIR.wet > .08) gi = K.nearestAny(cam.position.x, cam.position.z)[1];
+  rain.step(dt, cam, R.domElement.height, { rain: AIR.rain, wet: AIR.wet, dry: AIR.dry, night, cars: sprayers, ground: groundAt }); }
 let airNow = ''; function airHud() { const a = nowAir(), e = $('air'); if (!a) { e.hidden = true; return; } const [road, next] = a.say(race && !quali ? clamp(race.order[0].prog / K.LENGTH, 0, race.laps) : 0); e.hidden = false; txt(e, `${road}${touchy ? '' : ' road'}${next ? ', ' + next : ''}`); }
 // ---- the racing line: green to accelerate, yellow to ease off, red to brake, judged from the speed you are doing now
 const lineU = { uS: { value: 0 }, uV: { value: 0 }, uL: { value: K.LENGTH }, uMode: { value: 2 }, uN: { value: 0 } }, ribbon = (() => { const P = K.profile(.84).V, n = K.N, pos = [], a = [], ix = []; for (let i = 0; i <= n; i++) { const j = i % n, q = (j + 1) % n, o = (j - 1 + n) % n, dx = K.LX[q] - K.LX[o], dz = K.LZ[q] - K.LZ[o], l = Math.hypot(dx, dz), slow = (P[j] ** 2 - P[(j + 2) % n] ** 2) / (4 * K.DS); for (const m of [-1, 1]) { const x = K.LX[j] - dz / l * .72 * m, z = K.LZ[j] + dx / l * .72 * m; pos.push(x, K.height(x, z, j) + .04, z); a.push(i * K.DS, P[j], slow, m); } if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }

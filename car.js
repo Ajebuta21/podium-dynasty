@@ -1,11 +1,11 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=b854323c';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=b854323c';
-import { glove as realGlove, build as realBody } from './folk.js?v=b854323c';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=b854323c';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=b854323c';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=0b9aed6e';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=0b9aed6e';
+import { glove as realGlove, build as realBody } from './folk.js?v=0b9aed6e';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=0b9aed6e';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=0b9aed6e';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -144,14 +144,22 @@ function surf(f, nu, nv) { // f(u, v) -> [point, texU, texV]; winding is chosen 
   g.setIndex(idx); return smoothSeams(g);
 }
 // Helmet surface, addressed by heading (az, 0 = straight ahead) and height (dy, -1..1)
+// The shell is not a ball: a long skull, a flat brow, straight cheeks, a chin bar that stands out in front of the visor and a wide opening for the neck
+const rise = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, CROWN = 2.12;
 function headAt(az, dy, off = 0) {
-  const c = Math.sqrt(Math.max(0, 1 - dy * dy)), d = V(c * Math.cos(az), dy, c * Math.sin(az)), f = Math.max(0, d.x);
-  return V(d.x * (d.x > 0 ? .146 : .156) + .024 * f * Math.exp(-(((dy + .55) / .30) ** 2)), dy * .138, d.z * (.121 + .004 * Math.exp(-(((dy + .4) / .4) ** 2)))).addScaledVector(d, off);
+  const p = dy > 0 ? CROWN : 4.6, c = Math.max(0, 1 - Math.abs(dy) ** p) ** (1 / p), C = Math.cos(az), S = Math.sin(az), e = 2 + .45 * rise(.8, .05, dy), k = (Math.abs(C) ** e + Math.abs(S) ** e) ** (-1 / e);
+  const chin = .027 * rise(-.19, -.40, dy) * (1 - .72 * rise(-.62, -.95, dy)), brow = .004 * Math.exp(-(((dy - .46) / .13) ** 2)), nape = .007 * Math.exp(-(((dy + .02) / .4) ** 2)) - .010 * rise(-.55, -.87, dy);
+  const x = C * k * (C > 0 ? .139 * c + chin + brow : .153 * c + nape), z = S * k * .1215 * c * (1 - .05 * Math.max(0, dy)), y = dy * (dy > 0 ? .135 : .148) - .012 * rise(-.35, -.87, dy) * C;
+  const n = V(C * k * c / .15, dy / .14, S * k * c / .12).normalize(); return V(x, y, z).addScaledVector(n, off);
 }
-const patch = (az0, dy0, A, B, off, e = 4) => surf((u, v) => { // rounded panel lying on the helmet
+const crownAt = (x, z, off = 0) => headAt(Math.atan2(z, x), Math.max(0, 1 - Math.hypot(x, z) ** CROWN) ** (1 / CROWN), off); // a place on top, seen from above: x and z from -1 to 1
+// The visor: a curved shield, tall in front and drawn in to its pivots at the sides. u runs from ear to ear, v from the lower edge to the upper
+const SHIELD = { A: 1.30, up: u => .335 - .09 * Math.abs(u) ** 3, lo: u => -.205 + .175 * Math.abs(u) ** 2.4 }, shieldAt = (u, v, off = 0) => { const hi = SHIELD.up(u), lo = SHIELD.lo(u), m = (hi + lo) / 2, h = (hi - lo) / 2 * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 9)); return headAt(u * SHIELD.A, m + (v * 2 - 1) * h, off); };
+const patch = (az0, dy0, A, B, off, e = 4, nu = 72, nv = 14) => surf((u, v) => { // rounded panel lying on the helmet
   const t = u * 2 * Math.PI, q = x => Math.sign(x) * Math.abs(x) ** (2 / e), a = q(Math.cos(t)) * A * v, b = q(Math.sin(t)) * B * v;
   return [headAt(az0 + a, dy0 + b, off * (1 - v ** 10) + .0004), .5 - a / A / 2, .5 + b / B / 2];
-}, 72, 14);
+}, nu, nv);
+const small = (...a) => patch(...a, 4, 36, 6);
 const patchEdge = (az0, dy0, A, B, e = 4) => Array.from({ length: 72 }, (_, i) => { const t = i / 72 * 2 * Math.PI, q = x => Math.sign(x) * Math.abs(x) ** (2 / e); return headAt(az0 + q(Math.cos(t)) * A, dy0 + q(Math.sin(t)) * B, .0012); });
 
 // ---------- painted panels: every wing, plate and fin shares one sheet, mapped flat from the side or from above
@@ -199,7 +207,7 @@ export function buildCar() {
     rim: phys('Rim', { color: '#3a3d44', roughness: .28, metalness: .9 }),
     metal: phys('Metal', { color: '#b9bec7', roughness: .25, metalness: 1 }),
     helmet: phys('Paint_Helmet', { map: painted('helmet', 2048, 1024).t, roughness: .22, metalness: .05, clearcoat: 1, clearcoatRoughness: .03 }),
-    visor: phys('Visor', { map: painted('visor', 1024, 512).t, roughness: .07, metalness: .85, clearcoat: 1 }),
+    visor: phys('Visor', { map: painted('visor', 1024, 512).t, roughness: .06, metalness: .92, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }),
     suit: phys('Suit', { roughness: .88 }), glove: phys('Glove', { roughness: .72 }), belt: phys('Harness', { color: '#c62330', roughness: .8 }),
     dash: phys('Display', { map: painted('dash', 1024, 600).t, roughness: .25 }), leds: phys('ShiftLights', { map: painted('leds', 1024, 72).t, roughness: .3 }), face: phys('WheelFace', { map: painted('face', 2048, 1321).t, roughness: .38, clearcoat: .8, clearcoatRoughness: .2 }),
     glassR: phys('MirrorGlass_R', { color: '#c9d2dc', roughness: .03, metalness: 1 }), glassL: phys('MirrorGlass_L', { color: '#c9d2dc', roughness: .03, metalness: 1 }),
@@ -268,16 +276,32 @@ export function buildCar() {
   // Driver. One unbroken skin from the collar to the wrists and ankles, bent by bones that follow the steering and the pedals
   const dr = part('Driver', V(0, 0, 0), V(0, .56, 0)), D = parts.Driver;
   // Helmet: its own node so the head can turn, and so the driver's-eye camera can hide it
-  const he = part('Helmet', V(-.10, .715, 0), V(0, .12, 0), D), AZ = 1.16, DY = .07, HB = .275;
-  he('helmet', surf((u, v) => { const az = (u - .5) * 2 * Math.PI, t = v * 2.62, dy = Math.cos(t); return [headAt(az, dy), .5 - az / (2 * Math.PI), .5 + dy / 2]; }, 96, 60));
-  he('visor', patch(0, DY, AZ, HB, .0052)); he('dark', tube(patchEdge(0, DY, AZ, HB), .0032, 160, true, 8));
-  he('dark', tube(Array.from({ length: 48 }, (_, i) => headAt(i / 48 * 2 * Math.PI, -.865, .001)), .006, 96, true, 8));
-  for (const m of [1, -1]) { // visor pivots, vents, tear-off tabs, radio lead
-    const at = headAt(m * 1.24, .02, .002); he('metal', new THREE.CylinderGeometry(.0095, .0115, .005, 28).rotateX(m * Math.PI / 2).rotateY(m * .33).translate(at.x, at.y, at.z));
-    he('dark', patch(m * .20, -.50, .11, .050, .0008), patch(m * .52, -.50, .11, .045, .0008), patch(m * .62, .87, .22, .022, .0008), patch(m * 2.55, .30, .16, .045, .0008));
+  const he = part('Helmet', V(-.10, .715, 0), V(0, .12, 0), D), RIM = Math.cos(2.62), ringTube = (f, r, n = 72, rs = 6) => tube(Array.from({ length: n / 2 }, (_, i) => f(i / (n / 2) * 2 * Math.PI)), r, n, true, rs);
+  he('helmet', surf((u, v) => { const az = (u - .5) * 2 * Math.PI, dy = Math.cos(v * 2.62); return [headAt(az, dy), .5 - az / (2 * Math.PI), .5 + dy / 2]; }, 84, 54));
+  { // eyeport: a rubber seal in the shell, the shield standing clear of it, and the armoured strip across its top
+    const edge = (off, r) => { const q = []; for (let i = 0; i <= 40; i++) q.push(shieldAt(-.995 + 1.99 * i / 40, 1, off)); for (let i = 1; i < 40; i++) q.push(shieldAt(.995 - 1.99 * i / 40, 0, off)); return tube(q, r, 120, true, 6); };
+    he('dark', edge(.0005, .0040)); he('visor', surf((u, v) => { const U = u * 2 - 1, m = Math.max(Math.abs(U), Math.abs(v * 2 - 1)); return [shieldAt(U, v, .0068 * (1 - m ** 16) + .0002), 1 - u, v]; }, 60, 16)); he('dark', edge(.0040, .0011));
+    he('visor', surf((u, v) => { const U = (u * 2 - 1) * .985; return [shieldAt(U, .775 + .235 * v, .0068 + .0026 * (1 - Math.abs(v * 2 - 1) ** 10) * (1 - Math.abs(u * 2 - 1) ** 20) - .004 * rise(.6, 1, v)), 1 - u, .775 + .225 * v]; }, 52, 7)); }
+  // rubber edge trim, the liner seen through the neck opening
+  he('dark', ringTube(a => headAt(a, RIM, .0008), .0052)); { const q = surf((u, v) => { const p = headAt((u - .5) * 2 * Math.PI, RIM), k = 1 - .22 * v ** .5 - .78 * rise(.35, 1, v); return [V(p.x * k, p.y + .115 * rise(0, .9, v), p.z * k), u, v]; }, 40, 10), i = q.index.array; for (let n = 0; n < i.length; n += 3) [i[n], i[n + 1]] = [i[n + 1], i[n]]; q.computeVertexNormals(); he('pad', q); }
+  for (const m of [1, -1]) {
+    const out = (az, dy) => headAt(az, dy, 1).sub(headAt(az, dy)).normalize(), disc = (r0, r1, h, az, dy, lift) => new THREE.CylinderGeometry(r1, r0, h, 20).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), out(az, dy))).translate(...headAt(az, dy, lift).toArray());
+    he('carbon', disc(.0150, .0138, .0036, m * 1.35, .10, .0050)); he('metal', disc(.0066, .0060, .0030, m * 1.35, .10, .0080)); he('dark', disc(.0030, .0030, .0012, m * 1.35, .10, .0098)); // visor pivot
+    he('metal', disc(.0030, .0026, .0070, m * 1.10, .085, .0095)); he('white', small(m * .985, .085, .060, .030, .0092)); // the post and the pull tab of the tear-off film
+    he('dark', small(m * .60, -.47, .110, .048, .0010)); he('carbon', tube(patchEdge(m * .60, -.47, .118, .056), .0015, 40, true, 5)); // cheek vents
+    for (const d of [-.016, .016]) he('carbon', tube(Array.from({ length: 7 }, (_, i) => headAt(m * (.495 + .21 * i / 6), -.47 + d, .0016)), .0010, 8, false, 5));
+    { const P = [[.79, .19], [.70, .20], [.58, .205], [.40, .20], [.20, .185]].map(([x, z], i) => crownAt(x, m * z, [.0005, .0022, .0026, .0014, -.001][i])); he('carbon', limb(P, [.0050, .0062, .0058, .0042, .0020], { flat: 1.9, seg: 16, n: 10 })); const a = crownAt(.808, m * .189, .0024); he('dark', new THREE.SphereGeometry(1, 10, 8).scale(.0030, .0040, .0080).translate(a.x, a.y, a.z)); } // forehead scoops
+    he('dark', small(m * 2.72, .50, .14, .046, .0008)); he('carbon', tube(patchEdge(m * 2.72, .50, .148, .053), .0013, 40, true, 5)); // where the air leaves
+    he('carbon', limb([.38, .15, -.15, -.45, -.72].map((x, i) => crownAt(x, m * (.33 + .02 * i), .0005)), [.0012, .0030, .0040, .0044, .0015], { flat: .8, seg: 20, n: 7 })); // strakes along the crown
+    he('metal', disc(.0085, .0085, .0030, m * 1.98, -.42, .0010), disc(.0040, .0052, .0100, m * 1.98, -.42, .0060)); { const a = headAt(m * 1.98, -.42, .0085); he('pad', limb([a, V(a.x - .004, a.y - .045, a.z + m * .004), V(a.x + .012, a.y - .098, a.z + m * .002)], [.0042, .0036, .0034], { flat: 2.6, seg: 12, n: 10 })); } // the anchor and strap of the neck restraint
   }
-  he('carbon', limb([headAt(2.25, .10, .001), headAt(2.7, .16, .012), headAt(Math.PI, .18, .020), headAt(-2.7, .16, .012), headAt(-2.25, .10, .001)], [.003, .005, .006, .005, .003], { flat: 3, seg: 50 }));
-  he('pad', tube([headAt(1.5, -.72, .002), V(.0, -.125, .125), V(-.05, -.17, .115), V(-.09, -.20, .09)], .0045, 24));
+  // chin intake: a framed slot with a mesh of bars
+  he('dark', small(0, -.50, .22, .062, .0010)); he('carbon', tube(patchEdge(0, -.50, .230, .071), .0018, 60, true, 6)); for (let i = -4; i <= 4; i++) he('carbon', tube([-.055, 0, .055].map(d => headAt(i * .043, -.50 + d, .0018)), .0010, 4, false, 5)); he('carbon', tube(Array.from({ length: 9 }, (_, i) => headAt(-.205 + .41 * i / 8, -.50, .0022)), .0013, 18, false, 6));
+  { // the small wing at the back that calms the air behind the head
+    const lift = u => .021 * (1 - Math.abs(u) ** 3.2) + .0004, az = u => Math.PI + u * 1.02, tip = u => headAt(az(u), .155 + .05 * u ** 4, lift(u));
+    const face = (dy0) => surf((u, v) => { const U = u * 2 - 1, a = headAt(az(U), dy0 + (.205 - dy0) * U ** 4, .0004), b = tip(U); return [a.lerp(b, v).addScaledVector(V(-1, .25, 0), .0022 * Math.sin(v * Math.PI) * (1 - U * U)), u, v]; }, 36, 4);
+    he('carbon', face(.36), face(.06), tube(Array.from({ length: 24 }, (_, i) => tip(-1 + 2 * i / 23)), .0013, 48, false, 6)); }
+  he('pad', tube([headAt(1.35, -.62, .002), V(.035, -.150, .118), V(.010, -.172, .110), V(-.02, -.182, .098)], .0038, 16));
 
   // Steering wheel. Drawn face-on (x right, y up, z towards the driver) and then turned to face the seat.
   const TILT = .17, PIV = V(.372, .604, 0), turn = g => g.rotateY(-Math.PI / 2);
@@ -481,7 +505,12 @@ export function buildCar() {
   const livery = (renderer, key) => { applyLivery(renderer, TEAMS[key], jobs, M, cv); paintCabin(cv, M, { name: key, ...TEAMS[key] }); };
   const dash = (o = {}) => { drawScreen(cv.dash, o); drawLeds(cv.leds, o.rpm ?? 0, o.flash); };
   drawFace(cv.face); dash(); pose(); driverSkin({ parts, D, M, SH, HIP, UA, FA_, TL, SL }); pose();
-  return { car, parts, M, pose, clips, livery, tyres: k => tyres(cv.side, k), dash, drawFace: () => drawFace(cv.face) };
+  // the same helmet in few triangles, for the cars around you. k: 0 near, 1 further, 2 far
+  const lidLite = k => { const g = new THREE.Group(), add = (m, ...q) => q.forEach(x => g.add(new THREE.Mesh(x, M[m]))), [a, b, cw, d] = [[40, 24, 26, 5], [22, 13, 14, 3], [12, 8, 8, 2]][k], top = 2.62;
+    add('helmet', surf((u, v) => { const az = (u - .5) * 2 * Math.PI, dy = Math.cos(v * top); return [headAt(az, dy), .5 - az / (2 * Math.PI), .5 + dy / 2]; }, a, b)); add('visor', surf((u, v) => { const U = u * 2 - 1, m = Math.max(Math.abs(U), Math.abs(v * 2 - 1)); return [shieldAt(U, v, .0075 * (1 - m ** 12) + (k ? .006 : .0012)), 1 - u, v]; }, cw, d + 3));
+    if (k < 2) { const tip = u => headAt(Math.PI + u * 1.02, .155 + .05 * u ** 4, .021 * (1 - Math.abs(u) ** 3.2) + .001); add('carbon', ...[.36, .06].map(dy => surf((u, v) => { const U = u * 2 - 1; return [headAt(Math.PI + U * 1.02, dy + (.205 - dy) * U ** 4, .001).lerp(tip(U), v), u, v]; }, 12, 1))); add('dark', patch(0, -.50, .23, .068, .0025, 4, 8, 3), ...[1, -1].flatMap(m => [patch(m * .60, -.47, .118, .054, .0025, 4, 6, 3), patch(m * 1.35, .10, .10, .09, .010, 2, 8, 3)])); }
+    if (!k) for (const m of [1, -1]) add('carbon', limb([[.80, .19], [.62, .205], [.40, .20], [.20, .185]].map(([x, z], i) => crownAt(x, m * z, [.0005, .0026, .0014, -.001][i])), [.0050, .0062, .0042, .0020], { flat: 1.9, seg: 7, n: 6 })); return g; };
+  return { lidLite, car, parts, M, pose, clips, livery, tyres: k => tyres(cv.side, k), dash, drawFace: () => drawFace(cv.face) };
 }
 
 

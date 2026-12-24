@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=b854323c';
-import { worn } from './pit.js?v=b854323c';
-import { original, byCode } from './teams.js?v=b854323c';
-import { CLIPS, STAMP } from './voices.js?v=b854323c';
+import * as K from './circuit.js?v=0b9aed6e';
+import { worn } from './pit.js?v=0b9aed6e';
+import { original, byCode } from './teams.js?v=0b9aed6e';
+import { CLIPS, STAMP } from './voices.js?v=0b9aed6e';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -46,7 +46,7 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   // ---- a new session
   R.begin = (kind, race) => { R.clear(); last = {}; said = new Set(); ended = -99; m = { kind, done: {}, pos: race?.me.grid || 0, lap: 1, trail: new Map(), laps: new Map(), fast: 1e9, mine: 1e9, led: true, phase: '', hurt: {}, out: new Set(), hitT: 0 }; };
   const once = k => m.done[k] ? false : (m.done[k] = true);
-  R.welcome = ({ race, tyre, joined }) => { const g = race.me.grid, w = { pri: 2, ttl: 16 }, r = race.all.find(o => o.code === R.rival); R.say(['check.1', 'd.ok'], w); if (joined) R.say('boss.good.2', w); else if (r) R.say(about(r, 'rival'), w); R.say([has(`start.${tyre}.1`) ? `start.${tyre}.1` : null, g === 1 ? 'grid.1' : g === 2 ? 'grid.2' : null], w); };
+  R.welcome = ({ race, tyre, joined }) => { const g = race.me.grid, w = { pri: 2, ttl: 16 }, r = race.all.find(o => o.code === R.rival); R.say(['check.1', 'd.ok'], w); if (joined) R.say('boss.good.2', w); else if (r) R.say(about(r, 'rival'), w); R.say([known(`start.${tyre}.1`), g === 1 ? 'grid.1' : g === 2 ? 'grid.2' : null], w); };
   R.warmup = () => R.say(['check.1', 'd.ok', 'quali.1'], { pri: 2, ttl: 12 });
   R.lights = n => { if (n === 3) line = []; };
   R.go = jumped => { line = []; if (jumped) R.say('launch.5', { pri: 2, ttl: 9 }); };
@@ -93,7 +93,11 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   R.hit = (j, rival, mine, o) => { if (!m || m.kind !== 'race' || j < 3) return; m.hitT = 1.7; if (R.say(rival ? ['hit.1', mine ? 'd.sorry' : 'd.hit'] : ['hit.3', 'd.fine'], { pri: j > 7 ? 3 : 2, ttl: 3, cool: 45, tag: 'hit' })) { m.asked = true; if (rival && j > 4 && them(o, 'hit')) R.say(them(o, mine ? 'hit' : 'sorry'), { ttl: 14, after: 4, tag: 'them' }); } };
 
   // ---- the pit lane
-  R.box = (kind, tyre) => { const o = { pri: 2, ttl: 6, tag: 'box' }; if (kind === 'plan') R.say([`box.${tyre}.1`, 'd.box'], { ...o, pri: 3 }); else if (kind === 'ask') R.say(['d.box', `next.${tyre}.1`], o); else if (kind === 'stay') R.say(['d.stay', 'talk.6'], o); else if (kind === 'late') R.say('plan.9', o); else if (kind === 'must') R.say(['plan.8', 'd.ok'], { ...o, pri: 3 }); else if (kind === 'tyre') R.say([m && m.planned && m.planned !== tyre && once('b') ? 'plan.2' : null, `next.${tyre}.1`], o); if (kind === 'plan' && m) { m.planned = tyre; m.done.plan = true; } };
+  // a line that may not be recorded yet, and what is said until it is
+  const known = (k, instead = null) => has(k) ? k : instead && has(instead) ? instead : null;
+  R.box = (kind, tyre) => { const o = { pri: 2, ttl: 6, tag: 'box' }; if (kind === 'plan') R.say([known(`box.${tyre}.1`, 'box.any.1'), 'd.box'], { ...o, pri: 3 }); else if (kind === 'ask') R.say(['d.box', known(`next.${tyre}.1`, 'talk.6')], o); else if (kind === 'wet') R.say(known(tyre === 'I' ? 'wet.1' : tyre === 'W' ? 'wet.2' : 'wet.3', 'plan.4'), { ...o, ttl: 10 }); else if (kind === 'rain') R.say(known('rain.2'), { pri: 2, ttl: 9, tag: 'sky' }); else if (kind === 'clear') R.say(known('rain.3'), { pri: 2, ttl: 9, tag: 'sky' }); else if (kind === 'stay') R.say(['d.stay', 'talk.6'], o); else if (kind === 'late') R.say('plan.9', o); else if (kind === 'must') R.say(['plan.8', 'd.ok'], { ...o, pri: 3 }); else if (kind === 'tyre') R.say([m && m.planned && m.planned !== tyre && once('b') ? 'plan.2' : null, known(`next.${tyre}.1`, 'talk.6')], o); if (kind === 'plan' && m) { m.planned = tyre; m.done.plan = true; } };
+  // the sky and the road, told once each: rain on its way, a dry line, slicks on a wet road
+  R.weather = ({ rain, wet, dry, soon, slick }) => { if (!m || m.kind !== 'race') return; if (soon && rain < .06 && has('rain.1') && once('soon')) R.say('rain.1', { pri: 2, ttl: 12, tag: 'sky' }); if (rain < .06 && wet > .12 && dry > .45 && has('rain.4') && once('line')) R.say('rain.4', { ttl: 20, tag: 'sky' }); if (slick && wet > .34 && has('rain.5') && once('slick')) R.say('rain.5', { pri: 2, ttl: 12, tag: 'sky' }); };
   R.entered = (o, race) => { const me = race.me; if (!m || m.kind !== 'race' || o === me || me.S.pit.on || me.end !== null) return; const d = me.pos - o.pos, w = { ttl: 8, tag: 'their', cool: 30 }; if (d === 1) R.say('plan.10', w) || R.say(about(o, 'pits'), w); else if (d === -1) R.say('plan.11', w) || R.say(about(o, 'pits'), w); else if (o.code === R.rival) R.say(about(o, 'pits'), w); };
   function pitLane(dt, { race, S, me, t }) { const P = S.pit, was = m.phase, ph = P.on ? P.phase : ''; m.phase = ph;
     if (ph === 'in' && was !== 'in') { line = []; const r = race.order[me.pos - 2]; m.rival = r && !r.out && r.prog - me.prog < 420 ? r : null; }
