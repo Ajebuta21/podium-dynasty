@@ -1,8 +1,8 @@
 // People. Real human bodies (people.js) dressed for racing: many builds, faces, skin tones and hair, all drawn in one go.
 // The same people make the pit crews, the podium and the driver on the start screen.
 import * as THREE from 'three';
-import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=02d49d99';
-import DATA from './people.js?v=02d49d99';
+import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=e8f7b790';
+import DATA from './people.js?v=e8f7b790';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }, i16 = s => new Int16Array(raw(s)), u16 = s => new Uint16Array(raw(s)), u8 = s => new Uint8Array(raw(s));
 export const B = { hips: 0, waist: 1, chest: 2, head: 3, armR: 4, foreR: 5, handR: 6, armL: 7, foreL: 8, handL: 9, legR: 10, shinR: 11, footR: 12, legL: 13, shinL: 14, footL: 15, colR: 16, colL: 17 }, BONES = 18, ROW = BONES * 3 + 6;
@@ -64,7 +64,9 @@ export function solve(p, out, o = 0, who = 0) { const { R, s: S, ...K } = KIT[wh
 export const SKINS = ['#d9a487', '#c68a68', '#a86f4c', '#7d4e33', '#5a3522', '#3f2618', '#e6b99c', '#b98560'], HAIRS = ['#17110d', '#2a1a10', '#4a2d18', '#6e4a28', '#a57d45', '#0d0b0b', '#8a3d1c', '#5d5a58'];
 // styles: 0 shaved, 1 buzz, 2 short, 3 swept, 4 curls, 5 tall curls
 const LOOKS = [[0, 0, 2, 3], [1, 4, 0, 1], [2, 0, 0, 3], [3, 1, 2, 2], [4, 3, 1, 4], [5, 6, 4, 3], [6, 3, 5, 5], [7, 0, 0, 2], [0, 6, 4, 2], [1, 2, 0, 5], [2, 1, 5, 2], [4, 7, 1, 1], [0, 1, 6, 3], [1, 3, 5, 0], [3, 7, 7, 2], [6, 5, 0, 4]];
-export const looks = code => { let h = 7; for (const c of String(code)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [build, skin, hair, style] = LOOKS[h % LOOKS.length]; return { build: build % BUILDS, skin: SKINS[skin], hair: HAIRS[hair], style, beard: WOMEN.includes(build % BUILDS) ? 0 : [0, .35, .8, .15][(h >>> 6) % 4], size: 1 }; };
+// the drivers on the grid look the part: [build, skin, hair, style, beard]. Everyone else is picked by name
+const KNOWN = { FER: [2, 6, 2, 3, 0], MRZ: [1, 6, 2, 4, 0], DOM: [4, 3, 0, 5, .8], SOL: [2, 0, 2, 3, .35], MAR: [1, 0, 3, 4, .15], KOR: [2, 6, 3, 2, 0], VIN: [4, 6, 3, 2, .35], BRE: [1, 7, 0, 4, .15], OST: [1, 6, 4, 2, .15], WEX: [1, 1, 1, 2, 0], QUI: [2, 0, 1, 3, .8], HAL: [2, 0, 2, 3, .15], CAL: [4, 0, 1, 2, .35], PEN: [2, 6, 3, 3, 0], TAV: [1, 0, 0, 4, .15], REI: [4, 6, 4, 2, .35], SIR: [2, 7, 0, 2, .15], MON: [2, 0, 0, 3, .35], TRA: [0, 0, 0, 2, .8], DAN: [2, 0, 1, 2, .15], RAU: [0, 6, 4, 1, .8], PAR: [0, 1, 0, 2, .35], HAD: [2, 0, 1, 3, .15], WHI: [1, 6, 6, 2, .15], OYA: [1, 7, 0, 3, 0], ACH: [4, 4, 5, 1, .35] };
+export const looks = (code, woman) => { const K = KNOWN[code]; if (K) return { build: K[0], skin: SKINS[K[1]], hair: HAIRS[K[2]], style: K[3], beard: K[4], size: 1 }; let h = 7; for (const c of String(code)) h = (h * 31 + c.charCodeAt(0)) >>> 0; let [build, skin, hair, style] = LOOKS[h % LOOKS.length]; if (['BER', 'CAS'].includes(code)) woman = true; if (woman !== undefined) { const w = WOMEN.includes(build % BUILDS); if (woman && !w) build = WOMEN[h % WOMEN.length]; else if (!woman && w) build = h % 5; } return { build: build % BUILDS, skin: SKINS[skin], hair: HAIRS[hair], style, beard: WOMEN.includes(build % BUILDS) ? 0 : [0, .35, .8, .15][(h >>> 6) % 4], size: 1 }; };
 const LONG = [0, .0035, .013, .024, .026, .050], CURL = [0, 0, .1, .0, .8, 1];
 
 export function makePeople(max, o = {}) { const { G: G0, T, block } = assets(o.lod || 0, o.head || 'helmet'), W = ROW, D = o.store?.D || new Float32Array(W * max * 4), tex = o.store?.tex || new THREE.DataTexture(D, W, max, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
@@ -90,9 +92,9 @@ if(aA.x>3.5&&aA.x<4.5&&aA.w>0.){float st=m1.y;float lg=st<.5?0.:st<1.5?${LONG[1]
     add(place, pose, look) { const i = mesh.count; if (i >= max) return null; mesh.setMatrixAt(i, place); const J = write(i, pose, look); mesh.count++; return J; },
     done() { mesh.visible = mesh.count > 0; if (!mesh.count) return; tex.needsUpdate = true; mesh.instanceMatrix.needsUpdate = true; } }; }
 // A cast: many people who are always there. Each keeps a place in the store, so far ones can move less often; close ones are drawn in full, far ones light
-export function makeCast(max, o = {}) { const D = new Float32Array(ROW * max * 4), tex = new THREE.DataTexture(D, ROW, max, THREE.RGBAFormat, THREE.FloatType), store = { D, tex }, near = makePeople(max, { ...o, lod: 1, store }), far = makePeople(max, { ...o, lod: 2, store, shadow: false }), dots = makePeople(max, { ...o, lod: 3, store, shadow: false }), M = new Float32Array(16 * max), has = new Uint8Array(max), group = new THREE.Group(); group.add(near.mesh, far.mesh, dots.mesh); let wrote = false, first = true; tex.onUpdate = () => { first = false; };
-  return { group, near, far, has: i => has[i], clear() { near.mesh.count = far.mesh.count = dots.mesh.count = 0; wrote = false; if (tex.updateRanges.length > max * 3) { tex.clearUpdateRanges(); first = true; } },
-    write(i, place, pose, look) { place.toArray(M, i * 16); has[i] = 1; wrote = true; if (!first) tex.addUpdateRange(i * ROW * 4, ROW * 4); return near.write(i, pose, look); },
+export function makeCast(max, o = {}) { const D = new Float32Array(ROW * max * 4), tex = new THREE.DataTexture(D, ROW, max, THREE.RGBAFormat, THREE.FloatType), store = { D, tex }, near = makePeople(max, { ...o, lod: 1, store }), far = makePeople(max, { ...o, lod: 2, store, shadow: false }), dots = makePeople(max, { ...o, lod: 3, store, shadow: false }), M = new Float32Array(16 * max), has = new Uint8Array(max), group = new THREE.Group(); group.add(near.mesh, far.mesh, dots.mesh); let wrote = false; // the whole store goes up at once: sending rows alone left the graphics state set for this picture, and other people's poses then failed to arrive
+  return { group, near, far, has: i => has[i], clear() { near.mesh.count = far.mesh.count = dots.mesh.count = 0; wrote = false; },
+    write(i, place, pose, look) { place.toArray(M, i * 16); has[i] = 1; wrote = true; return near.write(i, pose, look); },
     show(i, close, tiny) { const q = close ? near : tiny ? dots : far, n = q.mesh.count++; for (let k = 0; k < 16; k++) q.mesh.instanceMatrix.array[n * 16 + k] = M[i * 16 + k]; q.rows.array[n] = i; },
     done() { for (const q of [near, far, dots]) { q.mesh.visible = q.mesh.count > 0; if (q.mesh.count) q.mesh.instanceMatrix.needsUpdate = q.rows.needsUpdate = true; } if (wrote) { tex.needsUpdate = true; } } }; }
 
@@ -101,8 +103,9 @@ const PAINT = (E, H) => `vec3 paintMan(){vec4 a=texelFetch(uB,ivec2(${BONES * 3}
  if(vPart<.5){cr=crease(vP,vFold.xy);bmp=.0075;float yoke=ed(y-(1.300-.10*az-.02*step(0.,-x)))*(1.-arm);c=mix(c,vT,yoke);float sd=vFold.w;c=mix(c,vT,ed(sd-.90)*(1.-arm)*step(y,.93));c=mix(c,vT,ed(sd-.82)*arm);c=mix(c,vec3(.03),ed(.004-abs(sd-.80))*arm);
   float belt=ed(.017-abs(y-.985))*(1.-arm);c=mix(c,vec3(.022),belt);if(x>0.)c=mix(c,vec3(.10),ed(.0016-abs(vP.z-.004))*step(.99,y)*(1.-arm));if(vLay>0.){c=vT*.75;cr=0.;}
   if(az<.150&&y>1.05&&y<1.33&&arm<.5){float fr=x>0.?1.:-1.;vec2 u=vec2(.5-vP.z*fr/.235,(y-(fr>0.?1.165:1.19))/(fr>0.?.054:.066));if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uL,vec2(u.x,1.-(a.w+1.-u.y)/16.));c=mix(c,t.rgb/max(t.a,.01),t.a);}}
+  if(a.w>14.5&&vLay<=0.){c=vS;float v=(y-1.165)*.30,sh=step(0.,x)*(1.-arm)*step(1.165,y)*ed(v-az);c=mix(c,vS*.55,step(0.,x)*(1.-arm)*step(.99,y)*max(bl(az-v,.0022)*step(1.165,y),step(y,1.165)*bl(az,.0018)));c=mix(c,vS*1.35,step(0.,x)*(1.-arm)*step(1.165,y)*step(v,az)*ed(v+.032-az));c=mix(c,vec3(.80,.82,.84),sh);c=mix(c,vec3(.16,.02,.03),sh*ed(.017-abs(vP.z)-(1.42-y)*-.004));if(x>0.&&arm<.5)c=mix(c,vec3(.03),ed(.0065-length(vec2(vP.z-.004,y-1.12))));}
   c*=.62+.44*(1.-cr*.55);}
- else if(vPart<1.5){c=mix(vec3(.020),vT*.85,b.w);cr=nn(vP*120.)*.5;bmp=.0012;rgh=.72;}
+ else if(vPart<1.5){c=mix(vec3(.020),vT*.85,b.w);cr=nn(vP*120.)*.5;bmp=.0012;rgh=.72;if(a.w>14.5){c=k.rgb;cr=.2;bmp=.0003;rgh=.5;}}
  else if(vPart<2.5){c=mix(vec3(.014),vS*.5,.15);c=mix(c,vec3(.62),ed(.011-y));cr=nn(vP*80.)*.4;bmp=.001;rgh=.55;}
  else if(vPart<3.5){c=vec3(.78,.80,.82);float yy=y-1.655;c=mix(c,vT,ed(yy-.050+x*.10));c=mix(c,vS*.8,ed(.010-abs(yy-.048+x*.10)));float v=ed(x-.028)*ed(.040-abs(yy-.012));c=mix(c,vec3(.012,.014,.02),v);c=mix(c,vec3(.03),ed(-.066-yy));c=mix(c,vec3(.02),ed(az-.128));rgh=mix(.32,.06,v);}
  else if(vPart<4.5){float ex=x-${E[0].toFixed(4)},ey=y-${E[1].toFixed(4)},ez=az-${E[2].toFixed(4)};if(texelFetch(uB,ivec2(${BONES * 3 + 5},vRow),0).w>.5){c=vec3(.028);rgh=.9;}else if(vLay>0.){float s=nn(vec3(vP.z*420.,y*70.,x*110.));c=h.rgb*(.30+.80*vLay)*(.65+.7*s);rgh=.72;}else{sss=1.;c=k.rgb;float fem=h.a,lum=dot(k.rgb,vec3(.33)),pale=smoothstep(.10,.42,lum),n=nn(vP*55.),n2=nn(vP*700.),fr=smoothstep(.075,.10,x);vec3 red=mix(vec3(.92,.74,.70),vec3(1.,.70,.64),pale);
