@@ -11,7 +11,7 @@
 body{margin:0;background:#111417;color:var(--ink);font:600 15px/1.35 "Titillium Web","Segoe UI",Arial,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #fps{position:fixed;left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));z-index:9;font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px;background:rgba(12,14,17,.72);pointer-events:none;white-space:nowrap}canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 [hidden]{display:none!important}
-button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}body.pad .padat{outline:3px solid #fff!important;outline-offset:2px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}#ears{position:fixed;left:50%;top:calc(var(--t) + 118px);transform:translateX(-50%);z-index:9;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:#fff;color:#111417;font-size:16px;font-weight:700;font-family:inherit;white-space:nowrap}body.pad .padat{outline:3px solid #fff!important;outline-offset:2px}
 #hud>*,#hud{pointer-events:none}#hud{position:fixed;inset:0;text-shadow:0 1px 3px rgba(0,0,0,.65)}#hud>*{position:absolute}
 /* timing */
 #time{left:var(--l);top:var(--t);width:178px}#time b{display:block;font-size:33px;font-weight:700;line-height:1;letter-spacing:-.01em}#lap{display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px}#pen{color:#ff8a80}
@@ -109,7 +109,7 @@ body.t #endq{display:none}
 <div id="dial" aria-label="Speed and gear"></div>
 <div id="mapb"><canvas id="map" role="img" aria-label="Circuit map. Tap to switch between the road ahead and the whole circuit"></canvas><div id="next"><span><b></b><i style="font-style:normal"></i></span><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 <div id="tags"></div><div id="tower"></div><svg id="nl" class="near" viewBox="0 0 24 60" style="opacity:0"><path d="M18 4 6 30l12 26"/></svg><svg id="nr" class="near" viewBox="0 0 24 60" style="opacity:0"><path d="m6 4 12 26L6 56"/></svg><div id="carst"><canvas id="cs" role="img" aria-label="Your car from above. Colours show damage and tyre wear"></canvas><div id="side"><div id="pitc" hidden><span id="nextt" role="group" aria-label="Tyres for the next stop"></span><button id="boxb"><span>Pit</span><kbd>P</kbd></button><button id="endq" hidden>Finish session</button></div><div id="tyre" hidden><i id="cmp"></i><b id="life"></b><span id="left"></span></div></div></div><div id="lights" hidden aria-label="Start lights"><i></i><i></i><i></i><i></i><i></i></div></div>
-<div id="msg" role="status" hidden></div><div id="radio" hidden><svg viewBox="0 0 24 22" aria-hidden="true"><rect x="1" y="7" width="3" height="8" rx="1.5"/><rect x="6" y="3" width="3" height="16" rx="1.5"/><rect x="11" y="1" width="3" height="20" rx="1.5"/><rect x="16" y="4" width="3" height="14" rx="1.5"/><rect x="21" y="8" width="3" height="6" rx="1.5"/></svg><span><b></b><span id="radiot"></span></span></div>
+<div id="msg" role="status" hidden></div><button id="ears" hidden>Tap once for sound</button><div id="radio" hidden><svg viewBox="0 0 24 22" aria-hidden="true"><rect x="1" y="7" width="3" height="8" rx="1.5"/><rect x="6" y="3" width="3" height="16" rx="1.5"/><rect x="11" y="1" width="3" height="20" rx="1.5"/><rect x="16" y="4" width="3" height="14" rx="1.5"/><rect x="21" y="8" width="3" height="6" rx="1.5"/></svg><span><b></b><span id="radiot"></span></span></div>
 <button id="camb" aria-label="Change camera" hidden><svg viewBox="0 0 24 24"><path d="M9 4 7.6 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.600L15 4Zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600Z"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 <div id="touch" hidden><div id="pad"><div id="rack"><div id="knob"><svg viewBox="0 0 44 44"><path d="M8 15q0-5 5-5h18q5 0 5 5v11q0 8-6 8-3 0-4-4l-1-2h-6l-1 2q-1 4-4 4-6 0-6-8z" fill="none" stroke="#15181c" stroke-width="3.500"/><path d="M15 15h14v7H15z" fill="#15181c"/></svg></div></div></div><button class="arrow" id="al" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button class="arrow" id="ar" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button><button class="pedal" id="brake">Brake</button><button class="pedal" id="gas">Gas</button><button id="boost">Boost</button></div>
 <canvas id="conf" hidden></canvas><div id="cine" hidden><div id="bigt"></div><div id="card"></div><button id="skip">Skip</button></div>
@@ -131,33 +131,33 @@ body.t #endq{display:none}
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=1e2937fa';
-import { FONTS } from './livery.js?v=1e2937fa';
-import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=1e2937fa';
-import * as K from './circuit.js?v=1e2937fa';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=1e2937fa';
-import { buildWorld } from './world.js?v=1e2937fa';
-import { makeFinish } from './look.js?v=1e2937fa';
-import { makeRace, lineup, PACE } from './race.js?v=1e2937fa';
-import { ONE_TYPE } from './rules.js?v=1e2937fa';
-import * as C from './career.js?v=1e2937fa';
-import { makeField } from './field.js?v=1e2937fa';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=1e2937fa';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=1e2937fa';
-import { makePad } from './pad.js?v=1e2937fa';
-import { makeSound } from './sound.js?v=1e2937fa';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=1e2937fa';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=1e2937fa';
-import { FOLK } from './crowd.js?v=1e2937fa';
-import { makePicture } from './picture.js?v=1e2937fa';
-import { makeBlueprint } from './blueprint.js?v=1e2937fa';
-import { makeCrew } from './crew.js?v=1e2937fa';
-import { makePaddock } from './paddock.js?v=1e2937fa';
-import { makeShow } from './show.js?v=1e2937fa';
-import { makePeople, looks as faceOf, badges } from './folk.js?v=1e2937fa';
-import { POINTS } from './rules.js?v=1e2937fa';
-import { makeHQ, outline, swatch } from './hq.js?v=1e2937fa';
-import { TYRES, STOP, choices, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=1e2937fa';
+import { buildCar, TEAMS } from './car.js?v=b1d1a024';
+import { FONTS } from './livery.js?v=b1d1a024';
+import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=b1d1a024';
+import * as K from './circuit.js?v=b1d1a024';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=b1d1a024';
+import { buildWorld } from './world.js?v=b1d1a024';
+import { makeFinish } from './look.js?v=b1d1a024';
+import { makeRace, lineup, PACE } from './race.js?v=b1d1a024';
+import { ONE_TYPE } from './rules.js?v=b1d1a024';
+import * as C from './career.js?v=b1d1a024';
+import { makeField } from './field.js?v=b1d1a024';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=b1d1a024';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=b1d1a024';
+import { makePad } from './pad.js?v=b1d1a024';
+import { makeSound } from './sound.js?v=b1d1a024';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=b1d1a024';
+import { makeMusic, THEME, MAXSONGS } from './music.js?v=b1d1a024';
+import { FOLK } from './crowd.js?v=b1d1a024';
+import { makePicture } from './picture.js?v=b1d1a024';
+import { makeBlueprint } from './blueprint.js?v=b1d1a024';
+import { makeCrew } from './crew.js?v=b1d1a024';
+import { makePaddock } from './paddock.js?v=b1d1a024';
+import { makeShow } from './show.js?v=b1d1a024';
+import { makePeople, looks as faceOf, badges } from './folk.js?v=b1d1a024';
+import { POINTS } from './rules.js?v=b1d1a024';
+import { makeHQ, outline, swatch } from './hq.js?v=b1d1a024';
+import { TYRES, STOP, choices, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=b1d1a024';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); } catch { } } };
 if (touchy) document.body.classList.add('t');
@@ -334,8 +334,9 @@ const sens = () => .5 + .1 * cfg.wheel; let steer = 0;
 // a gamepad drives, and moves about in every menu. Touching the screen hands the controls back to your fingers
 const LAYERS = ['sheet', 'setup', 'strat', 'results', 'report', 'stop', 'hq', 'menu'], skipOr = f => () => { if (!$('cine').hidden) skipShow(); else if ($('load').hidden) f(); }, padText = on => { document.body.classList.toggle('pad', on); $('boxb').lastElementChild.textContent = on ? 'X' : 'P'; aids(); };
 const pad = makePad({ root: () => $('load').hidden ? LAYERS.map($).find(e => !e.hidden) || null : $('load'), a: skipOr(() => { }), b: skipOr(() => { }), start: skipOr(() => { if (mode !== 'menu') halt(true); }), x: skipOr(() => callPit()), y: skipOr(nextView), select: skipOr(() => { if (mode === 'race') rescue(); }), lb: () => turnTyre(-1), rb: () => turnTyre(1),
-  live() { keys.clear(); padText(true); wake(); mode === 'menu' ? say('Gamepad ready', 'good', 1.4) : say('Gamepad ready. Right trigger: gas. Left trigger: brake', 'good', 4); }, touch: () => padText(false), lost() { padText(false); if ((mode === 'race' || mode === 'grid') && !paused && $('cine').hidden) halt(true); say('Gamepad disconnected', 'warn', 3); },
+  live() { keys.clear(); padText(true); wake(); mode === 'menu' ? say('Gamepad ready', 'good', 1.4) : say('Gamepad ready. Right trigger: gas. Left trigger: brake', 'good', 4); }, touch: () => padText(false), lost(away) { padText(false); if ((mode === 'race' || mode === 'grid') && !paused && $('cine').hidden) halt(true); say(away ? 'Press any button on your gamepad' : 'Gamepad disconnected', 'warn', away ? 5 : 3); },
   look(x, y, dt) { if (!hq.open || $('hq').hidden || Math.abs(x) < .15 || !document.querySelector('#hq .blue')) return false; hq.turn.yaw -= x * dt * 2.6; hq.turn.go(); return true; } });
+for (const e of ['focus', 'pageshow', 'gamepadconnected']) addEventListener(e, () => pad.back()); document.addEventListener('visibilitychange', () => { if (!document.hidden) pad.back(); }); addEventListener('gamepaddisconnected', () => { }); // listening keeps the browser watching for pads after the window was hidden
 function turnTyre(d) { const p = S.pit; if (p && !p.on && mode === 'race') pickTyre('SMH'[('SMH'.indexOf(p.next) + d + 3) % 3]); }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') pad.quit(); }, { passive: true });
 function hands(dt) { const key = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), analog = pad.live && Math.abs(pad.x) > .01 ? clamp(pad.x * sens(), -1, 1) : pad.live ? (key ? null : 0) : cfg.steer === 'tilt' && tilt !== null ? tilt : sid !== null ? slide : pad.on && Math.abs(pad.x) > .02 ? clamp(pad.x * sens(), -1, 1) : null;
@@ -475,11 +476,14 @@ function seat(dt) { if (S.wreck) { const o = S.wreck; car.quaternion.set(...o.q)
   X.set(f[0] * 3.4, hf - hr + sus.p * 3.4, f[1] * 3.4).normalize(); Zz.set(-f[1] * 1.6, hR - hL + sus.r * -1.6, f[0] * 1.6).normalize(); Y.crossVectors(Zz, X).normalize(); Zz.crossVectors(X, Y); car.position.set(S.x, (hf + hr) / 2 + .004 + sus.h + (S.pit?.jack() || 0) * .075, S.z); car.quaternion.setFromRotationMatrix(MM.makeBasis(X, Y, Zz)); for (const k of ['FL', 'FR', 'RL', 'RR']) { const w = parts['Wheel_' + k], o = w.userData.home; { const up = sus.h + sus.p * o[0] - sus.r * o[2]; w.position.y = S.flat >= 0 && S.flat === WK.indexOf(k) ? o[1] - up - .112 * (S.pit?.jack() ? .5 : 1) : o[1] - clamp(up, -.05, .05); } } } // the body moves on its springs while the tyres stay on the road
 let half = false, peak = 9, rose = false, light = false, last = 0, hudT = 0, dashT = 0, slow = 0, tests = 0, T = 0, speedAt = 0, oldLap = 0, padT = 0;
 // Browsers allow sound only after a touch or a key, so everything is made then
-let noise = null, noisy = null, oohed = false; const ear = { x: 0, z: 0, vx: 0, vz: 0 }; const wake = () => { if (!noisy && cfg.snd) { const A = self.AudioContext || self.webkitAudioContext; if (!A) return; noisy = new A({ latencyHint: 'interactive' }); makeSound(noisy, { lite: touchy, folk: FOLK }).then(n => { noise = n; air(); }).catch(e => { console.warn('No sound', e); }); } if (noisy && noisy.state !== 'running' && !document.hidden) noisy.resume().catch(() => { }); }; for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true }); document.addEventListener('visibilitychange', () => { if (noisy) (document.hidden ? noisy.suspend() : noisy.resume()).catch(() => { }); });
+let noise = null, noisy = null, oohed = false; const ear = { x: 0, z: 0, vx: 0, vz: 0 }; let mute = 0, tries = 0, broke = 0, seenAt = 0, stuck = 0; const wake = () => { if (!noisy && cfg.snd && broke < 3) { const A = self.AudioContext || self.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } try { noisy = new A({ latencyHint: 'interactive' }); } catch { broke++; return; } const made = noisy; makeSound(made, { lite: touchy, folk: FOLK }).then(n => { noise = n; air(); }).catch(e => { console.warn('No sound', e); broke++; made.close().catch(() => { }); if (noisy === made) noisy = null; }); } if (noisy && noisy.state !== 'running' && !document.hidden) noisy.resume().catch(() => { }); }; for (const e of ['pointerup', 'touchend', 'click', 'keydown', 'focus', 'pageshow']) addEventListener(e, wake, { passive: true });
+// asks again by itself: after a new circuit loads, after a call or another app took the sound, and when the browser said no the first time
+function keepSound(raw) { if (document.hidden || !cfg.snd || !$('load').hidden) { mute = tries = 0; $('ears').hidden = true; return; } mute += Math.min(raw, .5); const st = noisy?.state; if (st === 'running') { tries = 0; $('ears').hidden = true; if (noisy.currentTime !== seenAt) { seenAt = noisy.currentTime; stuck = 0; } else if ((stuck += Math.min(raw, .5)) > 2.5) { stuck = 0; const c = noisy; c.suspend().then(() => c.resume()).catch(() => { }); } mute = 0; return; }
+  if (mute > (tries + 1) * .7 && (tries < 2 || (navigator.userActivation?.hasBeenActive && tries < 200))) { tries++; wake(); } if (mute > 1.6) $('ears').hidden = false; } document.addEventListener('visibilitychange', () => { if (noisy) (document.hidden ? noisy.suspend() : noisy.resume()).catch(() => { }); });
 const inside = () => (view === "Driver's eye" || view === 'Onboard') && !S.wreck, rate = (x, z, vx, vz) => { const dx = ear.x - x, dz = ear.z - z, d = Math.hypot(dx, dz) || 1; return [d, clamp(1 / (1 - clamp(((vx - ear.vx) * dx + (vz - ear.vz) * dz) / d / 340, -.4, .4)), .72, 1.4)]; };
 function listen(real) { if (!noise) return; if (!S.wreck) oohed = false; if (paused || frozen || document.hidden || !cfg.snd) { noise.step({ quiet: true }, real); return; } const p = cam.position, jump = Math.hypot(p.x - ear.x, p.z - ear.z) > 40, own = view === 'Chase' || inside(), k = Math.min(1, real * 12), vel = o => [Math.cos(o.yaw) * o.v - Math.sin(o.yaw) * o.u, Math.sin(o.yaw) * o.v + Math.cos(o.yaw) * o.u]; if (own) [ear.vx, ear.vz] = vel(S); else if (jump) ear.vx = ear.vz = 0; else { ear.vx += ((p.x - ear.x) / real - ear.vx) * k; ear.vz += ((p.z - ear.z) / real - ear.vz) * k; } ear.x = p.x; ear.z = p.z; const e = cam.matrixWorld.elements;
   const rivals = race ? race.all.filter(o => !o.me && !o.gone && !o.S.wreck && !o.S.stalled).map(o => { const q = o.S, [d, dop] = rate(q.x, q.z, ...vel(q)); return { id: o.code, rpm: q.rpm, thr: q.thr, d, dop, pan: ((q.x - p.x) * e[0] + (q.z - p.z) * e[2]) / Math.max(d, 6), tune: .97 + (o.code.charCodeAt(1) % 7) * .01 }; }).filter(o => o.d < 170).sort((a, b) => a.d - b.d) : [];
-  let near = 0; for (const [x, z, len, rows] of W.seats) { const d = Math.max(0, Math.hypot(x - p.x, z - p.z) - len * .35); near += rows / 14 / (1 + (d / 34) ** 2); } const [dist, dop] = rate(S.x, S.z, ...vel(S)); noise.volume = cfg.snd * (slowmo < .9 ? .8 : 1); noise.duck = radio.talking ? .34 : 1; const over = !$('results').hidden || mode === 'podium'; noise.step({ quiet: false, over, menu: mode === 'menu' || over, hold: mode === 'grid' ? clamp((gridT - 1.6) / 3) : 0, car: S, inCar: inside(), dist: Math.hypot(dist, p.y - car.position.y), dop: own ? 1 : dop, near: over || intro ? Math.max(.75, clamp(near)) : clamp(near), fans: cfg.fans, rivals: over ? [] : rivals }, real); }
+  let near = 0; for (const [x, z, len, rows] of W.seats) { const d = Math.max(0, Math.hypot(x - p.x, z - p.z) - len * .35); near += rows / 14 / (1 + (d / 34) ** 2); } const [dist, dop] = rate(S.x, S.z, ...vel(S)); noise.volume = cfg.snd * (slowmo < .9 ? .8 : 1); noise.duck = radio.talking ? .34 : 1; const over = !$('results').hidden || mode === 'podium'; noise.step({ quiet: false, over, menu: mode === 'menu' || over, hold: mode === 'grid' ? clamp((gridT - 1.6) / 3) : 0, car: S, inCar: inside(), dist: Math.hypot(dist, p.y - car.position.y), dop: own ? 1 : dop, near: over || intro ? Math.max(.75, clamp(near)) : clamp(near), fans: cfg.fans && mode !== 'menu', idle: mode === 'menu', rivals: over ? [] : rivals }, real); }
 // ---- tyres that wear out in front of you: bare patches, a strip of tread working loose, and in the end a burst
 const WK = ['FL', 'FR', 'RL', 'RR'], RUB = new THREE.MeshStandardMaterial({ name: 'Rubber', color: '#1d1c1b', roughness: .92, side: THREE.DoubleSide }), OWN = ownTyres(parts, M), TORN = [[1.25, .30], [.8, .26], [.5, .34], [1.7, .18]].map(a => carcass(...a));
 for (const k of WK) { const w = k[0] === 'F' ? .315 : .405, one = (at, len, r0, lift, wide, z = 0) => { const g = new THREE.Group(), m = new THREE.Mesh(strip(len, r0, lift, wide), RUB); m.position.set(r0, 0, z); m.castShadow = true; g.rotation.z = at; g.visible = false; g.add(m); parts['Wheel_' + k].add(g); return { g, m }; }; OWN[k].loose = [one(.9, .19, .350, .035, w * .42, w * .2)]; OWN[k].torn = [one(.3, .46, .250, .115, w * .5, w * .12), one(2.5, .30, .250, .095, w * .4, -w * .2), one(4.3, .56, .245, .080, w * .34, w * .1)]; }
@@ -531,7 +535,7 @@ function fresh() { if (half || light && cfg.gfx === 'auto') { half = light = fal
 function keepPace(raw, t) { if (tests < 0) { tests++; return; } slow += (raw - slow) * (t < 25 ? .07 : .03); if (++tests <= (t < 25 ? 40 : 110)) return; tests = 0; const aim = steady() ? 1 / 30 : 1 / 60;
   if (slow > aim * 1.3) { if (rose) peak = Math.max(LOW, pr / 1.12 + .001); rose = false; if (pr > LOW + .01) sharp(Math.max(LOW, pr * .87)); else if (!light) { light = true; W.light(true); } else if (mode === 'menu') return; else if (!steady() && cfg.fps === 'auto') { half = true; slow = 1 / 30; light = false; W.light(false); } else if (pr > .92) sharp(.9); else if (!look.lite) trim(true); }
   else if (slow < aim * 1.07 && !light) { const p = Math.min(devicePixelRatio, 2, peak, pr * 1.12); rose = p > pr + .03; if (rose) sharp(p); } }
-R.setAnimationLoop(t => { t /= 1000; const raw = t - last; if (raw < (steady() ? .029 : cfg.fps === 'max' ? 0 : .0095)) return; last = t; pad.step(Math.min(.05, raw)); if (paused || frozen) { listen(.016); return; } radio.step(Math.min(.25, raw)); tune(); tick(Math.min(.05, raw));
+R.setAnimationLoop(t => { t /= 1000; const raw = t - last; if (raw < (steady() ? .029 : cfg.fps === 'max' ? 0 : .0095)) return; last = t; try { pad.step(Math.min(.05, raw)); } catch (e) { console.warn('Gamepad', e); } keepSound(raw); if (paused || frozen) { listen(.016); return; } radio.step(Math.min(.25, raw)); tune(); tick(Math.min(.05, raw));
   if (raw < .2) { if (cfg.gfx === 'auto') keepPace(raw, t); if (cfg.count) { shown++; sum += raw; worst = Math.max(worst, raw); if (sum > .5) { $('fps').textContent = `${Math.round(shown / sum)} fps, low ${Math.round(1 / worst)}, sharpness ${pr.toFixed(1)}`; shown = sum = worst = 0; } } } });
 // putting the game on the home screen: a button where the browser allows it, words on iPhones
 { const alone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone; if (self === top && !alone && /iPhone|iPad/.test(navigator.userAgent)) $('inst').hidden = false; let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('inst').hidden = false; $('insth').hidden = true; $('instb').hidden = false; }); $('instb').onclick = async () => { const a = ask; ask = null; await a?.prompt(); $('inst').hidden = true; }; }
