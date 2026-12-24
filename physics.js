@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=5164116e';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=5164116e';
-import { wearTyres } from './pit.js?v=5164116e';
+import * as K from './circuit.js?v=18062f7e';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=18062f7e';
+import { wearTyres } from './pit.js?v=18062f7e';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];

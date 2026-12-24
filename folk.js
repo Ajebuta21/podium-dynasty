@@ -1,8 +1,8 @@
 // People. Real human bodies (people.js) dressed for racing: many builds, faces, skin tones and hair, all drawn in one go.
 // The same people make the pit crews, the podium and the driver on the start screen.
 import * as THREE from 'three';
-import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=5164116e';
-import DATA from './people.js?v=5164116e';
+import { sub, add, dot, cross, len, unit, skinOf, helmet, CLOTH } from './body.js?v=18062f7e';
+import DATA from './people.js?v=18062f7e';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }, i16 = s => new Int16Array(raw(s)), u16 = s => new Uint16Array(raw(s)), u8 = s => new Uint8Array(raw(s));
 export const B = { hips: 0, waist: 1, chest: 2, head: 3, armR: 4, foreR: 5, handR: 6, armL: 7, foreL: 8, handL: 9, legR: 10, shinR: 11, footR: 12, legL: 13, shinL: 14, footL: 15, colR: 16, colL: 17 }, BONES = 18, ROW = BONES * 3 + 6;
