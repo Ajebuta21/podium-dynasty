@@ -1,9 +1,9 @@
 // The other cars on track. Each is a light copy of the real car: same shape and artwork, one drawing per car, fewer triangles far away.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=44f7864f';
-import { TYRES } from './pit.js?v=44f7864f';
-import { LEAN } from './lean.js?v=44f7864f';
-import { treaded } from './cabin.js?v=44f7864f';
+import * as K from './circuit.js?v=02d49d99';
+import { TYRES } from './pit.js?v=02d49d99';
+import { LEAN } from './lean.js?v=02d49d99';
+import { treaded } from './cabin.js?v=02d49d99';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SHEET = { Paint_Chassis: [0, 0, .5], Paint_EngineCover: [.5, 0, .5], Paint_Wings: [0, .5, .5], Paint_Sidepod_R: [.5, .5, .25], Paint_Sidepod_L: [.75, .5, .25] };
 
