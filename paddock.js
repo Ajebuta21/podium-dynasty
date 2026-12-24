@@ -1,9 +1,9 @@
 // The team garages along the pit lane: open rooms in each team's colours, tyres in blankets, tool cabinets, painted boxes, and the people who wait there.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=9989c2f5';
-import { bay, pitOrder } from './pit.js?v=9989c2f5';
-import { makeCast, looks } from './folk.js?v=9989c2f5';
-import { at, pose, stand } from './move.js?v=9989c2f5';
+import * as K from './circuit.js?v=3a157de5';
+import { bay, pitOrder } from './pit.js?v=3a157de5';
+import { makeCast, looks } from './folk.js?v=3a157de5';
+import { at, pose, stand } from './move.js?v=3a157de5';
 const P = K.PIT, BAYS = 22, W = (P.boxB - P.boxA) / BAYS, ZO = P.laneOut, DEEP = 7, DOOR = 3.65, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const inkOn = c => { const u = new THREE.Color(c); return u.r * .3 + u.g * .6 + u.b * .1 > .26 ? '#0c0e11' : '#ffffff'; };
 export function makePaddock(TEAMS, lite, logos) { const group = new THREE.Group(), keys = Object.keys(TEAMS), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sc = new THREE.Vector3(), col = new THREE.Color();
@@ -35,6 +35,6 @@ export function makePaddock(TEAMS, lite, logos) { const group = new THREE.Group(
     for (const o of [rooms, frame, glow, pad, tyres, band]) { o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } folk.clear(); }
   // heads follow the car that is coming past
   function step(eye, time, car, night = 0, dir = null) { inside.color.setScalar(.62 + night * .25); if (!order.length) return; tick++; folk.clear(); const mid = (P.boxA + P.boxB) / 2; folk.group.visible = Math.hypot(Math.max(0, Math.abs(eye.x - mid) - 210), eye.z - 25) < (lite ? 380 : 620); if (!folk.group.visible) return;
-    people.forEach((o, i) => { const dx = o.x - eye.x, dz = o.z - eye.z, d = Math.hypot(dx, dz); if (dir && dx * dir.x + dz * dir.z < -8) return; const n = (d < 45 ? 2 : d < 120 ? 6 : 20) * (lite ? 2 : 1), near = d < (lite ? 16 : 40); if (folk.has(i) && folk.who?.[i] === o && (tick + i) % n) return folk.show(i, near); (folk.who ??= [])[i] = o; const T = TEAMS[o.k], r = stand(at('idle', time * .9 + o.seed)), b = pose(r); if (car && !o.chat) { let a = Math.atan2(-(car.z - o.z), car.x - o.x) - o.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const w = clamp((60 - Math.abs(car.x - o.x)) / 25) * (Math.abs(a) < 2 ? 1 : 0); b.look += clamp(a, -1.1, 1.1) * w; b.twist += clamp(a, -1, 1) * .25 * w; } b.nod -= .55;
-      m.makeRotationY(o.yaw).setPosition(o.x, 0, o.z); folk.write(i, m, b, { key: o.k, suit: T.crew || T.suit, trim: T.glove, row: keys.indexOf(o.k), bright: 0, ...looks(o.k + o.seed) }); folk.show(i, near); }); folk.done(); }
+    people.forEach((o, i) => { const dx = o.x - eye.x, dz = o.z - eye.z, d = Math.hypot(dx, dz); if (dir && dx * dir.x + dz * dir.z < -8) return; const n = (d < 45 ? 2 : d < 120 ? 6 : 20) * (lite ? 2 : 1), near = d < (lite ? 16 : 40); if (folk.has(i) && folk.who?.[i] === o && (tick + i) % n) return folk.show(i, near, d > (lite ? 55 : 110)); (folk.who ??= [])[i] = o; const T = TEAMS[o.k], r = stand(at('idle', time * .9 + o.seed)), b = pose(r); if (car && !o.chat) { let a = Math.atan2(-(car.z - o.z), car.x - o.x) - o.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const w = clamp((60 - Math.abs(car.x - o.x)) / 25) * (Math.abs(a) < 2 ? 1 : 0); b.look += clamp(a, -1.1, 1.1) * w; b.twist += clamp(a, -1, 1) * .25 * w; } b.nod -= .55;
+      m.makeRotationY(o.yaw).setPosition(o.x, 0, o.z); folk.write(i, m, b, { key: o.k, suit: T.crew || T.suit, trim: T.glove, row: keys.indexOf(o.k), bright: 0, ...looks(o.k + o.seed) }); folk.show(i, near, d > (lite ? 55 : 110)); }); folk.done(); }
   return { group, set, step, names, get order() { return order; } }; }
