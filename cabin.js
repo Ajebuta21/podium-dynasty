@@ -1,6 +1,6 @@
 // Tyres that show they are turning, and the cockpit around the wheel: carbon tub, padding, switch panels, cables, dash cowl, halo artwork.
 import * as THREE from 'three';
-import { word } from './livery.js?v=6fb727bb';
+import { word } from './livery.js?v=1e2937fa';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- tread. Red: broad scuffed patches. Green: fine graining and picked-up rubber. Blue: what is left of it at speed, streaks round the tyre
@@ -12,12 +12,32 @@ function wear() { if (worn) return worn; const W = 512, H = 64, a = [0, 1, 2].ma
   for (let y = 0; y < H; y++) { const e = Math.abs(y / H - .5) * 2, s = .34 + .26 * Math.sin(y * 1.9) * Math.sin(y * .7 + 1) + .30 * ss(.55, .8, e) * (1 - ss(.86, 1, e)); for (let x = 0; x < W; x++) a[2][y * W + x] = s + .10 * Math.sin(x / W * Math.PI * 6 + y * .2); }
   const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { for (let q = 0; q < 3; q++) d[i * 4 + q] = Math.min(255, Math.max(0, a[q][i] * (q === 0 ? 165 : 200))); d[i * 4 + 3] = 255; }
   worn = new THREE.DataTexture(d, W, H); worn.wrapS = THREE.RepeatWrapping; worn.minFilter = THREE.LinearMipmapLinearFilter; worn.magFilter = THREE.LinearFilter; worn.generateMipmaps = true; worn.anisotropy = 8; worn.needsUpdate = true; return worn; }
-export function treaded(m) { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.uWear = { value: wear() }; s.uniforms.uRoll = rolling;
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTy=position;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy;uniform sampler2D uWear;uniform float uRoll;float tyRough;').replace('#include <color_fragment>', `#include <color_fragment>
+// How a tyre dies, wheel by wheel. x: how worn (1 is the end of its life), y: 1 once it has burst, z: the angle that points at the ground
+const TY_V = `#ifdef USE_INSTANCING
+vTw=aTy;
+#else
+vTw=uTy;
+#endif
+if(vTw.y>.5){float r0=length(position.xy);if(r0>.238){float a0=atan(position.y,position.x),n=.5+.5*sin(a0*5.+1.)*sin(a0*11.+2.7),r1=.238+(r0-.238)*(.16+.5*n*n)+.10*(r0-.238)*sin(a0*13.)*sin(a0*8.+1.);r1=mix(r1,min(r1,.246),smoothstep(.93,.99,.5+.5*cos(a0-vTw.z)));transformed.xy*=r1/r0;transformed.z*=1.+.24*n;}}
+else if(vTw.x>1.){float r0=length(position.xy);if(r0>.33){float a0=atan(position.y,position.x);transformed.xy*=1.-.05*min(1.,(vTw.x-1.)*4.)*pow(.5+.5*sin(a0*4.+1.3)*sin(a0*9.),2.);}}`,
+  TY_F = `{float old=smoothstep(.55,1.,vTw.x),dead=smoothstep(.98,1.14,vTw.x),z=abs(vTy.z)/.2;
+     diffuseColor.rgb+=vec3(.030,.029,.028)*old*tread*(.5+w.g);
+     float weave=.72+.28*sin((vTy.z+a*2.2)*900.)*(1.-fast),bare=smoothstep(.34,.52,w.r*.75+.34*smoothstep(.35,.8,z)-.16+.16*dead);bare=mix(bare,.10+.62*smoothstep(.45,.85,z)+.12*w.b,fast);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.098,.087,.072)*weave,bare*dead*tread*.8);
+     if(vTw.y>.5&&r>.25){float a0=atan(vTy.y,vTy.x),n=.5+.5*sin(a0*5.+1.)*sin(a0*11.+2.7),keep=.258+.092*n+.030*sin(a0*7.+vTy.z*9.)*sin(a0*4.+2.)+.012*sin(a0*17.+1.)*sin(a0*29.)+.010*(w.g-.4);if(r>keep)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.14,.11),.7*smoothstep(keep-.014,keep,r));}}`;
+export const tyreState = () => ({ value: new THREE.Vector3(0, 0, 0) });
+// your own car has one material a wheel, so each can wear and burst alone
+export function ownTyres(parts, M) { const out = {}; for (const k of ['FL', 'FR', 'RL', 'RR']) { const w = parts['Wheel_' + k], o = { skins: [], bands: [], u: tyreState() }; w.traverse(q => { if (!q.isMesh) return; if (q.material === M.tyre) o.skins.push(q); if (q.material === M.band) o.bands.push(q); }); const m = M.tyre.clone(); m.onBeforeCompile = () => { }; m.customProgramCacheKey = () => ''; m.side = THREE.DoubleSide; treaded(m, o.u); for (const q of o.skins) q.material = m; out[k] = o; } return out; }
+// strips of tread that have come away at one end and trail behind the wheel. len along the tyre, r0 where it is still held, lift how far the loose end stands out
+export function strip(len, r0, lift, wide) { const n = 9, p = [], ix = [], root = V(r0, 0, 0); for (let i = 0; i <= n; i++) { const s = i / n, a = s * len / .36, r = r0 + lift * s * s, w = wide * (1 - .35 * s * s) / 2, j = i % 2 ? .012 : -.010; for (const m of [-1, 1]) p.push(Math.cos(a) * r - root.x, Math.sin(a) * r, m * w + j * s * 2); if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
+// a torn length of tread, for what flies off
+export function carcass(arc, wide) { const n = 14, p = [], ix = [], mid = arc / 2; for (let i = 0; i <= n; i++) { const a = -mid + arc * i / n, e = (i === 0 || i === n ? .6 : 1) * (1 - .12 * ((i * 7) % 3)); for (const [r, m] of [[.36, -1], [.36, 1], [.345, 1], [.345, -1]]) p.push(Math.cos(a) * r - .33, Math.sin(a) * r, m * wide / 2 * e); if (i < n) for (let q = 0; q < 4; q++) { const u = i * 4 + q, v = i * 4 + (q + 1) % 4; ix.push(u, v, u + 4, v, v + 4, u + 4); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; }
+export function treaded(m, own = tyreState()) { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); s.uniforms.uWear = { value: wear() }; s.uniforms.uRoll = rolling; s.uniforms.uTy = own;
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy,vTw;\n#ifdef USE_INSTANCING\nattribute vec3 aTy;\n#else\nuniform vec3 uTy;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTy=position;\n' + TY_V);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTy,vTw;uniform sampler2D uWear;uniform float uRoll;float tyRough;').replace('#include <color_fragment>', `#include <color_fragment>
   { float r=length(vTy.xy),a=atan(vTy.y,vTy.x)*.1591549,k=.1591549/max(r*r,.01);vec2 tn=vec2(-vTy.y,vTy.x)*k;vec2 uv=vec2(a,vTy.z/.42+.5);vec2 gx=vec2(dot(dFdx(vTy.xy),tn),dFdx(vTy.z)/.42),gy=vec2(dot(dFdy(vTy.xy),tn),dFdy(vTy.z)/.42);
    float tread=smoothstep(.343,.353,r);vec3 w=textureGrad(uWear,uv,gx,gy).rgb;float fast=smoothstep(3.,26.,uRoll);
-   float g=w.r*.62+mix(w.g*.34,w.b*.22,fast);diffuseColor.rgb+=vec3(.064,.063,.061)*g*tread;tyRough=(w.r*.16-w.b*.10)*tread; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+tyRough,.3,1.);'); }; const key = m.customProgramCacheKey?.() || ''; m.customProgramCacheKey = () => key + 'tread'; m.needsUpdate = true; return m; }
+   float g=w.r*.62+mix(w.g*.34,w.b*.22,fast);diffuseColor.rgb+=vec3(.064,.063,.061)*g*tread;tyRough=(w.r*.16-w.b*.10)*tread; ${TY_F} }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+tyRough,.3,1.);'); }; const key = m.customProgramCacheKey?.() || ''; m.customProgramCacheKey = () => key + 'tread'; m.needsUpdate = true; return m; }
 
 // ---------- carbon cloth, woven in the shader so it stays sharp up close and never shimmers far away
 function woven(m) { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;');

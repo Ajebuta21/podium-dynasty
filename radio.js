@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=6fb727bb';
-import { worn } from './pit.js?v=6fb727bb';
-import { original, byCode } from './teams.js?v=6fb727bb';
-import { CLIPS, STAMP } from './voices.js?v=6fb727bb';
+import * as K from './circuit.js?v=1e2937fa';
+import { worn } from './pit.js?v=1e2937fa';
+import { original, byCode } from './teams.js?v=1e2937fa';
+import { CLIPS, STAMP } from './voices.js?v=1e2937fa';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -89,6 +89,7 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   const PART = [['fwGone', D => D.fw > .6], ['rw', D => D.rw > .25], ['sus', D => Math.max(...D.w) > .2], ['fw', D => D.fw > .2], ['floor', D => D.floor > .3]], SAY = { fwGone: 'damage.2', rw: 'damage.3', sus: 'damage.4', fw: 'damage.1', floor: 'damage.5' };
   function harm(dt, S, race) { const D = S.dmg, H = m.hurt; if (S.wreck) { m.hitT = 0; return; } if (D.fw < .05) H.fw = H.fwGone = false; if (D.rw < .05) H.rw = false; if (Math.max(...D.w) < .05) H.sus = false;
     if (m.hitT > 0 && (m.hitT -= dt) <= 0) { const p = PART.find(([k, f]) => f(D) && !H[k]); if (p) { H[p[0]] = true; if (p[0] === 'fwGone') H.fw = true; said.delete(SAY[p[0]]); const more = race && p[0].startsWith('fw') && race.lap(race.me) < race.laps ? (S.pit.spare && S.pit.spare.fw <= 0 ? 'damage.7' : 'damage.6') : null; R.say([SAY[p[0]], more], { pri: 2, ttl: 8, tag: 'damage' }); } else if (m.asked) R.say('hit.4', { pri: 2, ttl: 5 }); m.asked = false; } }
+  R.burst = () => { if (!m || m.kind !== 'race') return; said.delete('tyres.7'); said.delete('d.gone'); m.done['dead' + 0] = true; R.say(['d.gone', 'tyres.7'], { pri: 3, ttl: 5, tag: 'damage' }) || R.say('tyres.7', { pri: 3, ttl: 5, tag: 'damage' }); };
   R.hit = (j, rival, mine, o) => { if (!m || m.kind !== 'race' || j < 3) return; m.hitT = 1.7; if (R.say(rival ? ['hit.1', mine ? 'd.sorry' : 'd.hit'] : ['hit.3', 'd.fine'], { pri: j > 7 ? 3 : 2, ttl: 3, cool: 45, tag: 'hit' })) { m.asked = true; if (rival && j > 4 && them(o, 'hit')) R.say(them(o, mine ? 'hit' : 'sorry'), { ttl: 14, after: 4, tag: 'them' }); } };
 
   // ---- the pit lane

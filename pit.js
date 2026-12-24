@@ -1,6 +1,6 @@
 // Tyres, race strategy and the pit lane. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=6fb727bb';
-import { PIT as RULE } from './rules.js?v=6fb727bb';
+import * as K from './circuit.js?v=1e2937fa';
+import { PIT as RULE } from './rules.js?v=1e2937fa';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 // ---- tyres. Each type lasts a set number of laps, worked out from the race distance and the driver's tyre care (a rating from 60 to 99).
@@ -12,15 +12,17 @@ export const lapsOf = (type, laps, skill = 82) => Math.max(1, Math.round(laps * 
 export const lifeOf = (type, laps, skill) => K.LENGTH * lapsOf(type, laps, skill); // metres
 // grip left at a given wear: a small steady loss while it lasts, then it falls away quickly, and at 1.3 lives the tyre is finished
 export const gripAt = (type, wear, heat = 1) => TYRES[type].grip - .036 * Math.min(wear, 1) - .30 * clamp((wear - 1) / .3) - (wear > 1.3 ? .10 : 0) - .045 * (1 - heat);
-export function fit(c, type, laps, heat = .9) { c.tyre = { type, laps: lapsOf(type, laps, c.tyreSkill), life: lifeOf(type, laps, c.tyreSkill), wear: [0, 0, 0, 0], heat, dist: 0 }; c.tf = c.tr = c.tg = gripAt(type, 0, heat); }
+// Past the end of its life a tyre comes apart: cords show, strips fly off, and somewhere between BURST[0] and BURST[1] lives it bursts. Rears go more often, they do the driving
+export const BURST = [1.10, 1.34];
+export function fit(c, type, laps, heat = .9) { c.flat = -1; c.tyre = { burst: BURST[0] + Math.random() * (BURST[1] - BURST[0]), weak: Math.random() < .72 ? 2 + (Math.random() < .5 ? 1 : 0) : Math.random() < .5 ? 1 : 0, type, laps: lapsOf(type, laps, c.tyreSkill), life: lifeOf(type, laps, c.tyreSkill), wear: [0, 0, 0, 0], heat, dist: 0 }; c.tf = c.tr = c.tg = gripAt(type, 0, heat); }
 export const worn = c => c.tyre ? c.tyre.dist / c.tyre.life : 0;
 // called from the physics each step. Only distance counts: the way you drive never shortens the life you were promised
-export function wearTyres(c, dt) { const T = c.tyre, ds = Math.abs(c.v) * dt; T.dist += ds; T.heat = Math.min(1, T.heat + ds / TYRES[T.type].warm * (.5 + .5 * Math.min(1, (Math.abs(c.gl) + Math.abs(c.g)) / 3))); T.wear.fill(Math.min(1.4, T.dist / T.life)); c.tf = c.tr = c.tg = gripAt(T.type, T.wear[0], T.heat); }
+export function wearTyres(c, dt) { const T = c.tyre, ds = Math.abs(c.v) * dt; T.dist += ds; T.heat = Math.min(1, T.heat + ds / TYRES[T.type].warm * (.5 + .5 * Math.min(1, (Math.abs(c.gl) + Math.abs(c.g)) / 3))); T.wear.fill(Math.min(1.4, T.dist / T.life)); c.tf = c.tr = c.tg = gripAt(T.type, T.wear[0], T.heat); if (c.flat >= 0) c.tg *= .55; else if (T.dist > T.burst * T.life && c.v > 25 && !c.pit?.on) { c.flat = T.weak; c.blow = true; c.w += (T.weak % 2 ? 1 : -1) * (T.weak < 2 ? .10 : .16); } }
 
 // ---- strategy: how long the whole race takes on each plan, one lap at a time
 export const LOSS = 13; // seconds a stop costs against driving past
 const SENS = .40; // share of a lap that 100% more grip would save
-export function planTime(laps, start, stops, skill) { let t = 0, type = start, d = 0; const base = K.IDEAL.T * 1.06; for (let n = 1; n <= laps; n++) { const w = (d + .5) * K.LENGTH / lifeOf(type, laps, skill); t += base * (1 - SENS * (gripAt(type, w, d ? 1 : .75) - 1)); d++; const s = stops.find(q => q.lap === n); if (s) { t += LOSS; type = s.type; d = 0; } } return t; }
+export function planTime(laps, start, stops, skill) { let t = 0, type = start, d = 0; const risky = () => (d * K.LENGTH / lifeOf(type, laps, skill) > BURST[0] - .03 ? 40 : 0); const base = K.IDEAL.T * 1.06; for (let n = 1; n <= laps; n++) { const w = (d + .5) * K.LENGTH / lifeOf(type, laps, skill); t += base * (1 - SENS * (gripAt(type, w, d ? 1 : .75) - 1)); d++; const s = stops.find(q => q.lap === n); if (s) { t += LOSS + risky(); type = s.type; d = 0; } } return t + risky(); }
 export function plans(laps, skill) { const out = []; if (!twoTypes(laps)) { for (const s in TYRES) out.push({ start: s, stops: [], t: planTime(laps, s, [], skill) }); }
   else for (const a in TYRES) for (const b in TYRES) { if (a === b) continue; let best = null; for (let n = 1; n < laps; n++) { const p = { start: a, stops: [{ lap: n, type: b }] }; p.t = planTime(laps, p.start, p.stops, skill); if (!best || p.t < best.t) best = p; } out.push(best); }
   return out.sort((p, q) => p.t - q.t); }

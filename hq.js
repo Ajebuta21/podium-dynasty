@@ -1,7 +1,7 @@
 // The team base: every career screen between races. Builds plain page elements; all sums live in career.js.
-import * as C from './career.js?v=6fb727bb';
-import { TEAMS, KEYS, BRANDS, SLOTS, byCode } from './teams.js?v=6fb727bb';
-import * as K from './circuit.js?v=6fb727bb';
+import * as C from './career.js?v=1e2937fa';
+import { TEAMS, KEYS, BRANDS, SLOTS, byCode } from './teams.js?v=1e2937fa';
+import * as K from './circuit.js?v=1e2937fa';
 const el = (t, c, ...kids) => { const e = document.createElement(t); if (c) e.className = c; e.append(...kids.filter(k => k !== null && k !== undefined && k !== false)); return e; };
 const btn = (t, f, c = 'line') => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; };
 const TABS = { driver: [['race', 'Race'], ['contract', 'Contract'], ['car', 'Car'], ['driver', 'Driver'], ['table', 'Standings']], team: [['race', 'Race'], ['car', 'Car'], ['factory', 'Buildings'], ['people', 'Drivers'], ['deals', 'Sponsors'], ['table', 'Standings']] }, tabsOf = c => TABS[C.isTeam(c) ? 'team' : 'driver'];
