@@ -1,11 +1,11 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=18062f7e';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=18062f7e';
-import { glove as realGlove, build as realBody } from './folk.js?v=18062f7e';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=18062f7e';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=18062f7e';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=b854323c';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=b854323c';
+import { glove as realGlove, build as realBody } from './folk.js?v=b854323c';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=b854323c';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=b854323c';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

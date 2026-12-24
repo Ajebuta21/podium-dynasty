@@ -5,7 +5,7 @@ const X0 = -2.75, X1 = 3.0, YT = 1.15, S = 600; // decal sheets: metres covered,
 export const FONTS = ['800 40px "Saira Condensed"', '40px "Michroma"', '40px "Racing Sans One"', '800 40px "Exo 2"', '40px "Audiowide"'];
 const F = { sans: '800 #px "Saira Condensed"', wide: '#px "Michroma"', race: '#px "Racing Sans One"', exo: 'italic 800 #px "Exo 2"', tech: '#px "Audiowide"' };
 
-import { TEAMS } from './teams.js?v=18062f7e';
+import { TEAMS } from './teams.js?v=b854323c';
 export { TEAMS };
 
 // ---------- decal sheets
@@ -180,7 +180,7 @@ function helmet({ a, b, c, d, id: art, num, big, font }, { g, t, c: k }, vis) { 
     g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = b; g.fillRect(0, 0, W, H * .23); g.fillStyle = d; g.fillRect(0, H * .23, W, H * .022); g.save(); g.translate(W / 2, H * .125); word(g, big[0], big[1], 40, inkOn(b, '#ffffff', '#101216')); g.restore(); t.needsUpdate = true; }
 }
 let shod = 'M'; // a repaint keeps the tyres that are on
-export function tyres({ g, t, c: k }, kind = shod) { shod = kind; const col = { S: '#ff3a34', M: '#ffd21f', H: '#f3f5f6' }[kind], label = { S: 'SOFT  18', M: 'MEDIUM  18', H: 'HARD  18' }[kind]; // u around the tyre, v from rim to tread
+export function tyres({ g, t, c: k }, kind = shod) { shod = kind; const col = { S: '#ff3a34', M: '#ffd21f', H: '#f3f5f6', I: '#35c45a', W: '#3d8bff' }[kind], label = { S: 'SOFT  18', M: 'MEDIUM  18', H: 'HARD  18', I: 'INTER  18', W: 'WET  18' }[kind]; // u around the tyre, v from rim to tread
   const W = k.width, H = k.height; g.clearRect(0, 0, W, H);
   for (const o of [0, .5]) { g.fillStyle = col; g.fillRect(W * (o + .065), H * .10, W * .37, H * .09); g.save(); g.translate(W * (o + .16), H * .58); word(g, 'TORVANE', 'race', 62, col); g.restore(); g.save(); g.translate(W * (o + .36), H * .58); word(g, label, 'sans', 34, '#e9e9e9'); g.restore(); }
   t.needsUpdate = true;

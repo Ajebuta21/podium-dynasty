@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=18062f7e';
-import { worn } from './pit.js?v=18062f7e';
-import { original, byCode } from './teams.js?v=18062f7e';
-import { CLIPS, STAMP } from './voices.js?v=18062f7e';
+import * as K from './circuit.js?v=b854323c';
+import { worn } from './pit.js?v=b854323c';
+import { original, byCode } from './teams.js?v=b854323c';
+import { CLIPS, STAMP } from './voices.js?v=b854323c';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -46,7 +46,7 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   // ---- a new session
   R.begin = (kind, race) => { R.clear(); last = {}; said = new Set(); ended = -99; m = { kind, done: {}, pos: race?.me.grid || 0, lap: 1, trail: new Map(), laps: new Map(), fast: 1e9, mine: 1e9, led: true, phase: '', hurt: {}, out: new Set(), hitT: 0 }; };
   const once = k => m.done[k] ? false : (m.done[k] = true);
-  R.welcome = ({ race, tyre, joined }) => { const g = race.me.grid, w = { pri: 2, ttl: 16 }, r = race.all.find(o => o.code === R.rival); R.say(['check.1', 'd.ok'], w); if (joined) R.say('boss.good.2', w); else if (r) R.say(about(r, 'rival'), w); R.say([`start.${tyre}.1`, g === 1 ? 'grid.1' : g === 2 ? 'grid.2' : null], w); };
+  R.welcome = ({ race, tyre, joined }) => { const g = race.me.grid, w = { pri: 2, ttl: 16 }, r = race.all.find(o => o.code === R.rival); R.say(['check.1', 'd.ok'], w); if (joined) R.say('boss.good.2', w); else if (r) R.say(about(r, 'rival'), w); R.say([has(`start.${tyre}.1`) ? `start.${tyre}.1` : null, g === 1 ? 'grid.1' : g === 2 ? 'grid.2' : null], w); };
   R.warmup = () => R.say(['check.1', 'd.ok', 'quali.1'], { pri: 2, ttl: 12 });
   R.lights = n => { if (n === 3) line = []; };
   R.go = jumped => { line = []; if (jumped) R.say('launch.5', { pri: 2, ttl: 9 }); };
