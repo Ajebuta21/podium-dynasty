@@ -1,10 +1,10 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=97c5c930';
-import { makeCar, makeAI, AIDS } from './physics.js?v=97c5c930';
-import { AIR, clear } from './weather.js?v=97c5c930';
-import { lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS } from './pit.js?v=97c5c930';
-import { ONE_TYPE } from './rules.js?v=97c5c930';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=97c5c930';
+import * as K from './circuit.js?v=8ab679c3';
+import { makeCar, makeAI, AIDS } from './physics.js?v=8ab679c3';
+import { AIR, clear } from './weather.js?v=8ab679c3';
+import { lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS } from './pit.js?v=8ab679c3';
+import { ONE_TYPE } from './rules.js?v=8ab679c3';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=8ab679c3';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 export const PACE = { Easy: [.70, .80], Medium: [.80, .885], Hard: [.89, .955] };
@@ -28,7 +28,7 @@ export function lineup({ team = 'Solara', seat = 0, start = null, rnd = Math.ran
 export function makeRace(hero, { roster = null, laps = 3, pace = 'Medium', team = 'Solara', watch = false, rnd = Math.random, plan = null, tyres = true, real = false, quali = null, air = null } = {}) { air ? air.now(0) : clear();
   roster ||= lineup({ team, rnd }); const cars = roster.length, start = roster.findIndex(d => d.me), [lo, hi] = PACE[pace] || PACE.Medium, all = [];
   const lane = pitOrder(Object.keys(TEAMS), roster[start]?.team ?? team), took = {}, spot = d => { if (d.me) return 10; const i = Math.max(0, lane.indexOf(d.team)) * 2; return i === 10 ? 11 : i + (took[i] = (took[i] ?? -1) + 1) % 2; };
-  roster.forEach((d, g) => { const p = K.slot(g), me = !!d.me, S = me ? hero : makeCar(p.s, p.lat), skill = d.skill ?? lo + (hi - lo) * clamp(strength(d.car ?? 80, d.rate ?? 80) + (rnd() - .5) * .16); if (!me) { S.put(p.s, p.lat); S.tyreSkill = d.care + (kitOf(d.team, d.car ?? 80).tyres - (d.car ?? 80)) * .8; S.aero = 1 + (kitOf(d.team, 80).grip - 80) * .0014; S.craft = 1 + ((d.racing ?? 80) - 80) * .012; S.rainy = ((d.rain ?? 80) - 80) * .0024; } S.pit = makePit(S, bay(spot(d)), rnd); S.pit.laps = quali ? 8 : laps; const strat = quali ? { start: air ? bestFor(AIR.wet) : 'S', stops: [] } : me && plan ? plan : rivalPlan(laps, rnd, d.care, air); if (tyres) fit(S, strat.start, quali ? .95 : .9); else { S.tyre = null; S.tf = S.tr = S.tg = 1; }
+  roster.forEach((d, g) => { const p = K.slot(g), me = !!d.me, S = me ? hero : makeCar(p.s, p.lat), skill = d.skill ?? lo + (hi - lo) * clamp(strength(d.car ?? 80, d.rate ?? 80) + (rnd() - .5) * .16); if (!me) { S.put(p.s, p.lat); S.tyreSkill = d.care + (kitOf(d.team, d.car ?? 80).tyres - (d.car ?? 80)) * .8; S.aero = 1 + (kitOf(d.team, 80).grip - 80) * .0014; S.craft = 1 + ((d.racing ?? 80) - 80) * .012; S.rainy = ((d.rain ?? 80) - 80) * .0024; } S.pit = makePit(S, bay(spot(d)), rnd); S.pit.laps = quali ? 8 : laps; const strat = quali ? { start: air ? bestFor(AIR.wet) : 'S', stops: [] } : me && plan ? plan : d.plan ? d.plan : rivalPlan(laps, rnd, d.care, air); if (tyres) fit(S, strat.start, quali ? .95 : .9); else { S.tyre = null; S.tf = S.tr = S.tg = 1; }
     all.push({ S, me, name: d.name, code: d.code, team: d.team, grid: g + 1, skill, power: me ? 1 : 1 + ((d.car ?? 82) - 82) * .0018 + (kitOf(d.team, 80).power - 80) * .0035, racing: d.racing ?? 80, starts: d.starts ?? 82, ai: makeAI(me ? .88 : skill), prog: -(K.START - p.s), prev: p.s, end: null, out: false, gone: false, lat: p.lat, vl: 0, w: 1, react: .16 + rnd() * .22 - ((d.starts ?? 82) - 82) * .004, bold: clamp(.15 + ((d.racing ?? 80) - 70) / 28 * .45 + rnd() * .58),  stuck: 0, still: 0, pen: 0, when: .42 + rnd() * .4, sense: (rnd() - .5) * .5, asked: 0, side: 0, pos: g + 1, plan: strat, brave: !me && laps >= 5 && rnd() < .012, used: new Set([strat.start]), auto: !me || watch, best: null }); });
   const R = { all, laps, t: 0, going: false, order: [...all], won: false, two: !quali && tyres && twoTypes(laps) && !air, air, quali, left: quali?.time || 0, tick: 0, me: all[start], spot: [0, 0], pace, finished: () => R.me.end !== null };
   const across = S => S.v * (Math.sin(S.yaw) * K.C.TX[S.i] - Math.cos(S.yaw) * K.C.TZ[S.i]); // speed across the road
