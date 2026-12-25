@@ -1,9 +1,9 @@
 // The team garages along the pit lane: open rooms in each team's colours, tyres in blankets, tool cabinets, painted boxes, and the people who wait there.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=38fdbcc5';
-import { bay, pitOrder } from './pit.js?v=38fdbcc5';
-import { makeCast, looks } from './folk.js?v=38fdbcc5';
-import { at, pose, stand } from './move.js?v=38fdbcc5';
+import * as K from './circuit.js?v=fe1dc954';
+import { bay, pitOrder } from './pit.js?v=fe1dc954';
+import { makeCast, looks } from './folk.js?v=fe1dc954';
+import { at, pose, stand } from './move.js?v=fe1dc954';
 const P = K.PIT, BAYS = 22, W = (P.boxB - P.boxA) / BAYS, ZO = P.laneOut, DEEP = 7, DOOR = 3.65, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const inkOn = c => { const u = new THREE.Color(c); return u.r * .3 + u.g * .6 + u.b * .1 > .26 ? '#0c0e11' : '#ffffff'; };
 export function makePaddock(TEAMS, lite, logos) { const group = new THREE.Group(), keys = Object.keys(TEAMS), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sc = new THREE.Vector3(), col = new THREE.Color();
