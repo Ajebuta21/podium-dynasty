@@ -5,7 +5,7 @@ const X0 = -2.75, X1 = 3.0, YT = 1.15, S = 600; // decal sheets: metres covered,
 export const FONTS = ['800 40px "Saira Condensed"', '40px "Michroma"', '40px "Racing Sans One"', '800 40px "Exo 2"', '40px "Audiowide"'];
 const F = { sans: '800 #px "Saira Condensed"', wide: '#px "Michroma"', race: '#px "Racing Sans One"', exo: 'italic 800 #px "Exo 2"', tech: '#px "Audiowide"' };
 
-import { TEAMS } from './teams.js?v=4c567b46';
+import { TEAMS } from './teams.js?v=eee95a4c';
 export { TEAMS };
 
 // ---------- decal sheets
