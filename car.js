@@ -1,12 +1,12 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres, yours } from './livery.js?v=780091a1';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=780091a1';
-import { glove as realGlove, build as realBody } from './folk.js?v=780091a1';
-import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=780091a1';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=780091a1';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=780091a1';
+import { TEAMS, applyLivery, tyres, yours } from './livery.js?v=f78d0d1c';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=f78d0d1c';
+import { glove as realGlove, build as realBody } from './folk.js?v=f78d0d1c';
+import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=f78d0d1c';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=f78d0d1c';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=f78d0d1c';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

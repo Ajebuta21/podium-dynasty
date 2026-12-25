@@ -24,7 +24,7 @@ export function drawLeds({ g, t, c }, rpm, flash) {
   t.needsUpdate = true;
 }
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
-export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings = false, soc = .72, kw = 0, delta = -.214, lap = 7, clock = 0, temps = [98, 101, 104, 103], thr = 0, brk = 0, boost = false, pos = 0, gap = null } = {}) {
+export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings = false, soc = .72, kw = 0, delta = -.214, lap = 7, clock = 0, temps = [98, 101, 104, 103], thr = 0, brk = 0, boost = false, over = false, pos = 0, gap = null } = {}) {
   const W = c.width, H = c.height; g.fillStyle = '#020304'; g.fillRect(0, 0, W, H);
   const cell = (x, y, w, h, col = '#0c1015') => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill(); };
   // rev bar
@@ -43,6 +43,6 @@ export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings
   cell(664, 286, 348, 140); f(g, 'TYRES °C', 26, 680, 306, '#8e99a8', 'left', 600); temps.forEach((v, i) => { const x = 790 + (i % 2) * 112, y = 296 + (i >> 1) * 64, hot = v > 112 ? '#ff5b3a' : v > 88 ? '#2ee66b' : '#39a7ff'; g.fillStyle = hot; g.beginPath(); g.roundRect(x, y, 104, 56, 8); g.fill(); f(g, String(Math.round(v)), 46, x + 52, y + 30, '#04120a'); });
   // bottom: wing mode, boost, brake balance
   cell(12, 438, 490, 88, wings ? '#19c45a' : '#161c24'); f(g, wings ? 'STRAIGHT MODE' : 'CORNER MODE', 60, 257, 484, wings ? '#02150a' : '#dfe5ec');
-  const ot = boost; cell(512, 438, 246, 88, ot ? '#7a4dff' : '#161c24'); f(g, 'BOOST', 48, 635, 484, ot ? '#ffffff' : '#8e99a8'); cell(768, 438, 244, 88); f(g, 'BBAL', 30, 784, 484, '#8e99a8', 'left', 600); f(g, '56.5', 60, 1000, 484, '#ffffff', 'right');
+  const ot = boost; cell(512, 438, 246, 88, ot ? '#7a4dff' : over ? '#3a2673' : '#161c24'); f(g, over ? 'OVERTAKE' : 'BOOST', over ? 42 : 48, 635, 484, ot || over ? '#ffffff' : '#8e99a8'); cell(768, 438, 244, 88); f(g, 'BBAL', 30, 784, 484, '#8e99a8', 'left', 600); f(g, '56.5', 60, 1000, 484, '#ffffff', 'right');
   f(g, 'STRAT 4', 34, 20, 564, '#ffd21f', 'left'); f(g, 'DIFF 6', 34, 230, 564, '#39c6ff', 'left'); f(g, 'FUEL +0.4', 34, 512, 564, '#dfe5ec'); f(g, pos ? 'P' + pos : '', 38, 780, 564, '#ffffff'); f(g, gap == null ? '' : 'GAP ' + gap.toFixed(3), 34, 1004, 564, '#dfe5ec', 'right'); t.needsUpdate = true;
 }

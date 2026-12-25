@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=780091a1';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=780091a1';
-import { wearTyres } from './pit.js?v=780091a1';
+import * as K from './circuit.js?v=f78d0d1c';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=f78d0d1c';
+import { wearTyres } from './pit.js?v=f78d0d1c';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];
@@ -20,9 +20,9 @@ export function makeWheel() { let x = 0; return (dt, key, analog, V, sens = 1) =
 
 export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
   const fresh = () => ({ fw: 0, rw: 0, floor: 0, eng: 0, w: [0, 0, 0, 0] });
-  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, tow: 0, tune: 1, base: 1, craft: 1, rainy: 0, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
+  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, ot: 0, over: false, hot: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, tow: 0, tune: 1, base: 1, craft: 1, rainy: 0, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
   // v forward speed, u sideways speed (right +), w turning speed (right +)
-  c.put = (s, lat = 0) => { const p = K.place(s, lat); Object.assign(c, { v: 0, u: 0, w: 0, yaw: Math.atan2(p.tz, p.tx), x: p.x, z: p.z, i: p.i, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, gear: 1, slip: 0, hit: 0, boost: false, open: false, wings: 0, g: 0, gl: 0, kw: 0, wreck: null, crash: null, contact: null, spin: 0, tc: 0, abs: 0, esc: 0 }); where(); };
+  c.put = (s, lat = 0) => { const p = K.place(s, lat); Object.assign(c, { v: 0, u: 0, w: 0, yaw: Math.atan2(p.tz, p.tx), x: p.x, z: p.z, i: p.i, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, gear: 1, slip: 0, hit: 0, boost: false, ot: 0, over: false, hot: false, open: false, wings: 0, g: 0, gl: 0, kw: 0, wreck: null, crash: null, contact: null, spin: 0, tc: 0, abs: 0, esc: 0 }); where(); };
   c.fix = () => { c.dmg = fresh(); c.lost.length = 0; if (c.flat >= 0) { c.flat = -1; if (c.tyre) c.tyre.burst = c.tyre.dist / c.tyre.life + .3; } };
   const where = () => { const L = K.locate(c.x, c.z, c.i); c.i = L.i; c.s = L.s; c.lat = L.lat; };
   const surf = (x, z) => { const L = K.locate(x, z, c.i), a = Math.abs(L.lat), k = L.lat > 0 ? 'R' : 'L'; if (a < K.HALF) return 'road'; const d = a - K.HALF, i = L.i; if (d < K.S['kerb' + k][i]) return 'kerb'; if (d < K.S['run' + k][i]) return 'tarmac'; return K.S['grav' + k][i] > .5 ? 'gravel' : 'grass'; };
@@ -65,9 +65,11 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     // a person asks for a rate of turn, and the front wheels go wherever they must to give it: quick to answer, and straight again on release
     const want = clamp(turn + pull, -.38, .38); c.delta += clamp(want - c.delta, -dt * 3.2, dt * 3.2); c.steer = clamp(c.delta / .30, -1, 1);
     // pedals. Traction control and the anti-lock brakes leave the tyres enough grip to hold the corner being asked for
-    c.cut = Math.max(0, c.cut - dt); const boost = hand.boost && c.soc > .06 && c.thr > .5 && V > 20; c.boost = !!boost;
+    c.cut = Math.max(0, c.cut - dt); const boost = hand.boost && (c.soc > .06 || c.ot > 0) && c.thr > .5 && V > 20; c.boost = !!boost; c.over = !!boost && c.ot > 0;
+    // electric power fades above 290 km/h. In Overtake Mode it stays whole up to 337, and its own extra energy is used first
+    const elec = boost ? clamp(c.over ? (355 - V * 3.6) / 18 : (355 - V * 3.6) / 65) : 0;
     const bend = Math.max(Math.abs(c.w * c.v), Math.abs(Math.tan(c.delta) / BASE * V * V)), used = g => Math.min(.985, bend / Math.max(1, g)), room = g => Math.sqrt(1 - used(g) ** 2);
-    const ask = c.thr * (c.cut ? .35 : 1) * Math.min(K.push(V) * c.tune * (1 - .5 * D.eng) * (boost ? 1.14 : 1), Gr * 1.05), tcMax = A.tc > 1 ? Gr * Math.max(.10, room(Gr)) * .86 : A.tc > 0 ? Gr * Math.max(.3, room(Gr)) * .95 : 1e9, drive = Math.min(ask, tcMax); c.tc = ask > tcMax * 1.04 && V > 3 ? 1 : 0; c.spin = A.tc ? 0 : clamp((ask / Math.max(1, Gr) - .75) * 3);
+    const ask = c.thr * (c.cut ? .35 : 1) * Math.min(K.push(V) * c.tune * (1 - .5 * D.eng) * (1 + (c.over ? .2 : .14) * elec), Gr * 1.05), tcMax = A.tc > 1 ? Gr * Math.max(.10, room(Gr)) * .86 : A.tc > 0 ? Gr * Math.max(.3, room(Gr)) * .95 : 1e9, drive = Math.min(ask, tcMax); c.tc = ask > tcMax * 1.04 && V > 3 ? 1 : 0; c.spin = A.tc ? 0 : clamp((ask / Math.max(1, Gr) - .75) * 3);
     const slope = (K.height(c.x + F * 2, c.z + Q * 2, c.i) - K.height(c.x - F * 2, c.z - Q * 2, c.i)) / 4, Gb = G * (gf * c.tf + gr * c.tr) / 2, askB = c.brk * Gb * K.CAR.brake * bite * (A.abs ? 1 : 1.12), absMax = A.abs ? Gb * Math.max(.45, Math.sqrt(1 - .8 * used(Gb) ** 2)) * bite : 1e9, brake = Math.min(askB, absMax), lockF = !A.abs && c.brk > .93 && V > 4; c.abs = askB > absMax * 1.03 && V > 4 ? 1 : 0; c.lock = lockF ? 1 : 0;
     const dir = sgn(c.v) || 1, drag = (K.CAR.drag + (K.CAR.dragOpen - K.CAR.drag) * c.wings) * V * V * (1 + .14 * D.floor + .06 * D.fw - .16 * D.rw) * (1 - .30 * c.tow * c.craft) + (V > .2 ? K.CAR.roll + rough * Math.min(1, V / 8) + (1 - c.thr) * Math.min(1.8, V * .12) : 0);
     let rev = 0; if (hand.reverse && c.v < 1) rev = -3.2; const ax = drive + rev - (V > .05 ? dir * (brake * (lockF ? .8 : 1) + drag) : 0) - slope * 9.81 * (V > .3 ? 1 : 0);
@@ -87,7 +89,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     // gears, battery and what the driver feels
     c.up = Math.max(0, c.up - dt * 5.2); c.down = Math.max(0, c.down - dt * 5.2); if (c.gear < 8 && c.v > UP[c.gear] && c.thr > .3 && !c.cut) { c.gear++; c.up = 1; c.cut = .04; } if (c.gear > 1 && c.v < UP[c.gear - 1] * .88 && !c.cut) { c.gear--; c.down = 1; c.cut = .08; }
     const lo = c.gear > 1 ? UP[c.gear - 1] * .62 : 0, hi = UP[c.gear] ?? 100; c.rpm = V < 1 ? .06 + c.thr * .6 : clamp((c.v - lo) / (hi - lo) + c.spin * c.thr * .15, .1, 1);
-    c.kw = V < 1 ? 0 : c.brk > .05 ? -350 * Math.min(1, c.brk * 1.6) : c.thr > .1 ? c.thr * (boost ? 350 : V > 80 ? 60 : 230) : -140; c.soc = clamp(c.soc - c.kw * dt / (c.kw < 0 ? 2500 : 6500 * (c.save || 1)), .05, 1);
+    c.kw = V < 1 ? 0 : c.brk > .05 ? -350 * Math.min(1, c.brk * 1.6) : c.thr > .1 ? c.thr * (boost ? Math.max(60, 350 * elec) : V > 80 ? 60 : 230) : -140; const use = c.kw * dt / (c.kw < 0 ? 2500 : 6500 * (c.save || 1)); if (c.over) c.ot = Math.max(0, c.ot - use); else c.soc = clamp(c.soc - use, .05, 1);
     const e = 1 - Math.exp(-dt * 11), acc = (Math.abs(c.v) - Math.abs(v0)) / dt / 9.81; c.g += (clamp(acc, -7, 3) - c.g) * e; c.gl += (clamp(ay / 9.81, -6, 6) - c.gl) * e; c.off = c.wheels.every(w => w !== 'road'); if (c.tyre) wearTyres(c, dt); return c; };
   c.put(s, lat); return c;
 }
@@ -125,7 +127,7 @@ export function makeHelper() { const quick = K.profile(.84).V, wide = K.profile(
 export function makeAI(skill = .955) { const P = K.profile(skill * skill); let blend = 0;
   return (c, lane = 0, cap = 1e3, hold = null) => { const V = Math.max(4, c.v), look = clamp(5 + V * .34, 8, 34), n = K.N, j = (c.i + Math.round(look / K.DS)) % n; const room = K.HALF - 1.1, w = hold ? hold.w : 0, sh = clamp((K.LINE[j] + lane) * (1 - w) + (hold ? hold.lat : 0) * w, -room, room) - K.LINE[j], tx = K.LX[j] - K.C.TZ[j] * sh, tz = K.LZ[j] + K.C.TX[j] * sh, dx = tx - c.x, dz = tz - c.z, f = Math.cos(c.yaw), q = Math.sin(c.yaw), fx = dx * f + dz * q, fr = -dx * q + dz * f, d2 = fx * fx + fr * fr;
     const kap = 2 * fr / d2, ff = K.LK[(c.i + Math.round((3 + V * .06) / K.DS)) % n]; const k = kap * .7 + ff * .3, delta = Math.atan(BASE * k) + Math.max(-.05, Math.min(.05, k * V * V / K.grip(V, c.wings) * .012));
-    let target = P.V[c.i]; const look2 = Math.round(V * .10 / K.DS); target = Math.min(target, P.V[(c.i + look2) % n]) * (hold ? 1 - .075 * w * Math.min(1, Math.abs(K.LK[(c.i + look2) % n]) * 90) : 1); target = Math.min(target * Math.sqrt(c.tg * c.aero), cap); const err = target - c.v; const load = Math.abs(k) * V * V / K.grip(V, c.wings);
+    const PV = c.hot ? P.B : P.V; let target = PV[c.i]; const look2 = Math.round(V * .10 / K.DS); target = Math.min(target, PV[(c.i + look2) % n]) * (hold ? 1 - .075 * w * Math.min(1, Math.abs(K.LK[(c.i + look2) % n]) * 90) : 1); target = Math.min(target * Math.sqrt(c.tg * c.aero), cap); const err = target - c.v; const load = Math.abs(k) * V * V / K.grip(V, c.wings);
     let gas = clamp(.35 + err * .55) * clamp(1.75 - load * .95, .25, 1), brake = err < -.35 ? clamp(-err * .26) * clamp(1.6 - load * .8, .25, 1) : 0; if (Math.abs(c.slip) > .13) gas *= .4; if (brake) gas = 0; return { gas, brake, delta, wings: true, aids: AIDS.Normal, boost: c.soc > .5 && load < .2 && gas > .98 }; };
 }
 

@@ -2,7 +2,7 @@
 // Ground plane is x/z in metres, y is up. Heading 0 points along +x and right-hand turns are positive.
 const R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 // Eight real circuits. src/tracks.mjs fits each one to the long, level straight that the pits and the grid need; km, corners [from, to, signed radius, name] and hills [x, z, metres] come with it
-import { TRACKS } from './tracks.js?v=780091a1'; export { TRACKS };
+import { TRACKS } from './tracks.js?v=f78d0d1c'; export { TRACKS };
 const OLD = { solara: 'monaco', velden: 'spa', zahra: 'bahrain', monteval: 'suzuka' }; export const real = k => TRACKS[k] ? k : OLD[k] ?? 'monza'; // saves made before the real circuits
 // The choice is kept on this device; changing circuit reloads the page, because everything here is worked out once
 const chosen = () => { let k = globalThis.process?.env?.TRACK; try { k ??= localStorage.getItem('solara-track'); } catch { } if (!k && typeof window !== 'undefined' && /^track-/.test(window.name)) k = window.name.slice(6).split('|')[0]; return real(k); };
@@ -86,8 +86,9 @@ export const BEND = smooth(K, 2, 2); // how sharply the road itself turns, for a
 export function profile(k = 1, bend = LK, px = LX, pz = LZ) { const V = Array.from(bend, c => { const a = Math.abs(c), q = a - CAR.aero * k; return Math.min(100, q > 1e-5 ? Math.sqrt(CAR.base * k / q) : 100); }), dl = Array.from(px, (_, i) => Math.hypot(px[at(i + 1)] - px[i], pz[at(i + 1)] - pz[i]));
   const left = (v, i) => Math.sqrt(Math.max(.05, 1 - (Math.abs(bend[i]) * v * v / (grip(v) * k)) ** 2));
   for (let r = 0; r < 2; r++) for (let i = N * 2; i > 0; i--) { const a = at(i - 1), b = at(i), v = V[b]; V[a] = Math.min(V[a], Math.sqrt(v * v + 2 * dl[a] * (grip(v) * CAR.brake * k * left(v, b) + CAR.drag * v * v))); }
+  const B = [...V]; // the most speed that still leaves room to brake, whatever the engine can do
   for (let i = 0; i < N * 2; i++) { const a = at(i), b = at(i + 1), v = V[a], open = inZone(a * DS); V[b] = Math.min(V[b], Math.sqrt(Math.max(1, v * v + 2 * dl[a] * (Math.min(push(v), grip(v) * k * left(v, a)) - (open ? CAR.dragOpen : CAR.drag) * v * v - CAR.roll)))); }
-  let T = 0; for (let i = 0; i < N; i++) T += dl[i] / ((V[i] + V[at(i + 1)]) / 2); return { V, T }; }
+  let T = 0; for (let i = 0; i < N; i++) T += dl[i] / ((V[i] + V[at(i + 1)]) / 2); return { V, T, B }; }
 export const IDEAL = profile(1);
 
 // Find where a car is, searching outward from where it was
