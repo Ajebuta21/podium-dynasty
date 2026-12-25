@@ -1,12 +1,12 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=154355a5';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=154355a5';
-import { glove as realGlove, build as realBody } from './folk.js?v=154355a5';
-import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=154355a5';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=154355a5';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=154355a5';
+import { TEAMS, applyLivery, tyres, yours } from './livery.js?v=97c5c930';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=97c5c930';
+import { glove as realGlove, build as realBody } from './folk.js?v=97c5c930';
+import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=97c5c930';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=97c5c930';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=97c5c930';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -493,7 +493,8 @@ export function buildCar() {
     pose(); return c;
   }
   const jobs = [{ material: M.chassis, size: 2048, geos: [shell] }, { material: M.cover, size: 2048, geos: [coverShell] }, { material: M.podR, size: 1024, geos: [podR] }, { material: M.podL, size: 1024, geos: [podL] }, { material: M.panels, size: 2048, geos: panelQuads() }];
-  const livery = (renderer, key) => { applyLivery(renderer, TEAMS[key], jobs, M, cv); paintCabin(cv, M, { name: key, ...TEAMS[key] }); };
+  // plain: the team's own paint, for the cars around you. Yours can carry your number and your helmet
+  const livery = (renderer, key, plain) => { const t = plain ? TEAMS[key] : yours(key); applyLivery(renderer, t, jobs, M, cv); paintCabin(cv, M, { name: key, ...t }); };
   const dash = (o = {}) => { drawScreen(cv.dash, o); drawLeds(cv.leds, o.rpm ?? 0, o.flash); };
   drawFace(cv.face); dash(); pose(); driverSkin({ parts, D, M, SH, HIP, UA, FA_, TL, SL }); pose();
   // the same helmet in few triangles, for the cars around you. k: 0 near, 1 further, 2 far

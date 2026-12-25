@@ -47,6 +47,9 @@ for (const k of KEYS) dress(TEAMS[k]);
 const HOME = { teams: Object.fromEntries(KEYS.map(k => [k, TEAMS[k].name])), drivers: Object.fromEntries(DRIVERS.map(d => [d[1], [d[0], d[7]]])) };
 export const original = HOME, clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export function rename(names = {}) { for (const k of KEYS) TEAMS[k].name = clip(names.teams?.[k], 24) || HOME.teams[k]; for (const d of DRIVERS) { const [n, tag] = names.drivers?.[d[1]] || []; d[0] = clip(n, 22) || HOME.drivers[d[1]][0]; d[7] = clip(tag, 3).toUpperCase() || (n ? clip(n.trim().split(/\s+/).at(-1), 3).toUpperCase() : '') || HOME.drivers[d[1]][1]; } }
+// the young drivers of the career that is open. They live in that career's save, so opening another one swaps them
+const REGULARS = DRIVERS.length;
+export function enlist(list = []) { for (const d of DRIVERS.splice(REGULARS)) { delete byCode[d[1]]; delete AGE[d[1]]; delete HOME.drivers[d[1]]; } for (const o of list) { const d = [o.name, o.code, null, o.d[0], o.d[1], o.d[2], o.d[3], o.tag, o.d[4]]; DRIVERS.push(d); byCode[o.code] = d; AGE[o.code] = o.born; HOME.drivers[o.code] = [o.name, o.tag]; } }
 export const tagOf = (code, me) => code === 'YOU' ? me || 'YOU' : byCode[code]?.[7] || code;
 // how strong a driver and car are together, from 0 to 1
 export const strength = (car, driver) => Math.max(0, Math.min(1, .55 * (car - 64) / 32 + .45 * (driver - 72) / 26));

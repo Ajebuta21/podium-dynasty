@@ -1,12 +1,12 @@
 // The ceremonies on the main straight. After a race: the top three with trophies and champagne. In a career: signing for a team, a new season, and the award for the driver of the season.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=154355a5';
+import * as K from './circuit.js?v=97c5c930';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GRIP, makePeople, makeCast, looks, solve, ROW } from './folk.js?v=154355a5';
-import { clock } from './flow.js?v=154355a5';
-import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=154355a5';
-import { FONTS } from './livery.js?v=154355a5';
-import { TEAMS, BRANDS } from './teams.js?v=154355a5';
+import { GRIP, makePeople, makeCast, looks, dressed, solve, ROW } from './folk.js?v=97c5c930';
+import { clock } from './flow.js?v=97c5c930';
+import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=97c5c930';
+import { FONTS } from './livery.js?v=97c5c930';
+import { TEAMS, BRANDS } from './teams.js?v=97c5c930';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), go = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, mixp = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 // treads to climb by: [x from, x to, z from, z to, height], on the platform
 const TREAD = [[-1.12, -.675, .62, 1.24, .27], [-1.12, -.675, -.62, .62, .54], [-.675, .675, 2.41, 2.98, .19]], EDGE = 4.8, RISE = [[EDGE, EDGE + .5, .15]];
@@ -17,7 +17,7 @@ const TAKE = [12.3, 10.3, 8.6], LIFT = [13.5, 11.4, 9.7], DOWN = [16.2, 16.5, 16
 // the steps: [height, sideways]. The winner in the middle, second to the winner's right
 const STEP = [[.54, 0], [.38, 1.62], [.24, -1.62]], METAL = ['#e8b64a', '#c9d0d6', '#c07a45'];
 
-export function makeShow(scene, lite, still, logos) { const keys = Object.keys(TEAMS), face = w => looks(w.code === 'YOU' ? w.name : w.code, w.code === 'YOU' ? !!w.woman : undefined); const root = new THREE.Group(); root.visible = false; root.matrixAutoUpdate = false; scene.add(root); const P = K.place(K.START + 34, 0), y0 = K.height(P.x, P.z), yaw = -Math.atan2(-P.tx, P.tz); root.matrix.makeRotationY(yaw).setPosition(P.x, y0 + DECK, P.z); root.updateMatrixWorld(true); // faces the grandstand
+export function makeShow(scene, lite, still, logos) { const keys = Object.keys(TEAMS), face = w => w.code === 'YOU' && !dressed('YOU') ? looks(w.name, !!w.woman) : looks(w.code); const root = new THREE.Group(); root.visible = false; root.matrixAutoUpdate = false; scene.add(root); const P = K.place(K.START + 34, 0), y0 = K.height(P.x, P.z), yaw = -Math.atan2(-P.tx, P.tz); root.matrix.makeRotationY(yaw).setPosition(P.x, y0 + DECK, P.z); root.updateMatrixWorld(true); // faces the grandstand
   let people = null, crowd = null, trophies = [], bottles = [], board = null, t = 0, list = [], popped = false, on = false; const at = (x, y, z) => V(x, y, z).applyMatrix4(root.matrix), dark = new THREE.MeshStandardMaterial({ color: '#15181c', roughness: .5 }), pale = new THREE.MeshStandardMaterial({ color: '#eceff2', roughness: .45 });
   const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 860; const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const solid = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; root.add(o); return o; };

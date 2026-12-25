@@ -5,7 +5,7 @@ const X0 = -2.75, X1 = 3.0, YT = 1.15, S = 600; // decal sheets: metres covered,
 export const FONTS = ['800 40px "Saira Condensed"', '40px "Michroma"', '40px "Racing Sans One"', '800 40px "Exo 2"', '40px "Audiowide"'];
 const F = { sans: '800 #px "Saira Condensed"', wide: '#px "Michroma"', race: '#px "Racing Sans One"', exo: 'italic 800 #px "Exo 2"', tech: '#px "Audiowide"' };
 
-import { TEAMS } from './teams.js?v=154355a5';
+import { TEAMS } from './teams.js?v=97c5c930';
 export { TEAMS };
 
 // ---------- decal sheets
@@ -146,6 +146,7 @@ void main(){vec3 c=art();if(p.x<1.55&&p.x>-2.0){float low=.345+.030*sin(p.x*1.9+
 bake.uniforms.T.value = null;
 const hex = (s, v) => { const n = parseInt(s.slice(1), 16); return v.set((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 
+let mine = null; export const own = o => mine = o, yours = key => mine?.team === key ? { ...TEAMS[key], num: String(mine.num || TEAMS[key].num), lid: mine.lid } : TEAMS[key];
 export function applyLivery(renderer, team, jobs, M, cv) { // jobs: [{ material, size, geos }]
   drawSheets(team); const u = bake.uniforms; u.id.value = team.id; ['A', 'B', 'C', 'D'].forEach((k, i) => hex(team['abcd'[i]], u[k].value)); for (const k in sheets) u[k].value = sheets[k].t;
   const cam = new THREE.Camera(), was = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color()).clone(), alpha = renderer.getClearAlpha(), sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
@@ -160,7 +161,7 @@ export function applyLivery(renderer, team, jobs, M, cv) { // jobs: [{ material,
   }
   renderer.setRenderTarget(was); renderer.setClearColor(clear, alpha); renderer.shadowMap.enabled = sh;
   M.main.color.set(team.a); M.main.roughness = team.rough; M.main.clearcoat = team.coat; M.accent.color.set(team.d); M.glove.color.set(team.glove); M.belt.color.set(team.id === 1 || team.id === 10 ? team.c : team.d);
-  helmet(team, cv.helmet, cv.visor); M.suit.color.set(team.suit); M.suit.userData.tint?.a.value.set(team.glove); M.suit.userData.tint?.b.value.set(team.d); tyres(cv.side);
+  helmet(team.lid ? { ...team, ...team.lid } : team, cv.helmet, cv.visor); M.suit.color.set(team.suit); M.suit.userData.tint?.a.value.set(team.glove); M.suit.userData.tint?.b.value.set(team.d); tyres(cv.side);
 }
 const poly = (g, col, pts) => { g.fillStyle = col; g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.fill(); };
 const lum = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .6 + (n & 255) * .1) / 255; }, inkOn = (bg, ...cs) => cs.sort((p, q) => Math.abs(lum(q) - lum(bg)) - Math.abs(lum(p) - lum(bg)))[0];
