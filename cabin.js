@@ -1,6 +1,6 @@
 // Tyres that show they are turning, and the cockpit around the wheel: carbon tub, padding, switch panels, cables, dash cowl, halo artwork.
 import * as THREE from 'three';
-import { word } from './livery.js?v=e2ede421';
+import { word } from './livery.js?v=559cc35d';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- tread. Red: broad scuffed patches. Green: fine graining and picked-up rubber. Blue: what is left of it at speed, streaks round the tyre

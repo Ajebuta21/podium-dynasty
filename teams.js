@@ -21,6 +21,18 @@ export const DRIVERS = [['George Rushall', 'FER', 'Mako', 95, 88, 90, 93, 'RUS']
   ['Alec Alborn', 'SIR', 'Fenwick', 84, 90, 81, 83, 'ALB'], ['Carlo Sanz', 'MON', 'Fenwick', 86, 87, 88, 87, 'SAN'], ['Fernan Alonza', 'TRA', 'Harrow', 88, 92, 93, 94, 'ALO'], ['Lantz Stroud', 'DAN', 'Harrow', 75, 76, 80, 72, 'STR'], ['Valto Bottos', 'RAU', 'Monarch', 80, 82, 84, 79, 'BOT'], ['Sergi Peralez', 'PAR', 'Monarch', 80, 91, 78, 85, 'PER'],
   // without a seat
   ['Jack Doolan', 'HAD', null, 79, 77, 81, 78, 'DOO'], ['Freya Bergqvist', 'BER', null, 78, 82, 76, 77, 'BER'], ['Tobi Whitlock', 'WHI', null, 77, 74, 79, 76, 'WHI'], ['Yuki Tsunoba', 'OYA', null, 76, 79, 80, 75, 'TSU'], ['Lucia Castel', 'CAS', null, 74, 78, 73, 74, 'CAS'], ['Omar Achebe', 'ACH', null, 73, 72, 78, 72, 'ACH']];
+// how each driver goes in the rain, and their age in the first season
+const RAIN = { FER: 92, MRZ: 86, DOM: 96, SOL: 85, MAR: 90, KOR: 83, VIN: 98, BRE: 84, OST: 82, WEX: 79, QUI: 88, HAL: 77, CAL: 88, PEN: 82, TAV: 81, REI: 90, SIR: 84, MON: 85, TRA: 94, DAN: 86, RAU: 80, PAR: 82, HAD: 76, BER: 85, WHI: 75, OYA: 77, CAS: 80, ACH: 74 };
+export const AGE = { FER: 28, MRZ: 19, DOM: 41, SOL: 28, MAR: 26, KOR: 25, VIN: 28, BRE: 21, OST: 24, WEX: 18, QUI: 30, HAL: 23, CAL: 29, PEN: 21, TAV: 21, REI: 38, SIR: 30, MON: 31, TRA: 44, DAN: 27, RAU: 36, PAR: 36, HAD: 23, BER: 22, WHI: 20, OYA: 26, CAS: 21, ACH: 19 };
+for (const d of DRIVERS) d[8] = RAIN[d[1]] ?? 80;
+// every team builds its car its own way: points above or below the car's rating for power on the straights, grip in corners, and care for the tyres
+const KIT = { Mako: [2, 0, -2], Corsa: [0, 2, -3], Solara: [-2, 2, 3], Nordlys: [3, -1, -2], Piuma: [2, -1, 0], Volta: [-3, 2, 2], Dalton: [-1, -1, 4], Kessler: [1, -2, 3], Fenwick: [6, -4, -1], Harrow: [-5, 4, -1], Monarch: [2, -2, 1] };
+export const kitOf = (team, car = TEAMS[team].car) => { const k = KIT[team] || [0, 0, 0]; return { power: car + k[0], grip: car + k[1], tyres: car + k[2] }; };
+// what ratings do on the road. Measured: 1% more grip is worth .43% of a lap, 1% more power about .1%. So the best car is a little over two seconds a lap faster than the worst, and the best driver about a second and a half faster than the weakest
+export const WORTH = { grip: .0014, power: .0035, pace: .0014, rain: .0024, craft: .012 };
+export const feel = ({ power = 80, grip = 80, pace = 80, craft = 80, rain = 80 }) => ({ tune: 1 + (power - 80) * WORTH.power, aero: 1 + (grip - 80) * WORTH.grip + (pace - 80) * WORTH.pace, craft: 1 + (craft - 80) * WORTH.craft, rainy: (rain - 80) * WORTH.rain });
+// the same in seconds of a lap that takes `lap` seconds
+export const seconds = (what, points, lap = 90) => points * WORTH[what] * (what === 'power' ? .1 : .43) * lap;
 export const byCode = Object.fromEntries(DRIVERS.map(d => [d[1], d]));
 
 // ---- brands: [shown name, what they sell, lettering, symbol]

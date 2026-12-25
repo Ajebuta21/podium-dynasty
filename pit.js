@@ -1,7 +1,7 @@
 // Tyres, race strategy and the pit lane. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=e2ede421';
-import { PIT as RULE } from './rules.js?v=e2ede421';
-import { AIR, wetK, wearRate } from './weather.js?v=e2ede421';
+import * as K from './circuit.js?v=559cc35d';
+import { PIT as RULE } from './rules.js?v=559cc35d';
+import { AIR, wetK, wearRate } from './weather.js?v=559cc35d';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 // ---- tyres. Each type lasts a set number of laps, worked out from the race distance and the driver's tyre care (a rating from 60 to 99).
@@ -20,7 +20,7 @@ export const BURST = [1.10, 1.34];
 export function fit(c, type, laps, heat = .9) { c.flat = -1; c.tyre = { burst: BURST[0] + Math.random() * (BURST[1] - BURST[0]), weak: Math.random() < .72 ? 2 + (Math.random() < .5 ? 1 : 0) : Math.random() < .5 ? 1 : 0, type, laps: lapsOf(type, laps, c.tyreSkill), life: lifeOf(type, laps, c.tyreSkill), wear: [0, 0, 0, 0], heat, dist: 0 }; c.tf = c.tr = c.tg = gripAt(type, 0, heat); }
 export const worn = c => c.tyre ? c.tyre.dist / c.tyre.life : 0;
 // called from the physics each step. Only distance counts: the way you drive never shortens the life you were promised
-export function wearTyres(c, dt) { const T = c.tyre, ds = Math.abs(c.v) * dt; T.dist += ds * wearRate(T.type, AIR.wet); T.heat = Math.min(1, T.heat + ds / TYRES[T.type].warm * (.5 + .5 * Math.min(1, (Math.abs(c.gl) + Math.abs(c.g)) / 3))); T.wear.fill(Math.min(1.4, T.dist / T.life)); c.tf = c.tr = c.tg = gripAt(T.type, T.wear[0], T.heat); if (c.flat >= 0) c.tg *= .55; else if (T.dist > T.burst * T.life && c.v > 25 && !c.pit?.on) { c.flat = T.weak; c.blow = true; c.w += (T.weak % 2 ? 1 : -1) * (T.weak < 2 ? .10 : .16); } }
+export function wearTyres(c, dt) { const T = c.tyre, ds = Math.abs(c.v) * dt; T.dist += ds * wearRate(T.type, AIR.wet); T.heat = Math.min(1, T.heat + ds / TYRES[T.type].warm * (.5 + .5 * Math.min(1, (Math.abs(c.gl) + Math.abs(c.g)) / 3))); T.wear.fill(Math.min(1.4, T.dist / T.life)); c.tf = c.tr = c.tg = gripAt(T.type, T.wear[0], T.heat) * (1 + (c.rainy || 0) * Math.min(1, AIR.wet * 1.6)); if (c.flat >= 0) c.tg *= .55; else if (T.dist > T.burst * T.life && c.v > 25 && !c.pit?.on) { c.flat = T.weak; c.blow = true; c.w += (T.weak % 2 ? 1 : -1) * (T.weak < 2 ? .10 : .16); } }
 
 // ---- strategy: how long the whole race takes on each plan, one lap at a time
 export const LOSS = 13; // seconds a stop costs against driving past

@@ -2,12 +2,12 @@
 // the new one, two jacks, people steadying the car, and a second team that carries a broken nose or rear wing away and fits a new one.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './circuit.js?v=e2ede421';
-import { TYRES, STOP } from './pit.js?v=e2ede421';
-import { GRIP, makePeople, makeCast, looks } from './folk.js?v=e2ede421';
-import { at, pose, stand, stroll, along, ease } from './move.js?v=e2ede421';
-import { clock } from './flow.js?v=e2ede421';
-import { LEAN } from './lean.js?v=e2ede421';
+import * as K from './circuit.js?v=559cc35d';
+import { TYRES, STOP } from './pit.js?v=559cc35d';
+import { GRIP, makePeople, makeCast, looks } from './folk.js?v=559cc35d';
+import { at, pose, stand, stroll, along, ease } from './move.js?v=559cc35d';
+import { clock } from './flow.js?v=559cc35d';
+import { LEAN } from './lean.js?v=559cc35d';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), go = ease, lerp = (a, b, t) => a + (b - a) * t, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const paint = (g, c) => { g = g.index ? g.toNonIndexed() : g; const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 const cyl = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, n), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);

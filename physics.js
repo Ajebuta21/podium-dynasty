@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=e2ede421';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=e2ede421';
-import { wearTyres } from './pit.js?v=e2ede421';
+import * as K from './circuit.js?v=559cc35d';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=559cc35d';
+import { wearTyres } from './pit.js?v=559cc35d';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];
@@ -20,7 +20,7 @@ export function makeWheel() { let x = 0; return (dt, key, analog, V, sens = 1) =
 
 export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
   const fresh = () => ({ fw: 0, rw: 0, floor: 0, eng: 0, w: [0, 0, 0, 0] });
-  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, tow: 0, tune: 1, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
+  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, tow: 0, tune: 1, base: 1, craft: 1, rainy: 0, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
   // v forward speed, u sideways speed (right +), w turning speed (right +)
   c.put = (s, lat = 0) => { const p = K.place(s, lat); Object.assign(c, { v: 0, u: 0, w: 0, yaw: Math.atan2(p.tz, p.tx), x: p.x, z: p.z, i: p.i, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, gear: 1, slip: 0, hit: 0, boost: false, open: false, wings: 0, g: 0, gl: 0, kw: 0, wreck: null, crash: null, contact: null, spin: 0, tc: 0, abs: 0, esc: 0 }); where(); };
   c.fix = () => { c.dmg = fresh(); c.lost.length = 0; if (c.flat >= 0) { c.flat = -1; if (c.tyre) c.tyre.burst = c.tyre.dist / c.tyre.life + .3; } };
@@ -59,7 +59,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     for (let j = 0; j < 4; j++) { const fx = j < 2 ? FRONT : -REAR, sx = j % 2 ? .8 : -.8; c.wheels[j] = surf(c.x + F * fx - Q * sx, c.z + Q * fx + F * sx); }
     const mu = j => SURFACE[c.wheels[j]][0] * (c.lost.includes(j) ? .25 : (1 - .32 * D.w[j]) * (c.flat === j ? .46 : 1)), gf = (mu(0) + mu(1)) / 2, gr = (mu(2) + mu(3)) / 2, rough = c.wheels.reduce((a, w, j) => a + SURFACE[w][1] + (SURFACE[w][2] || 0) * V + (c.lost.includes(j) ? 14 : c.flat === j ? 4 + V * .13 : 0), 0) / 4; if (c.flat >= 0 && V > 48) D.floor = Math.min(.7, D.floor + dt * .022 * c.frail); // a loose carcass beats the floor to pieces if you do not slow down
       c.surface = c.wheels[2];
-    const G = K.grip(V, c.wings) * (hand.grip || 1) * c.aero, aero = V * V / (V * V + 1600), Gf = G * gf * c.tf * (1 - .05 * c.tow * aero) * (1 - D.fw * (.08 + .34 * aero) - D.floor * .16 * aero), Gr = G * gr * c.tr * 1.10 * (1 - D.rw * (.06 + .34 * aero) - D.floor * .22 * aero); // wings and floor work with the air, so losing them hurts most in fast corners
+    const G = K.grip(V, c.wings) * (hand.grip || 1) * c.aero, aero = V * V / (V * V + 1600), Gf = G * gf * c.tf * (1 - .05 * c.tow * aero / c.craft) * (1 - D.fw * (.08 + .34 * aero) - D.floor * .16 * aero), Gr = G * gr * c.tr * 1.10 * (1 - D.rw * (.06 + .34 * aero) - D.floor * .22 * aero); // wings and floor work with the air, so losing them hurts most in fast corners
     // steering: a person asks for a share of what the tyres can use at this speed, the computer asks for an angle. A bent arm pulls to its own side
     const pull = ((D.w[1] - D.w[0]) * .022 + (D.w[3] - D.w[2]) * .010 + (c.flat < 0 ? 0 : (c.flat % 2 ? 1 : -1) * (c.flat < 2 ? .020 : .009))) * clamp(V / 15) * clamp(1.25 - V / 110, .5, 1), turn = hand.delta !== undefined ? hand.delta : (() => { const vs = Math.max(V, 3), top = Math.min(1.08 * Math.min(Gf, Gr) / vs, vs * Math.tan(.36) / BASE), w = clamp((hand.steer || 0) * top + vs * Math.tan(hand.add || 0) / BASE, -top, top); return Math.atan(BASE * w / vs) + (A.stab ? .11 : .05) * (w - c.w * (sgn(c.v) || 1)) * clamp(V / 8); })();
     // a person asks for a rate of turn, and the front wheels go wherever they must to give it: quick to answer, and straight again on release
@@ -69,7 +69,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     const bend = Math.max(Math.abs(c.w * c.v), Math.abs(Math.tan(c.delta) / BASE * V * V)), used = g => Math.min(.985, bend / Math.max(1, g)), room = g => Math.sqrt(1 - used(g) ** 2);
     const ask = c.thr * (c.cut ? .35 : 1) * Math.min(K.push(V) * c.tune * (1 - .5 * D.eng) * (boost ? 1.14 : 1), Gr * 1.05), tcMax = A.tc > 1 ? Gr * Math.max(.10, room(Gr)) * .86 : A.tc > 0 ? Gr * Math.max(.3, room(Gr)) * .95 : 1e9, drive = Math.min(ask, tcMax); c.tc = ask > tcMax * 1.04 && V > 3 ? 1 : 0; c.spin = A.tc ? 0 : clamp((ask / Math.max(1, Gr) - .75) * 3);
     const slope = (K.height(c.x + F * 2, c.z + Q * 2, c.i) - K.height(c.x - F * 2, c.z - Q * 2, c.i)) / 4, Gb = G * (gf * c.tf + gr * c.tr) / 2, askB = c.brk * Gb * K.CAR.brake * bite * (A.abs ? 1 : 1.12), absMax = A.abs ? Gb * Math.max(.45, Math.sqrt(1 - .8 * used(Gb) ** 2)) * bite : 1e9, brake = Math.min(askB, absMax), lockF = !A.abs && c.brk > .93 && V > 4; c.abs = askB > absMax * 1.03 && V > 4 ? 1 : 0; c.lock = lockF ? 1 : 0;
-    const dir = sgn(c.v) || 1, drag = (K.CAR.drag + (K.CAR.dragOpen - K.CAR.drag) * c.wings) * V * V * (1 + .14 * D.floor + .06 * D.fw - .16 * D.rw) * (1 - .30 * c.tow) + (V > .2 ? K.CAR.roll + rough * Math.min(1, V / 8) + (1 - c.thr) * Math.min(1.8, V * .12) : 0);
+    const dir = sgn(c.v) || 1, drag = (K.CAR.drag + (K.CAR.dragOpen - K.CAR.drag) * c.wings) * V * V * (1 + .14 * D.floor + .06 * D.fw - .16 * D.rw) * (1 - .30 * c.tow * c.craft) + (V > .2 ? K.CAR.roll + rough * Math.min(1, V / 8) + (1 - c.thr) * Math.min(1.8, V * .12) : 0);
     let rev = 0; if (hand.reverse && c.v < 1) rev = -3.2; const ax = drive + rev - (V > .05 ? dir * (brake * (lockF ? .8 : 1) + drag) : 0) - slope * 9.81 * (V > .3 ? 1 : 0);
     // tyres: each axle slides a little to make sideways force, and has less to give while braking or accelerating
     const share = (use, G) => Math.sqrt(Math.max(.12, 1 - (use / Math.max(1, G)) ** 2 * .92)), curve = a => Math.sin(1.42 * Math.atan(11.5 * a)), sf = lockF ? .35 : Math.max(A.stab >= 2 ? .84 : A.stab >= 1 ? .72 : .5 * A.abs, share(brake / bite, Gf)), sr = share(Math.max(brake / bite * .72, drive), Gr);
