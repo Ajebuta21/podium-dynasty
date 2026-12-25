@@ -1,5 +1,5 @@
 // Recorded human motion. Each clip is a list of moments from a real person (Carnegie Mellon University motion capture, free to use), turned into the pose numbers folk.js draws.
-import DATA from './moves.js?v=eee95a4c';
+import DATA from './moves.js?v=41199829';
 const N = 38, YAW = [3, 6, 9, 34, 36], clips = {};
 const open = n => clips[n] ??= (() => { const c = DATA[n]; if (!c) throw new Error('no clip ' + n); const b = atob(c.d), u = new Int16Array(b.length / 2); for (let i = 0; i < u.length; i++) u[i] = (b.charCodeAt(i * 2) | b.charCodeAt(i * 2 + 1) << 8); return { v: Float32Array.from(u, x => x / 4000), n: u.length / N, fps: c.f, loop: c.loop || 0, go: c.go || 0 }; })();
 export const long = n => { const c = open(n); return (c.n - 1) / c.fps; };

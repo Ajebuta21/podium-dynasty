@@ -1,10 +1,10 @@
 // One race on two phones. Each phone drives its own car. The phone that opened the room also drives the computer's cars, the safety car and the
 // result. The other cars are shown from short notes sent about twenty times a second: where a car is, how fast, and which way it points. Between
 // two notes a car carries on along the road, so a slow connection does not make it jump. A car nobody has written about for a while is driven by the computer.
-import * as K from './circuit.js?v=eee95a4c';
-import { body } from './physics.js?v=eee95a4c';
-import { TYRES, lapsOf } from './pit.js?v=eee95a4c';
-import { TEAMS } from './teams.js?v=eee95a4c';
+import * as K from './circuit.js?v=41199829';
+import { body } from './physics.js?v=41199829';
+import { TYRES, lapsOf } from './pit.js?v=41199829';
+import { TEAMS } from './teams.js?v=41199829';
 export const QUIET = 1.1; // seconds without a note before the computer takes a car
 const L = K.LENGTH, BYTES = 22, HEAD = 22, SURF = ['road', 'kerb', 'tarmac', 'grass', 'gravel'], clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), num = (v, d = 0) => Number.isFinite(v) ? v : d, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
 const roadYaw = i => Math.atan2(K.C.TZ[i], K.C.TX[i]), PIT_KEYS = ['need', 'base', 'slow', 'slowBy', 'last', 'stops', 'bent'];
@@ -54,6 +54,7 @@ export function makeTwin(R, link, { host, on = {} }) { const all = R.all, me = R
   N.step = t => { const now = Date.now(), slept = (now - wall) / 1000; wall = now; const set = () => { if (Math.abs(t - R.t) > .004) R.t = Math.max(0, t); }; if (!alive()) return set(); if (slept > QUIET - .2 && t > 3 && !N.closed) { N.away = true; asked = now; for (const o of all) if (o !== me) o.note = null; link.send({ k: 'need' }); } if (N.away && now - asked > 2500) N.away = false; if (N.away || N.closed) return set();
     if (t - castT > .047 || t < castT) { castT = t; cast(); } set(); // the cars are still where the last step left them, so the note goes out before the clock moves on
     const ph = all.reduce((a, o) => mine(o) ? a + (o.S.pit.on ? o.S.pit.phase : '-') + (o.S.wreck ? 'w' : '') + (o.end === null ? '' : 'e') : a, ''); if (t - statT > .25 || t < statT || ph !== N.ph) { N.ph = ph; statT = t; status(); }
+    if (pal?.out && !N.saidOut) { N.saidOut = true; on.news?.('out'); }
     if (pal && !pal.out && pal.end === null) { const q = !pal.far && R.t > 3; if (q !== !!N.quiet) { N.quiet = q; N.quietT = t; } if (q && !N.told && t - N.quietT > 2) { N.told = true; on.news?.('weak'); } else if (!q && N.told) { N.told = false; on.news?.('again'); } } };
   N.again = () => { sent = []; if (host && R.sc) N.flag('again', R.sc); }; // the line is back: say everything once more
   N.leave = () => { if (!N.gone) { N.gone = true; on.news?.('gone'); } };
