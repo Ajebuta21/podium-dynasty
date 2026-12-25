@@ -1,6 +1,6 @@
 // The career, in two kinds. Driver: you are only a driver, with contracts, rivals, your own money and your own skills; the team runs itself. Team: you run the team and drive one of its cars, with parts, buildings, sponsors and a teammate to hire. Plain data and sums, no drawing here.
-import { POINTS } from './rules.js?v=559cc35d';
-import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength, feel, seconds, AGE } from './teams.js?v=559cc35d';
+import { POINTS } from './rules.js?v=154355a5';
+import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength, feel, seconds, AGE } from './teams.js?v=154355a5';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), copy = o => JSON.parse(JSON.stringify(o));
 // the season: circuit, night, laps, and how likely rain is there
 export const ROUNDS = [['bahrain', 1, 5, 0], ['suzuka', 0, 5, .4], ['kyalami', 0, 7, .25], ['monaco', 0, 7, .25], ['montreal', 0, 5, .4], ['silverstone', 0, 7, .45], ['spa', 0, 5, .55], ['zandvoort', 0, 7, .4], ['monza', 0, 7, .2], ['singapore', 1, 5, .4], ['austin', 0, 5, .15], ['interlagos', 1, 10, .45]].map(([track, night, laps, wet]) => ({ track, night, laps, wet }));
@@ -14,7 +14,7 @@ export const HOUSES = { factory: { name: 'Factory', does: ['One new part at a ti
 export const SKILL = { pace: { name: 'Pace', does: 'More grip in every corner and under braking' }, craft: { name: 'Racecraft', does: 'Stronger slipstream, and less lost behind another car' }, rain: { name: 'Rain', does: 'More grip on a wet road' }, tyres: { name: 'Tyre care', does: 'Every set of tyres lasts longer' }, starts: { name: 'Starts', does: 'Pulls away faster when the lights go out' }, energy: { name: 'Energy', does: 'Battery boost lasts longer' } };
 const ROOKIE = () => ({ pace: 76, craft: 74, rain: 73, tyres: 74, starts: 73, energy: 72 });
 // what the next point in a skill gives you, in plain numbers. lap: a lap in seconds
-export const nextGain = (c, k, lap = 90) => { const n = stepOf(c, k), s = v => `${v.toFixed(2)} s a lap`; return k === 'pace' ? s(seconds('pace', n, lap)) : k === 'rain' ? `${s(seconds('rain', n, lap))} in the rain` : k === 'craft' ? `${Math.round(n * 1.2)}% more slipstream` : k === 'tyres' ? `${Math.round(n * 1.1)}% more tyre life` : k === 'starts' ? `${(n * .8).toFixed(1)}% more push at the start` : `${Math.round(n * 1.2)}% more battery`; };
+export const nextGain = (c, k, lap = 90) => { const n = stepOf(c, k), s = v => `${v.toFixed(2)} s a lap`; return k === 'pace' ? s(seconds('pace', n, lap)) : k === 'rain' ? `${s(seconds('rain', n, lap))} in the rain` : k === 'craft' ? `${Math.round(n * 1.2)}% more slipstream` : k === 'tyres' ? `${(n * .7).toFixed(1)}% more tyre life` : k === 'starts' ? `${(n * .8).toFixed(1)}% more push at the start` : `${Math.round(n * 1.2)}% more battery`; };
 // what a point on a part is worth in a lap
 export const partGain = (k, points, lap = 90) => k === 'engine' || k === 'box' ? seconds('power', points * (k === 'engine' ? .7 : .3), lap) : k === 'sus' ? 0 : seconds('grip', points * { floor: .5, fw: .25, rw: .15, pods: .1 }[k], lap);
 export const MAX = 5, housePrice = lv => [650, 1100, 1700, 2500][lv - 1] ?? null, SPARE = { fw: 60, rw: 80 };

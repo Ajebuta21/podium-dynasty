@@ -134,40 +134,40 @@ body.t #endq{display:none}
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=559cc35d';
-import { FONTS } from './livery.js?v=559cc35d';
-import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=559cc35d';
-import * as K from './circuit.js?v=559cc35d';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=559cc35d';
-import { buildWorld } from './world.js?v=559cc35d';
-import { makeFinish, mirrored, mirrorU } from './look.js?v=559cc35d';
-import { makeRace, lineup, PACE } from './race.js?v=559cc35d';
-import { ONE_TYPE } from './rules.js?v=559cc35d';
-import * as C from './career.js?v=559cc35d';
-import { makeField } from './field.js?v=559cc35d';
-import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=559cc35d';
-import { makeRain } from './rain.js?v=559cc35d';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=559cc35d';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=559cc35d';
-import { makePad } from './pad.js?v=559cc35d';
-import { makeSound } from './sound.js?v=559cc35d';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=559cc35d';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=559cc35d';
-import { FOLK } from './crowd.js?v=559cc35d';
-import { makePicture } from './picture.js?v=559cc35d';
-import { makeBlueprint } from './blueprint.js?v=559cc35d';
-import { makeCrew } from './crew.js?v=559cc35d';
-import { makePaddock } from './paddock.js?v=559cc35d';
-import { makeShow } from './show.js?v=559cc35d';
-import { makePeople, looks as faceOf, badges } from './folk.js?v=559cc35d';
-import { POINTS } from './rules.js?v=559cc35d';
-import { makeHQ, outline, swatch } from './hq.js?v=559cc35d';
-import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=559cc35d';
+import { buildCar, TEAMS } from './car.js?v=154355a5';
+import { FONTS } from './livery.js?v=154355a5';
+import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=154355a5';
+import * as K from './circuit.js?v=154355a5';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=154355a5';
+import { buildWorld } from './world.js?v=154355a5';
+import { makeFinish, mirrored, mirrorU } from './look.js?v=154355a5';
+import { makeRace, lineup, PACE } from './race.js?v=154355a5';
+import { ONE_TYPE } from './rules.js?v=154355a5';
+import * as C from './career.js?v=154355a5';
+import { makeField } from './field.js?v=154355a5';
+import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=154355a5';
+import { makeRain } from './rain.js?v=154355a5';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=154355a5';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=154355a5';
+import { makePad } from './pad.js?v=154355a5';
+import { makeSound } from './sound.js?v=154355a5';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=154355a5';
+import { makeMusic, THEME, MAXSONGS } from './music.js?v=154355a5';
+import { FOLK } from './crowd.js?v=154355a5';
+import { makePicture } from './picture.js?v=154355a5';
+import { makeBlueprint } from './blueprint.js?v=154355a5';
+import { makeCrew } from './crew.js?v=154355a5';
+import { makePaddock } from './paddock.js?v=154355a5';
+import { makeShow } from './show.js?v=154355a5';
+import { makePeople, looks as faceOf, badges } from './folk.js?v=154355a5';
+import { POINTS } from './rules.js?v=154355a5';
+import { makeHQ, outline, swatch } from './hq.js?v=154355a5';
+import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, surface, worn, laneLat, IN, OUT2 } from './pit.js?v=154355a5';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK + (AIR.wet > .1 ? '-wet' : '') : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); } catch { } } };
 if (touchy) document.body.classList.add('t');
 // ---- the loading screen: the circuit draws itself as the work gets done
-const TIPS = ['Every tyre lasts a set number of laps. A driver with good tyre care gets more out of a set.', 'A soft tyre is quickest off the line. A hard tyre lets you stop late, or only once.', 'Stay close behind another car on a straight. The air it moves out of the way pulls you along.', 'Brake in a straight line, let go, then turn. The front tyres cannot do both at full strength.', 'A broken front wing means the car turns less. A stop replaces it in about six seconds.', 'Boost drains the battery. Braking fills it up again.', 'The wings flatten by themselves on straights to cut drag, and close when you brake.', 'Yellow marks beside you mean a car is there. Leave it room and both of you get through.', 'In a career, sponsors leave if you keep missing their targets. Easy targets pay less but last longer.', 'Bold new parts gain the most, and fail the most. A bigger wind tunnel improves the odds.', 'Spare wings are kept in the truck. Without one, the crew can only patch the broken wing up.', 'Going wide by accident is fine. It counts only if you stay out there and keep your speed.', 'If the car ahead is about to stop, stopping one lap earlier can put you in front of it.', 'In qualifying you can stop for new tyres and still go out again before time runs out.']; let tip = Math.floor(Math.random() * TIPS.length);
+const TIPS = ['A soft lasts about three laps, a medium five and a hard eight, however long the race is.', 'A soft tyre is quickest off the line. A hard tyre lets you stop late, or only once.', 'Stay close behind another car on a straight. The air it moves out of the way pulls you along.', 'Brake in a straight line, let go, then turn. The front tyres cannot do both at full strength.', 'A broken front wing means the car turns less. A stop replaces it in about six seconds.', 'Boost drains the battery. Braking fills it up again.', 'The wings flatten by themselves on straights to cut drag, and close when you brake.', 'Yellow marks beside you mean a car is there. Leave it room and both of you get through.', 'In a career, sponsors leave if you keep missing their targets. Easy targets pay less but last longer.', 'Bold new parts gain the most, and fail the most. A bigger wind tunnel improves the odds.', 'Spare wings are kept in the truck. Without one, the crew can only patch the broken wing up.', 'Going wide by accident is fine. It counts only if you stay out there and keep your speed.', 'If the car ahead is about to stop, stopping one lap earlier can put you in front of it.', 'In qualifying you can stop for new tyres and still go out again before time runs out.']; let tip = Math.floor(Math.random() * TIPS.length);
 const paint = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 90); }), span = [0, 1], progress = v => { v = span[0] + (span[1] - span[0]) * Math.min(1, v); $('load').style.setProperty('--p', v.toFixed(3)); $('ldn').textContent = Math.round(v * 100) + '%'; };
 // what to do straight after arriving at another circuit: the session that was asked for
 const THEN = (() => { try { return JSON.parse(window.name.split('|').slice(1).join('|')).then || null; } catch { return null; } })(); if (THEN) span[1] = .55;
@@ -249,8 +249,8 @@ const shut = () => { $('sheet').hidden = true; if (hq.open) hq.show(); else $('d
 const SKY = (() => { const s = b => `<svg viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`, cloud = '<path d="M9 20a5 5 0 0 1 .6-9.9A7 7 0 0 1 23 11.4 4.4 4.4 0 0 1 23 20Z" fill="currentColor"/>', d = a => `<path d="${a.map(([x, y, l]) => `M${x} ${y}l${-l * .3} ${l}`).join('')}" stroke="#6fb4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/>`; return [s('<circle cx="16" cy="16" r="6" fill="#ffc938"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2.1 2.1M22.4 22.4l2.1 2.1M24.5 7.5l-2.1 2.1M9.6 22.4l-2.1 2.1" stroke="#ffc938" stroke-width="2.2" stroke-linecap="round"/>'), s(cloud + d([[12.5, 23.5, 3], [20, 23.5, 3]])), s(cloud + d([[10, 23, 6], [14.5, 23, 6], [19, 23, 6], [23.5, 23, 6]]))]; })();
 // which tyres to start on and when to stop. Tyre life depends on the driver's tyre care, and is the same every time
 const myCare = () => inCareer() ? C.build(career).care : mine()[4] + (kitOf(cfg.team).tyres - TEAMS[cfg.team].car) * .8; let gridQ = THEN?.gridQ || null; const qkey = () => `${goal} ${cfg.team} ${cfg.seat} ${pace()}`;
-function strat() { const laps = raceLaps(), care = myCare(), air = airFor(laps), list = choices(laps, care, air), own = inCareer(), at = own ? career.grid.indexOf('YOU') + 1 : gridQ?.key === qkey() ? gridQ.list.findIndex(d => d.me) + 1 : 6 + [...KEYS].sort((a, b) => TEAMS[b].car - TEAMS[a].car).indexOf(cfg.team); if (plan?.laps !== laps || plan.care !== care || plan.sky !== skyKey()) plan = list[0]; const best = list[0].t, two = twoTypes(laps); $('stratn').textContent = `${laps} laps, starting ${C.nth(at)}. ` + (air ? `${air.text}. You may use any tyres.` : two ? cfg.rules === 'real' ? 'You must use two tyre types.' : 'No tyre lasts the whole race, so plan one stop.' : 'A sprint: no stop needed.');
-  const much = k => { const n = lapsOf(k, laps, care); return `${TYRES[k].name} lasts ${n} lap${n === 1 ? '' : 's'}`; };
+function strat() { const laps = raceLaps(), care = myCare(), air = airFor(laps), list = choices(laps, care, air), own = inCareer(), at = own ? career.grid.indexOf('YOU') + 1 : gridQ?.key === qkey() ? gridQ.list.findIndex(d => d.me) + 1 : 6 + [...KEYS].sort((a, b) => TEAMS[b].car - TEAMS[a].car).indexOf(cfg.team); if (plan?.laps !== laps || plan.care !== care || plan.sky !== skyKey()) plan = list[0]; const best = list[0].t, two = twoTypes(laps); $('stratn').textContent = `${laps} laps, starting ${C.nth(at)}. ` + (air ? `${air.text}. You may use any tyres.` : two ? 'You must use two types of tyre.' : 'A sprint: no stop needed.') + (surface === 'hard' ? ` ${there().name} is hard on tyres.` : surface === 'kind' ? ` ${there().name} is kind to tyres.` : '');
+  const much = k => { const n = lapsOf(k, care); return `${TYRES[k].name} lasts ${n} lap${n === 1 ? '' : 's'}`; };
   $('plans').replaceChildren(...list.map(p => { p.laps = laps; p.care = care; p.sky = skyKey(); const b = btn('', () => { plan = p; press('#plans button', q => q === b); }, ''); b.append(el('span', 'run', tyre(p.start), ...p.stops.flatMap(s => [el('u'), tyre(s.type)])), el('b', '', p.stops.length > 1 ? `Stop on laps ${p.stops.map(s => s.lap).join(' and ')}` : p.stops.length ? `Stop on lap ${p.stops[0].lap}` : `${TYRES[p.start].name} tyres`), el('span', 'dt', p.t - best < .05 ? 'Quickest on paper' : `About ${(p.t - best).toFixed(1)} s slower`), el('small', '', [...new Set([p.start, ...p.stops.map(s => s.type)])].map(air ? k => TYRES[k].name : much).join(air ? ', then ' : '. '))); b.setAttribute('aria-pressed', p.start === plan.start); return b; }));
   { const f = $('sky'); f.hidden = !air; if (air) f.replaceChildren(...air.each.map((s, i) => { const li = el('li', `s${s}`); li.innerHTML = SKY[s]; li.append(el('span', '', `Lap ${i + 1}`)); li.setAttribute('aria-label', `Lap ${i + 1}: ${['dry', 'light rain', 'heavy rain'][s]}`); return li; })); } $('qfirst').hidden = own || gridQ?.key === qkey(); $('strat').hidden = false; $('togrid').focus({ preventScroll: true }); }
 $('togrid').onclick = () => { full(); enter('grid'); }; $('stratx').onclick = () => { $('strat').hidden = true; if (hq.open) return; $('drive').focus({ preventScroll: true }); };
@@ -407,7 +407,7 @@ const leds = [...document.querySelectorAll('.led')];
 // the car itself, seen from above: parts change colour with damage, tyres with wear, and what has come off fades out
 const hurtCol = v => v >= .95 ? '#ff2f2a' : v > .5 ? '#ff7433' : v > .12 ? '#ffd23e' : '', wearCol = w => w > .9 ? '#ff3a34' : w > .72 ? '#ff8a2b' : w > .5 ? '#ffd23e' : '#7f8a94';
 function looks() { const D = S.dmg, T = S.tyre, o = { body: ['#e4e9ee'], fw: [hurtCol(D.fw) || '#e4e9ee', parts.FrontWing.visible ? 1 : .16], rw: [hurtCol(D.rw) || '#e4e9ee', parts.RearWing.visible ? 1 : .16], floor: [hurtCol(D.floor) || '#8e99a3'], pod: [hurtCol(D.floor * .6) || '#d3dae0'], eng: [hurtCol(D.eng) || '#e4e9ee'] }; for (let j = 0; j < 4; j++) { const gone = S.lost.includes(j); o['w' + j] = [S.flat === j ? '#ff2f2a' : hurtCol(D.w[j]) || (T ? wearCol(Math.round(T.wear[j] * 20) / 20) : '#7f8a94'), gone ? .14 : S.flat === j ? .5 : 1]; o['s' + j] = [hurtCol(D.w[j]) || '#a9b3bc']; } return o; }
-function carState() { pic.draw($('cs'), looks()); const T = S.tyre, box = $('tyre'); box.hidden = !T; $('pitc').hidden = !race || S.pit?.on || mode !== 'race' || race.me.end !== null || race.laps < 2 && !quali; if (!T) return; const w = worn(S), left = Math.max(0, 1 - w), k = TYRES[T.type]; txt($('cmp'), T.type); $('cmp').style.borderColor = k.col; txt($('life'), `${Math.round(left * 100)}%`); $('life').style.color = w > .5 ? wearCol(w) : '#fff'; const n = Math.max(0, (T.life - T.dist) / K.LENGTH); txt($('left'), S.flat >= 0 ? 'Burst, pit now' : w >= 1 ? 'Can burst, pit now' : `${n.toFixed(1)} laps left`); }
+function carState() { pic.draw($('cs'), looks()); const T = S.tyre, box = $('tyre'); box.hidden = !T; $('pitc').hidden = !race || S.pit?.on || mode !== 'race' || race.me.end !== null || race.laps < 2 && !quali; if (!T) return; const w = worn(S), left = Math.max(0, 1 - w), k = TYRES[T.type]; txt($('cmp'), T.type); $('cmp').style.borderColor = k.col; txt($('life'), `${Math.round(left * 100)}%`); $('life').style.color = w > .5 ? wearCol(w) : '#fff'; const n = Math.max(0, (T.life - T.dist) / K.LENGTH); txt($('left'), S.flat >= 0 ? 'Burst, pit now' : w >= 1.04 ? 'Can burst, pit now' : `${n.toFixed(1)} laps left`); }
 // calling a stop: the button, the tyre for the next stint, and what the engineer says
 function callPit() { const p = S.pit; if (!p || p.on || mode !== 'race' || race.me.end !== null) return; if (!quali && race.lap(race.me) >= race.laps) { say('Last lap. Too late to stop', 'warn', 2); radio.box('late'); return; } p.call = !p.call; p.told = true; if (p.call && race.air && !quali) p.next = race.advice(race.me)?.type || (me => { const f = bestFor(race.air.wetAt(race.lap(me) + .4)); return f === 'S' && race.laps - race.lap(me) > 3 ? 'M' : f; })(race.me); if (!quali) radio.box(p.call ? 'ask' : 'stay', p.next); say(p.call ? `Box this lap. ${TYRES[p.next].name} tyres` : 'Staying out', p.call ? 'good' : '', 2.4); showPit(); }
 function pickTyre(k) { const p = S.pit; if (!p || p.on || !TYRES[k] || TYRES[k].rain && !race.air) return; if (p.call && p.next !== k && !quali) radio.box('tyre', k); p.next = k; if (p.call) say(`${TYRES[k].name} tyres next`, '', 1.6); showPit(); }

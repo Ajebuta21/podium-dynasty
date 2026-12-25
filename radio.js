@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=559cc35d';
-import { worn } from './pit.js?v=559cc35d';
-import { original, byCode } from './teams.js?v=559cc35d';
-import { CLIPS, STAMP } from './voices.js?v=559cc35d';
+import * as K from './circuit.js?v=154355a5';
+import { worn } from './pit.js?v=154355a5';
+import { original, byCode } from './teams.js?v=154355a5';
+import { CLIPS, STAMP } from './voices.js?v=154355a5';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -82,7 +82,7 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
 
   function tyres(dt, { S, me, lap, laps }) { const T = S.tyre; if (!T || S.pit.on) return; const w = worn(S), stop = me.plan?.stops.some(s => !s.used) && !S.pit.call, id = S.pit.stops, one = k => once(k + id), can = lap < laps && !S.pit.call, lasts = (T.life - T.dist) / K.LENGTH > laps - me.prog / K.LENGTH;
     if (w > .3 && w < .45 && !id && one('good')) R.say(['d.good', 'talk.6'], { ttl: 20 }); if (w > .55 && w < .7 && !stop && !lasts && one('half')) R.say('tyres.3', { ttl: 20 });
-    if (w > .86 && !lasts && can && one('late')) R.say('tyres.6', { ttl: 16 }); if (w > 1.02 && one('dead')) R.say(['d.gone', can && !lasts ? 'tyres.7' : null], { pri: 2, ttl: 12 });
+    if (w > .86 && !lasts && can && one('late')) R.say('tyres.6', { ttl: 16 }); if (w > 1.04 && one('dead')) R.say(['d.gone', can && !lasts ? 'tyres.7' : null], { pri: 2, ttl: 12 });
     m.lockT = S.lock ? (m.lockT || 0) + dt : 0; if (m.lockT > .6) R.say('tyres.9', { ttl: 3 }); m.slip = S.slip > .2 && S.v > 15 ? (m.slip || 0) + dt : 0; if (m.slip > .9) R.say('tyres.8', { ttl: 3 }); }
 
   // damage is told a moment after the hit, when the car can be checked
