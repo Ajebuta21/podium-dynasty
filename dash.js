@@ -3,7 +3,7 @@
 export const FACE = { w: .31, h: .20, cy: -.005 }; // metres covered by the faceplate print
 export const BUTTONS = [ // x, y, colour, label
   [-.083, .050, 'red', 'N'], [-.083, .026, 'white', 'RADIO'], [-.083, .002, 'blue', 'MARK'], [-.087, -.024, 'yellow', 'PIT'], [-.026, -.079, 'white', '−1'],
-  [.083, .050, 'green', 'OVERTAKE'], [.083, .026, 'yellow', 'WINGS'], [.083, .002, 'red', 'BOX'], [.087, -.024, 'white', 'DRINK'], [.026, -.079, 'white', '+1']];
+  [.083, .050, 'green', 'BOOST'], [.083, .026, 'yellow', 'AERO'], [.083, .002, 'red', 'BOX'], [.087, -.024, 'white', 'DRINK'], [.026, -.079, 'white', '+1']];
 export const DIALS = [[-.050, -.052, .5, 'yellow', 'STRAT'], [0, -.045, 0, 'red', 'MODE'], [.050, -.052, -.7, 'blue', 'TYRE'], [-.093, -.062, .3, 'white', 'BBAL'], [.093, -.062, -.2, 'white', 'DIFF']];
 const f = (g, s, z, x, y, col, al = 'center', w = 700) => { g.fillStyle = col; g.font = `${w} ${z}px "Saira Condensed","Arial Narrow",Arial,sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 
@@ -24,7 +24,7 @@ export function drawLeds({ g, t, c }, rpm, flash) {
   t.needsUpdate = true;
 }
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
-export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings = false, soc = .72, kw = 0, delta = -.214, lap = 7, clock = 0, temps = [98, 101, 104, 103], thr = 0, brk = 0 } = {}) {
+export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings = false, soc = .72, kw = 0, delta = -.214, lap = 7, clock = 0, temps = [98, 101, 104, 103], thr = 0, brk = 0, boost = false, pos = 0, gap = null } = {}) {
   const W = c.width, H = c.height; g.fillStyle = '#020304'; g.fillRect(0, 0, W, H);
   const cell = (x, y, w, h, col = '#0c1015') => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill(); };
   // rev bar
@@ -41,8 +41,8 @@ export function drawScreen({ g, t, c }, { gear = 'N', speed = 0, rpm = .1, wings
   cell(664, 54, 348, 118, delta < 0 ? '#063a1a' : '#450d0d'); f(g, 'DELTA', 28, 680, 76, '#b9c3cf', 'left', 600); f(g, (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(3), 84, 1000, 124, delta < 0 ? '#3dff84' : '#ff6a6a', 'right');
   cell(664, 182, 348, 94); f(g, 'LAP ' + lap, 32, 680, 206, '#ffd21f', 'left'); f(g, time(clock), 60, 1000, 242, '#ffffff', 'right');
   cell(664, 286, 348, 140); f(g, 'TYRES °C', 26, 680, 306, '#8e99a8', 'left', 600); temps.forEach((v, i) => { const x = 790 + (i % 2) * 112, y = 296 + (i >> 1) * 64, hot = v > 112 ? '#ff5b3a' : v > 88 ? '#2ee66b' : '#39a7ff'; g.fillStyle = hot; g.beginPath(); g.roundRect(x, y, 104, 56, 8); g.fill(); f(g, String(Math.round(v)), 46, x + 52, y + 30, '#04120a'); });
-  // bottom: wing mode, overtake, brake balance
+  // bottom: wing mode, boost, brake balance
   cell(12, 438, 490, 88, wings ? '#19c45a' : '#161c24'); f(g, wings ? 'STRAIGHT MODE' : 'CORNER MODE', 60, 257, 484, wings ? '#02150a' : '#dfe5ec');
-  const ot = speed > 200; cell(512, 438, 246, 88, ot ? '#7a4dff' : '#161c24'); f(g, ot ? 'OVERTAKE' : 'OT READY', 48, 635, 484, ot ? '#ffffff' : '#8e99a8'); cell(768, 438, 244, 88); f(g, 'BBAL', 30, 784, 484, '#8e99a8', 'left', 600); f(g, '56.5', 60, 1000, 484, '#ffffff', 'right');
-  f(g, 'STRAT 4', 34, 20, 564, '#ffd21f', 'left'); f(g, 'DIFF 6', 34, 230, 564, '#39c6ff', 'left'); f(g, 'FUEL +0.4', 34, 512, 564, '#dfe5ec'); f(g, 'P3', 38, 780, 564, '#ffffff'); f(g, 'GAP 1.284', 34, 1004, 564, '#dfe5ec', 'right'); t.needsUpdate = true;
+  const ot = boost; cell(512, 438, 246, 88, ot ? '#7a4dff' : '#161c24'); f(g, 'BOOST', 48, 635, 484, ot ? '#ffffff' : '#8e99a8'); cell(768, 438, 244, 88); f(g, 'BBAL', 30, 784, 484, '#8e99a8', 'left', 600); f(g, '56.5', 60, 1000, 484, '#ffffff', 'right');
+  f(g, 'STRAT 4', 34, 20, 564, '#ffd21f', 'left'); f(g, 'DIFF 6', 34, 230, 564, '#39c6ff', 'left'); f(g, 'FUEL +0.4', 34, 512, 564, '#dfe5ec'); f(g, pos ? 'P' + pos : '', 38, 780, 564, '#ffffff'); f(g, gap == null ? '' : 'GAP ' + gap.toFixed(3), 34, 1004, 564, '#dfe5ec', 'right'); t.needsUpdate = true;
 }

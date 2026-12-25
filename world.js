@@ -1,9 +1,9 @@
 // Everything around the car: road, kerbs, run-off, barriers, pits, grandstands, people, harbour, sky and lights.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './circuit.js?v=a018a458';
-import { slice } from './lean.js?v=a018a458';
-import { stones, turf, leaves, blades, crown, rail, weather } from './look.js?v=a018a458';
+import * as K from './circuit.js?v=780091a1';
+import { slice } from './lean.js?v=780091a1';
+import { stones, turf, leaves, blades, crown, rail, weather } from './look.js?v=780091a1';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const H = K.height, { X, Z, TX, TZ } = K.C, N = K.N, DS = K.DS;
