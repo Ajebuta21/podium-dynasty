@@ -1,7 +1,7 @@
 // Tyres, race strategy and the pit lane. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=e89b05ad';
-import { PIT as RULE } from './rules.js?v=e89b05ad';
-import { AIR, wetK, wearRate } from './weather.js?v=e89b05ad';
+import * as K from './circuit.js?v=a018a458';
+import { PIT as RULE } from './rules.js?v=a018a458';
+import { AIR, wetK, wearRate } from './weather.js?v=a018a458';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 // ---- tyres. Each type lasts a fixed number of laps, the same in a short race and a long one. The driver's tyre care (a rating from 60 to 99), the car and the circuit move it a little.
