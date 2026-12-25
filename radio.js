@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=8ab679c3';
-import { worn } from './pit.js?v=8ab679c3';
-import { original, byCode } from './teams.js?v=8ab679c3';
-import { CLIPS, STAMP } from './voices.js?v=8ab679c3';
+import * as K from './circuit.js?v=38fdbcc5';
+import { worn } from './pit.js?v=38fdbcc5';
+import { original, byCode } from './teams.js?v=38fdbcc5';
+import { CLIPS, STAMP } from './voices.js?v=38fdbcc5';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -68,8 +68,10 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
     if (lap > m.lap) { m.lap = lap; const left = laps - lap + 1, half = laps >= 6 && lap === Math.floor(laps / 2) + 1, next = me.plan?.stops.find(s => !s.used); R.say(left === 1 ? 'laps.1.1' : left === 5 && laps > 8 ? 'half.2' : half ? 'half.1' : left === 3 && laps > 5 ? 'laps.3.1' : null, { pri: left === 1 ? 2 : 1, ttl: 14, tag: 'laps' }); if (next && !P.call && lap === next.lap - 1) R.say('plan.4', { ttl: 16 }); m.gapLap = false; }
     tyres(dt, { S, me, lap, laps }); harm(dt, S, race);
     if (S.soc < .10 && once('soc')) R.say('energy.2', { ttl: 5 });
+    // under a safety car the yellow is called once and the green only when the race is on again
+    if (!!race.sc !== !!m.sc) { m.sc = !!race.sc; m.scAt = t; if (m.sc) R.say('flag.1', { pri: 3, ttl: 4, tag: 'yellow' }); else if (!race.won) R.say('flag.3', { pri: 3, ttl: 4, tag: 'green' }); }
     // cars that have stopped, and cars a lap apart
-    for (const o of race.all) { if (o === me) continue; const d = near(o.S.s, S.s); if (o.out && !m.out.has(o)) { m.out.add(o); if (d > 0 && d < 900) R.say('flag.1', { pri: 3, ttl: 4, cool: 12, tag: 'yellow' }), R.say('flag.3', { pri: 2, ttl: 8, after: 13, tag: 'green' }); if (Math.abs(o.pos - me.pos) < 3 || o.grid < 4 || o.code === R.rival) R.say(about(o, 'out'), { ttl: 20, after: 2.5, tag: 'out' }); }
+    for (const o of race.all) { if (o === me) continue; const d = near(o.S.s, S.s); if (o.out && !m.out.has(o)) { m.out.add(o); if (!race.sc && d > 0 && d < 900) R.say('flag.1', { pri: 3, ttl: 4, cool: 12, tag: 'yellow' }), R.say('flag.3', { pri: 2, ttl: 8, after: 13, tag: 'green' }); if (Math.abs(o.pos - me.pos) < 3 || o.grid < 4 || o.code === R.rival) R.say(about(o, 'out'), { ttl: 20, after: 2.5, tag: 'out' }); }
       if (fine(o) && o.prog - me.prog > K.LENGTH * .6 && d < 0 && d > -110 && o.S.v > S.v - 2) R.say('flag.4', { pri: 2, ttl: 3, cool: 60 }); }
     if (clock.wrong) R.say('limits.8', { pri: 3, ttl: 1, cool: 9 });
     if (P.on || S.wreck || t < 25 || R.busy()) return;

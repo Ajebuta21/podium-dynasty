@@ -1,10 +1,10 @@
 // People. Real human bodies (people.js) dressed for racing: many builds, faces, skin tones and hair, all drawn in one go.
 // The same people make the pit crews, the podium and the driver on the start screen.
 import * as THREE from 'three';
-import { sub, add, dot, cross, len, unit, CLOTH } from './body.js?v=8ab679c3';
-import DATA from './people.js?v=8ab679c3';
-import { headAt, shieldAt } from './lid.js?v=8ab679c3';
-import { makeFlow, clock } from './flow.js?v=8ab679c3';
+import { sub, add, dot, cross, len, unit, CLOTH } from './body.js?v=38fdbcc5';
+import DATA from './people.js?v=38fdbcc5';
+import { headAt, shieldAt } from './lid.js?v=38fdbcc5';
+import { makeFlow, clock } from './flow.js?v=38fdbcc5';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }, i16 = s => new Int16Array(raw(s)), u16 = s => new Uint16Array(raw(s)), u8 = s => new Uint8Array(raw(s));
 export const B = { hips: 0, waist: 1, chest: 2, head: 3, armR: 4, foreR: 5, handR: 6, armL: 7, foreL: 8, handL: 9, legR: 10, shinR: 11, footR: 12, legL: 13, shinL: 14, footL: 15, colR: 16, colL: 17 }, BONES = 18, ROW = BONES * 3 + 10;
@@ -102,7 +102,7 @@ export const looks = (code, woman) => { if (OWN[code]) return { ...OWN[code] }; 
 const SMALL = matchMedia('(pointer:coarse)').matches; // phones get half-size pictures: sharp enough there, a quarter of the memory
 const pic = (f, srgb, then) => { const t = new THREE.Texture(); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; const im = new Image(); im.onload = () => { if (SMALL) { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; } else t.image = im; t.needsUpdate = true; then?.(t); }; im.src = new URL(f, import.meta.url.startsWith('blob:') ? location.href : import.meta.url).href; return t; };
 let faces = null; const facePics = () => faces ||= { skin: pic('skin.webp', true, () => faces.ready.value = 1), brow: pic('brow.webp', false), ready: { value: 0 } };
-let styles = null; const cuts = {}; export const hairReady = () => styles ||= import('./hair.js?v=8ab679c3').then(m => m.default);
+let styles = null; const cuts = {}; export const hairReady = () => styles ||= import('./hair.js?v=38fdbcc5').then(m => m.default);
 const terms = (x, y, z) => { x = (x - .05) * 8; y = (y - 1.55) * 8; z *= 8; return [1, x, y, z, x * x, y * y, z * z, x * y, x * z, y * z, x * x * x, y * y * y, z * z * z, x * x * y, x * x * z, y * y * x, y * y * z, z * z * x, z * z * y, x * y * z]; };
 // fetch the styles one after another while nothing else is going on, so nobody is seen without hair
 let warmed = false; const warm = () => { if (warmed) return; warmed = true; const go = names => { if (!names.length) return; cutOf(names[0], () => setTimeout(go, 250, names.slice(1))); }; setTimeout(() => hairReady().then(S => go(Object.keys(S))), 2500); };
