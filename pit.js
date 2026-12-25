@@ -1,7 +1,7 @@
 // Tyres, race strategy and the pit lane. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=0b9aed6e';
-import { PIT as RULE } from './rules.js?v=0b9aed6e';
-import { AIR, wetK, wearRate } from './weather.js?v=0b9aed6e';
+import * as K from './circuit.js?v=e2ede421';
+import { PIT as RULE } from './rules.js?v=e2ede421';
+import { AIR, wetK, wearRate } from './weather.js?v=e2ede421';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 // ---- tyres. Each type lasts a set number of laps, worked out from the race distance and the driver's tyre care (a rating from 60 to 99).
@@ -59,7 +59,7 @@ export function makePit(c, box = P.box, rnd = Math.random) { const p = { on: fal
     if (p.phase === 'out') to = c.s < P.wallB ? LIMIT : SAFE[c.i]; const up = Math.min(K.push(c.v) * (c.tune || 1) * 1.25, 17), dv = clamp(to - c.v, -33 * dt, up * dt); c.v = Math.max(0, c.v + dv); const a = dv / dt; c.thr = a > .5 ? clamp(a / 9) : a > -1 ? .15 : 0; c.brk = a < -2 ? clamp(-a / 30) : 0;
     const s = c.s + c.v * dt, l0 = lat(s), l1 = lat(s + 2), q = K.place(s, l0), k = Math.atan2(l1 - l0, 2) + p.yaw0 * Math.exp(-p.spent * 5), yaw = Math.atan2(q.tz, q.tx) + k; c.w = Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)) / dt; c.yaw = yaw; c.x = q.x; c.z = q.z; c.i = q.i; c.s = ((s % K.LENGTH) + K.LENGTH) % K.LENGTH; c.lat = l0; c.u = 0; c.off = false;
     c.delta += (clamp(Math.atan(3.4 * c.w / Math.max(4, c.v)), -.3, .3) - c.delta) * Math.min(1, dt * 10); c.steer = clamp(c.delta / .3, -1, 1); c.surface = 'road'; c.wheels = ['road', 'road', 'road', 'road']; c.slip = c.slipF = c.hit = c.tc = c.abs = c.esc = c.spin = c.lock = 0; c.wings = 0; c.open = c.boost = false; const e = 1 - Math.exp(-dt * 11); c.g += (clamp((c.v - v0) / dt / 9.81, -5, 2) - c.g) * e; c.gl += (clamp(c.v * c.w / 9.81, -2, 2) - c.gl) * e;
-    const UP = [0, 26, 36, 46, 56, 66.5, 77, 87]; c.up = Math.max(0, c.up - dt * 7); c.down = Math.max(0, c.down - dt * 7); while (c.gear < 8 && c.v > UP[c.gear]) c.gear++; while (c.gear > 1 && c.v < UP[c.gear - 1] * .88) c.gear--; c.rpm = clamp((c.v - (c.gear > 1 ? UP[c.gear - 1] * .62 : 0)) / ((UP[c.gear] ?? 100) - (c.gear > 1 ? UP[c.gear - 1] * .62 : 0)), .12, 1); if (c.tyre) wearTyres(c, dt);
+    const UP = [0, 26, 36, 46, 56, 66.5, 77, 87]; c.up = Math.max(0, c.up - dt * 5.2); c.down = Math.max(0, c.down - dt * 5.2); while (c.gear < 8 && c.v > UP[c.gear]) c.gear++; while (c.gear > 1 && c.v < UP[c.gear - 1] * .88) c.gear--; c.rpm = clamp((c.v - (c.gear > 1 ? UP[c.gear - 1] * .62 : 0)) / ((UP[c.gear] ?? 100) - (c.gear > 1 ? UP[c.gear - 1] * .62 : 0)), .12, 1); if (c.tyre) wearTyres(c, dt);
     if (p.phase === 'out' && c.s >= OUT2 && c.s < OUT2 + 200) { p.on = false; p.phase = ''; c.w = 0; c.ghost = 1.4; } };
   p.leave = () => { const s = p.box; c.put(s, laneLat(s, p.box)); p.on = true; p.phase = 'out'; p.t = 0; p.spent = 9; p.s0 = s - 60; p.s1 = s - 30; p.lat0 = c.lat; p.yaw0 = 0; p.call = p.done = false; p.mended = null; }; // out of the garage
   p.jack = () => p.phase === 'stop' ? Math.min(1, p.t / .22) * clamp((p.need - .05 - p.t) / .16) : 0; p.wheel = j => { const u = p.phase === 'stop' ? p.t / p.base : p.phase === 'out' ? (p.last + p.t) / p.base : 9, lag = [0, .015, .03, .02][j], late = p.slow === j ? p.slowBy / p.base : 0; return late && u > STOP.home ? Math.max(STOP.home, u - lag - late) : u - lag; }; // how far one corner has got

@@ -1,6 +1,6 @@
 // The career, in two kinds. Driver: you are only a driver, with contracts, rivals, your own money and your own skills; the team runs itself. Team: you run the team and drive one of its cars, with parts, buildings, sponsors and a teammate to hire. Plain data and sums, no drawing here.
-import { POINTS } from './rules.js?v=0b9aed6e';
-import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=0b9aed6e';
+import { POINTS } from './rules.js?v=e2ede421';
+import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength } from './teams.js?v=e2ede421';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), copy = o => JSON.parse(JSON.stringify(o));
 // the season: circuit, night, laps, and how likely rain is there
 export const ROUNDS = [['bahrain', 1, 5, 0], ['suzuka', 0, 5, .4], ['kyalami', 0, 7, .25], ['monaco', 0, 7, .25], ['montreal', 0, 5, .4], ['silverstone', 0, 7, .45], ['spa', 0, 5, .55], ['zandvoort', 0, 7, .4], ['monza', 0, 7, .2], ['singapore', 1, 5, .4], ['austin', 0, 5, .15], ['interlagos', 1, 10, .45]].map(([track, night, laps, wet]) => ({ track, night, laps, wet }));

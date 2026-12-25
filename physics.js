@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=0b9aed6e';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=0b9aed6e';
-import { wearTyres } from './pit.js?v=0b9aed6e';
+import * as K from './circuit.js?v=e2ede421';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=e2ede421';
+import { wearTyres } from './pit.js?v=e2ede421';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];
@@ -85,7 +85,7 @@ export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
     if (c.surface === 'gravel' && Math.abs(c.u) > 17) { const m = sgn(c.u), f = Math.cos(c.yaw), q = Math.sin(c.yaw); c.crash = { j: 12, g: 14 }; tumble([-q * m, f * m, true], 26); return c; } // sideways into deep gravel at speed: it digs in and rolls
     walls(); if (c.wreck) return c;
     // gears, battery and what the driver feels
-    c.up = Math.max(0, c.up - dt * 7); c.down = Math.max(0, c.down - dt * 7); if (c.gear < 8 && c.v > UP[c.gear] && c.thr > .3 && !c.cut) { c.gear++; c.up = 1; c.cut = .04; } if (c.gear > 1 && c.v < UP[c.gear - 1] * .88 && !c.cut) { c.gear--; c.down = 1; c.cut = .08; }
+    c.up = Math.max(0, c.up - dt * 5.2); c.down = Math.max(0, c.down - dt * 5.2); if (c.gear < 8 && c.v > UP[c.gear] && c.thr > .3 && !c.cut) { c.gear++; c.up = 1; c.cut = .04; } if (c.gear > 1 && c.v < UP[c.gear - 1] * .88 && !c.cut) { c.gear--; c.down = 1; c.cut = .08; }
     const lo = c.gear > 1 ? UP[c.gear - 1] * .62 : 0, hi = UP[c.gear] ?? 100; c.rpm = V < 1 ? .06 + c.thr * .6 : clamp((c.v - lo) / (hi - lo) + c.spin * c.thr * .15, .1, 1);
     c.kw = V < 1 ? 0 : c.brk > .05 ? -350 * Math.min(1, c.brk * 1.6) : c.thr > .1 ? c.thr * (boost ? 350 : V > 80 ? 60 : 230) : -140; c.soc = clamp(c.soc - c.kw * dt / (c.kw < 0 ? 2500 : 6500 * (c.save || 1)), .05, 1);
     const e = 1 - Math.exp(-dt * 11), acc = (Math.abs(c.v) - Math.abs(v0)) / dt / 9.81; c.g += (clamp(acc, -7, 3) - c.g) * e; c.gl += (clamp(ay / 9.81, -6, 6) - c.gl) * e; c.off = c.wheels.every(w => w !== 'road'); if (c.tyre) wearTyres(c, dt); return c; };

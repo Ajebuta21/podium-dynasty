@@ -1,10 +1,10 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=0b9aed6e';
-import { makeCar, makeAI, AIDS } from './physics.js?v=0b9aed6e';
-import { AIR, clear } from './weather.js?v=0b9aed6e';
-import { lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS } from './pit.js?v=0b9aed6e';
-import { ONE_TYPE } from './rules.js?v=0b9aed6e';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=0b9aed6e';
+import * as K from './circuit.js?v=e2ede421';
+import { makeCar, makeAI, AIDS } from './physics.js?v=e2ede421';
+import { AIR, clear } from './weather.js?v=e2ede421';
+import { lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS } from './pit.js?v=e2ede421';
+import { ONE_TYPE } from './rules.js?v=e2ede421';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength } from './teams.js?v=e2ede421';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 export const PACE = { Easy: [.70, .80], Medium: [.80, .885], Hard: [.89, .955] };

@@ -132,35 +132,35 @@ body.t #endq{display:none}
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=0b9aed6e';
-import { FONTS } from './livery.js?v=0b9aed6e';
-import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=0b9aed6e';
-import * as K from './circuit.js?v=0b9aed6e';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=0b9aed6e';
-import { buildWorld } from './world.js?v=0b9aed6e';
-import { makeFinish, mirrored, mirrorU } from './look.js?v=0b9aed6e';
-import { makeRace, lineup, PACE } from './race.js?v=0b9aed6e';
-import { ONE_TYPE } from './rules.js?v=0b9aed6e';
-import * as C from './career.js?v=0b9aed6e';
-import { makeField } from './field.js?v=0b9aed6e';
-import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=0b9aed6e';
-import { makeRain } from './rain.js?v=0b9aed6e';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=0b9aed6e';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=0b9aed6e';
-import { makePad } from './pad.js?v=0b9aed6e';
-import { makeSound } from './sound.js?v=0b9aed6e';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=0b9aed6e';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=0b9aed6e';
-import { FOLK } from './crowd.js?v=0b9aed6e';
-import { makePicture } from './picture.js?v=0b9aed6e';
-import { makeBlueprint } from './blueprint.js?v=0b9aed6e';
-import { makeCrew } from './crew.js?v=0b9aed6e';
-import { makePaddock } from './paddock.js?v=0b9aed6e';
-import { makeShow } from './show.js?v=0b9aed6e';
-import { makePeople, looks as faceOf, badges } from './folk.js?v=0b9aed6e';
-import { POINTS } from './rules.js?v=0b9aed6e';
-import { makeHQ, outline, swatch } from './hq.js?v=0b9aed6e';
-import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=0b9aed6e';
+import { buildCar, TEAMS } from './car.js?v=e2ede421';
+import { FONTS } from './livery.js?v=e2ede421';
+import { DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=e2ede421';
+import * as K from './circuit.js?v=e2ede421';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=e2ede421';
+import { buildWorld } from './world.js?v=e2ede421';
+import { makeFinish, mirrored, mirrorU } from './look.js?v=e2ede421';
+import { makeRace, lineup, PACE } from './race.js?v=e2ede421';
+import { ONE_TYPE } from './rules.js?v=e2ede421';
+import * as C from './career.js?v=e2ede421';
+import { makeField } from './field.js?v=e2ede421';
+import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=e2ede421';
+import { makeRain } from './rain.js?v=e2ede421';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=e2ede421';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=e2ede421';
+import { makePad } from './pad.js?v=e2ede421';
+import { makeSound } from './sound.js?v=e2ede421';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=e2ede421';
+import { makeMusic, THEME, MAXSONGS } from './music.js?v=e2ede421';
+import { FOLK } from './crowd.js?v=e2ede421';
+import { makePicture } from './picture.js?v=e2ede421';
+import { makeBlueprint } from './blueprint.js?v=e2ede421';
+import { makeCrew } from './crew.js?v=e2ede421';
+import { makePaddock } from './paddock.js?v=e2ede421';
+import { makeShow } from './show.js?v=e2ede421';
+import { makePeople, looks as faceOf, badges } from './folk.js?v=e2ede421';
+import { POINTS } from './rules.js?v=e2ede421';
+import { makeHQ, outline, swatch } from './hq.js?v=e2ede421';
+import { TYRES, SLICKS, ALL, STOP, choices, bestFor, twoTypes, lapsOf, worn, laneLat, IN, OUT2 } from './pit.js?v=e2ede421';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK + (AIR.wet > .1 ? '-wet' : '') : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); } catch { } } };
 if (touchy) document.body.classList.add('t');
@@ -326,7 +326,7 @@ function finishTick(real) { const me = race.me; if (!fin) { cine(true); $('skip'
 const star = makePeople(1, { head: 'face', logos }), lid = new THREE.Group(); { const c = parts.Helmet.clone(true), b = new THREE.Box3(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.updateMatrixWorld(true); b.setFromObject(c); const m = b.getCenter(new THREE.Vector3()); c.position.copy(m.negate()); lid.add(c); lid.matrixAutoUpdate = false; } scene.add(star.mesh, lid); star.mesh.visible = lid.visible = false; const spotM = new THREE.Matrix4(), putM = new THREE.Matrix4();
 let empty = false; const seated = []; car.traverse(o => { if (/^(Helmet|Driver_|Hand_|UpperArm_|Thigh_|Shin_|Boot_)/.test(o.name)) seated.push(o); });
 function greet(t) { const on = mode === 'menu' && !document.body.classList.contains('hq'); const gone = on + '|' + !!scene1; if (gone !== empty) { empty = gone; for (const o of seated) o.visible = !on && !scene1 && !(o.name === 'Helmet' && view === "Driver's eye"); } star.mesh.visible = lid.visible = on; if (!on) return; const q = still ? 0 : t, team = inCareer() ? career.team : cfg.team, T = TEAMS[team], me = DRIVERS.filter(d => d[2] === team)[+cfg.seat || 0], L = faceOf(inCareer() ? career.name : me ? me[1] : team, inCareer() ? cfg.dvoice === 'NGA' : undefined), br = Math.sin(q * 1.5) * .004, sh = Math.sin(q * .37) * .5 + Math.sin(q * .23 + 1) * .5; car.updateMatrixWorld(); spotM.makeRotationY(cam.aspect > 1 ? .62 : .5).setPosition(cam.aspect > 1 ? .74 : 1.75, 0, cam.aspect > 1 ? -1.80 : -1.95).premultiply(car.matrixWorld); star.clear();
-  const J = star.add(spotM, { at: [0, .943 + br, .012 + sh * .010], roll: -.02, side: .035, tip: -.02, bend: .03 + br * 3, twist: .05 + sh * .05, look: sh * .16, nod: .02 + br * 2, feet: [[.05, .085, .15], [-.05, .085, -.13]], toes: [[-.22, 0], [.25, 0]], hands: [[.085, .86 + br, .30], [.10, 1.02 + br, -.30]], elbows: [[-.75, -.35, .55], [-.75, -.2, -.65]], palms: [[-.2, .1, -1], [-.1, .35, 1]], hold: [0, .35], curl: [.12, .35] }, { suit: T.suit, trim: T.glove, row: Object.keys(TEAMS).indexOf(team), bright: .3, ...L }); star.done(); const p = J.palmL; putM.makeRotationY(.35).setPosition(p[0] + .035, p[1] + .10, p[2] + .02); lid.matrix.multiplyMatrices(spotM, putM); lid.matrixWorldNeedsUpdate = true; }
+  const J = star.add(spotM, { at: [0, .943 + br, .012 + sh * .010], roll: -.02, side: .035, tip: -.02, bend: .03 + br * 3, twist: .05 + sh * .05, look: sh * .16, nod: .02 + br * 2, feet: [[.05, .085, .15], [-.05, .085, -.13]], toes: [[-.22, 0], [.25, 0]], hands: [[.085, .86 + br, .30], [.10, 1.02 + br, -.30]], elbows: [[-.75, -.35, .55], [-.75, -.2, -.65]], palms: [[-.2, .1, -1], [-.1, .35, 1]], hold: [0, .35], curl: [.16, [2, .75]], smile: .25 }, { bare: 1, suit: T.suit, trim: T.glove, row: Object.keys(TEAMS).indexOf(team), bright: .3, ...L }); star.done(); const p = J.palmL; putM.makeRotationY(.35).setPosition(p[0] + .035, p[1] + .10, p[2] + .02); lid.matrix.multiplyMatrices(spotM, putM); lid.matrixWorldNeedsUpdate = true; }
 function podium() { race.settle(); fin = 0; doneT = 0; const top = race.order.filter(o => o.end !== null).slice(0, 3); if (top.length < 3) { endPodium(); return; } mode = 'podium'; big(); cine(true); $('cine').className = 'fade'; void $('cine').offsetWidth; $('cine').className = 'fadein'; show.start(top.map(o => ({ name: o.name, code: o.code, team: o.team, me: o.me && !race.watch, woman: cfg.dvoice === 'NGA' })), `${K.NAME} Grand Prix`, inCareer() && !race.watch ? about() : `${race.laps} lap${race.laps > 1 ? 's' : ''}`); field.group.visible = false; car.visible = false; cars0 = top; noise?.cheer(1.6); $('skip').textContent = 'Skip'; }
 function endPodium() { show.stop(); car.visible = true; field.group.visible = true; mode = race.watch ? 'watch' : 'race'; doneT = 1; cine(false); document.body.classList.add('cine'); setView('TV'); if (S.pit?.on) S.pit.reset(); results(); }
 // paper confetti over the picture

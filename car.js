@@ -1,11 +1,12 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres } from './livery.js?v=0b9aed6e';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=0b9aed6e';
-import { glove as realGlove, build as realBody } from './folk.js?v=0b9aed6e';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=0b9aed6e';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=0b9aed6e';
+import { TEAMS, applyLivery, tyres } from './livery.js?v=e2ede421';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=e2ede421';
+import { glove as realGlove, build as realBody } from './folk.js?v=e2ede421';
+import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=e2ede421';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=e2ede421';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=e2ede421';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -143,18 +144,6 @@ function surf(f, nu, nv) { // f(u, v) -> [point, texU, texV]; winding is chosen 
   if (s < 0) for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
   g.setIndex(idx); return smoothSeams(g);
 }
-// Helmet surface, addressed by heading (az, 0 = straight ahead) and height (dy, -1..1)
-// The shell is not a ball: a long skull, a flat brow, straight cheeks, a chin bar that stands out in front of the visor and a wide opening for the neck
-const rise = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, CROWN = 2.12;
-function headAt(az, dy, off = 0) {
-  const p = dy > 0 ? CROWN : 4.6, c = Math.max(0, 1 - Math.abs(dy) ** p) ** (1 / p), C = Math.cos(az), S = Math.sin(az), e = 2 + .45 * rise(.8, .05, dy), k = (Math.abs(C) ** e + Math.abs(S) ** e) ** (-1 / e);
-  const chin = .027 * rise(-.19, -.40, dy) * (1 - .72 * rise(-.62, -.95, dy)), brow = .004 * Math.exp(-(((dy - .46) / .13) ** 2)), nape = .007 * Math.exp(-(((dy + .02) / .4) ** 2)) - .010 * rise(-.55, -.87, dy);
-  const x = C * k * (C > 0 ? .139 * c + chin + brow : .153 * c + nape), z = S * k * .1215 * c * (1 - .05 * Math.max(0, dy)), y = dy * (dy > 0 ? .135 : .148) - .012 * rise(-.35, -.87, dy) * C;
-  const n = V(C * k * c / .15, dy / .14, S * k * c / .12).normalize(); return V(x, y, z).addScaledVector(n, off);
-}
-const crownAt = (x, z, off = 0) => headAt(Math.atan2(z, x), Math.max(0, 1 - Math.hypot(x, z) ** CROWN) ** (1 / CROWN), off); // a place on top, seen from above: x and z from -1 to 1
-// The visor: a curved shield, tall in front and drawn in to its pivots at the sides. u runs from ear to ear, v from the lower edge to the upper
-const SHIELD = { A: 1.30, up: u => .335 - .09 * Math.abs(u) ** 3, lo: u => -.205 + .175 * Math.abs(u) ** 2.4 }, shieldAt = (u, v, off = 0) => { const hi = SHIELD.up(u), lo = SHIELD.lo(u), m = (hi + lo) / 2, h = (hi - lo) / 2 * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 9)); return headAt(u * SHIELD.A, m + (v * 2 - 1) * h, off); };
 const patch = (az0, dy0, A, B, off, e = 4, nu = 72, nv = 14) => surf((u, v) => { // rounded panel lying on the helmet
   const t = u * 2 * Math.PI, q = x => Math.sign(x) * Math.abs(x) ** (2 / e), a = q(Math.cos(t)) * A * v, b = q(Math.sin(t)) * B * v;
   return [headAt(az0 + a, dy0 + b, off * (1 - v ** 10) + .0004), .5 - a / A / 2, .5 + b / B / 2];
@@ -337,9 +326,9 @@ export function buildCar() {
 
   // Gloved hands. Built around the grip (origin = grip centre) with true finger proportions, and hinged on it.
   const GX = .1392;
-  { const { p, c, i } = realGlove(), cn = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(i), 1)); g.computeVertexNormals(); const n = g.attributes.normal.array; let t = 0; for (let q = 0; q < c.length; q += 3) if (c[q + 2] > .006 && c[q] < .09) t += n[q + 2]; if (t < 0) for (let q = 0; q < n.length; q++) n[q] = -n[q]; return n; })(); // a real hand closed on the grip, with its place on the hand kept for the stitching
-    for (const m of [1, -1]) { const k = 'Hand_' + (m > 0 ? 'R' : 'L'); part(k, V(0, 0, GX * m), V(0, 0, 0), parts.SteeringWheel); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.slice(), 3)); g.setAttribute('aC', new THREE.BufferAttribute(c, 3)); g.setAttribute('aN', new THREE.BufferAttribute(cn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); const ix = Uint32Array.from(i); g.setIndex(new THREE.BufferAttribute(ix, 1)); turn(g);
-      if (m < 0) { const a = g.attributes.position; for (let q = 0; q < a.count; q++) a.setZ(q, -a.getZ(q)); for (let q = 0; q < ix.length; q += 3) [ix[q + 1], ix[q + 2]] = [ix[q + 2], ix[q + 1]]; } g.computeVertexNormals(); const n = c.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let q = 0; q < n; q++) { const t = Math.min(1, Math.max(0, (.020 - c[q * 3]) / .034)), w = t * t * (3 - 2 * t); si[q * 4 + 1] = 1; sw[q * 4] = 1 - w; sw[q * 4 + 1] = w; } g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); const o = new THREE.SkinnedMesh(g, M.glove); o.frustumCulled = false; o.name = k + '_glove'; o.castShadow = o.receiveShadow = true; parts[k].add(o); } gloveCloth(M.glove); }
+  { const { p, c, i, o: off } = realGlove(), cn = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(i), 1)); g.computeVertexNormals(); const n = g.attributes.normal.array; let t = 0; for (let q = 0; q < c.length; q += 3) if (c[q + 2] > .006 && c[q] < .09) t += n[q + 2]; if (t < 0) for (let q = 0; q < n.length; q++) n[q] = -n[q]; return n; })(); // a real hand closed on the grip, with its place on the hand kept for the stitching
+    for (const m of [1, -1]) { const k = 'Hand_' + (m > 0 ? 'R' : 'L'); part(k, V(0, 0, GX * m), V(0, 0, 0), parts.SteeringWheel); let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.slice(), 3)); g.setAttribute('aC', new THREE.BufferAttribute(c, 3)); g.setAttribute('aN', new THREE.BufferAttribute(cn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); const ix = Uint32Array.from(i); g.setIndex(new THREE.BufferAttribute(ix, 1)); turn(g); const mo = new THREE.BufferAttribute(new Float32Array(off.length), 3); for (let q = 0; q < off.length; q += 3) mo.setXYZ(q / 3, -off[q + 2], off[q + 1], off[q] * m); g.morphAttributes.position = [mo]; g.morphTargetsRelative = true;
+      if (m < 0) { const a = g.attributes.position; for (let q = 0; q < a.count; q++) a.setZ(q, -a.getZ(q)); for (let q = 0; q < ix.length; q += 3) [ix[q + 1], ix[q + 2]] = [ix[q + 2], ix[q + 1]]; } g.computeVertexNormals(); const n = c.length / 3, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let q = 0; q < n; q++) { const t = Math.min(1, Math.max(0, (.020 - c[q * 3]) / .034)), w = t * t * (3 - 2 * t); si[q * 4 + 1] = 1; sw[q * 4] = 1 - w; sw[q * 4 + 1] = w; } g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); const o = new THREE.SkinnedMesh(g, M.glove); o.frustumCulled = false; o.updateMorphTargets(); o.morphTargetInfluences[0] = 1; o.name = k + '_glove'; o.castShadow = o.receiveShadow = true; parts[k].add(o); } gloveCloth(M.glove); }
 
   // Arms: shoulder, elbow and wrist. Bone lengths never change; pose() solves the angles.
   const UA = .285, FA_ = .262, SH = V(-.158, .532, .166);
@@ -464,12 +453,14 @@ export function buildCar() {
   const Zq = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -TILT), q = new THREE.Quaternion(), axis = outer.clone().sub(hinge).normalize();
   for (const k of ['FR', 'FL', 'RR', 'RL']) parts['Wheel_' + k].rotation.order = 'YXZ';
   const LOCK = 1.15; // steering-wheel travel each way, radians
+  // a gear shift: the fingers snap the paddle in, the wrist and knuckles go with them, and it springs back
+  const pull = u => u <= 0 ? 0 : u > .68 ? Math.sin((1 - u) / .32 * Math.PI / 2) : (1 - Math.cos(u / .68 * Math.PI)) / 2, tugs = { R: 0, L: 0 }, tug = k => tugs[k];
   function pose({ steer = 0, wings = 0, look = steer * .40, throttle = 0, brake = 0, up = 0, down = 0, g = -brake * 4 + throttle * .8 } = {}) {
     const Q = parts.SteeringWheel.quaternion.copy(Zq).multiply(q.setFromAxisAngle(V(1, 0, 0), steer * LOCK));
-    parts.Helmet.rotation.set(steer * .15, -look, g * .016); parts.Paddle_R.rotation.y = -up * .11; parts.Paddle_L.rotation.y = down * .11; // braking throws the head forward
+    parts.Helmet.rotation.set(steer * .15, -look, g * .016); { const pu = pull(up), pd = pull(down); parts.Paddle_R.rotation.y = -pu * .15; parts.Paddle_L.rotation.y = pd * .15; for (const [k, v] of [['R', pu], ['L', pd]]) { const o = parts['Hand_' + k].getObjectByName('Hand_' + k + '_glove'); if (o?.morphTargetInfluences) o.morphTargetInfluences[0] = 1 - v; o && (o.userData.pull = v); } } // two fingers pull the paddle in and let it spring back; // braking throws the head forward
     for (const m of [1, -1]) { // each hand turns freely about its grip; pick the angle that keeps the wrist straightest
       let best; const N = 24, cost = [], up = -m * steer, slip = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -steer * LOCK * .30).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), .33 + .10 * up)); // up: this hand is the high one. The palm slips round the grip a little, so the wrist need not follow the whole turn
-      const solve = a => { const hq = slip.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x + .020 * up, SH.y + .024 * up, SH.z * m);
+      const solve = a => { tugs.R = pull(up); tugs.L = pull(down); const hq = slip.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x + .020 * up, SH.y + .024 * up, SH.z * m);
         const e = T.clone().sub(S0); let d = e.length(); e.normalize();
         const slack = (UA + FA_) * .985, reach = Math.max(0, d - slack + .03); const give = Math.min(.09, reach * reach / (reach + .03) * 1.6); S0.addScaledVector(e, give); d = Math.min(d - give, slack); // the shoulder blade slides forward before the arm locks out
         const ca = (UA * UA + d * d - FA_ * FA_) / (2 * UA * d), P = V(0, -1, (.34 + (up > 0 ? .55 : .20) * up) * m); P.addScaledVector(e, -P.dot(e)).normalize();
@@ -479,7 +470,7 @@ export function buildCar() {
       if (best.i > 0 && best.i < N) { const [l, c, r] = [cost[best.i - 1], best.c, cost[best.i + 1]]; best = solve(best.a + .5 * (l - r) / (l - 2 * c + r) * 1.1 / N); }
       const k = m > 0 ? 'R' : 'L', basis = y => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(best.n, y, best.n.clone().cross(y)));
       const uq = basis(best.E.clone().sub(best.S0).normalize()), fq = basis(best.fore);
-      parts['Hand_' + k].quaternion.copy(best.hq); parts['UpperArm_' + k].position.copy(best.S0); parts['UpperArm_' + k].quaternion.copy(uq); parts['Forearm_' + k].quaternion.copy(uq.invert().multiply(fq)); pose.info ??= {}; pose.info[k] = best;
+      parts['Hand_' + k].quaternion.copy(best.hq).multiply(q.setFromAxisAngle(V(0, 0, 1), -.13 * tug(k))); parts['UpperArm_' + k].position.copy(best.S0); parts['UpperArm_' + k].quaternion.copy(uq); parts['Forearm_' + k].quaternion.copy(uq.invert().multiply(fq)); pose.info ??= {}; pose.info[k] = best;
     }
     for (const m of [1, -1]) { const k = m > 0 ? 'R' : 'L', on = m > 0 ? throttle : brake, th = REST - on * PUSH[k], H = V(HEEL.x, HEEL.y, HEEL.z * m);
       const lift = m > 0 ? .05 * Math.max(0, 1 - on * 9) * Math.min(1, brake * 5) : .06 * Math.max(0, 1 - on * 9), fa = th + lift; // an idle foot hovers just off its pedal

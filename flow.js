@@ -1,0 +1,31 @@
+// Weight and momentum. When a movement is switched for another, a real body does not jump: it carries on for a moment and settles into the new one.
+// Each part remembers where it was and how fast it moved. If the next frame asks for more than muscles can do, the difference is kept and let go over about a fifth of a second.
+export const clock = { show: 0, crew: 0 };
+const K = 17, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+export function makeFlow() { const who = new Map(); let h, dt, M, on = false;
+  const turn = (v, inv) => inv ? [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[4] * v[0] + M[5] * v[1] + M[6] * v[2], M[8] * v[0] + M[9] * v[1] + M[10] * v[2]] : [M[0] * v[0] + M[4] * v[1] + M[8] * v[2], M[1] * v[0] + M[5] * v[1] + M[9] * v[2], M[2] * v[0] + M[6] * v[1] + M[10] * v[2]];
+  // one part: r is where the script wants it, most is the hardest pull a person manages
+  const ease = (key, r, most, ring) => { const n = r.length; let c = h.parts[key]; if (!c || c.seen !== h.n - 1) { h.parts[key] = { seen: h.n, r: r.slice(), v: r.map(() => 0), o: r.map(() => 0), ov: r.map(() => 0), y: r.slice(), yv: r.map(() => 0), young: 1 }; return r; }
+    c.seen = h.n; if (dt <= 0) return c.y; const d = r.map((v, i) => ring ? wrap(v - c.r[i]) : v - c.r[i]); let miss = 0; for (let i = 0; i < n; i++) miss = Math.max(miss, Math.abs(d[i] - c.v[i] * dt)); if (!c.young && miss > most * dt * dt + .0012) for (let i = 0; i < n; i++) { const go = c.y[i] + c.yv[i] * dt - r[i], w = d[i] / dt; c.o[i] = ring ? wrap(go) : go; c.ov[i] = miss > most * dt * dt * 4 ? c.yv[i] : c.yv[i] - w; }
+    else { const e = Math.exp(-K * dt); for (let i = 0; i < n; i++) { const a = c.o[i], b = c.ov[i] + K * a; c.o[i] = (a + b * dt) * e; c.ov[i] = (c.ov[i] - K * b * dt) * e; } }
+    c.young = 0; const y = r.map((v, i) => v + c.o[i]); for (let i = 0; i < n; i++) { c.yv[i] = (ring ? wrap(y[i] - c.y[i]) : y[i] - c.y[i]) / dt; c.v[i] = d[i] / dt; c.r[i] = r[i]; } c.y = y; return y; };
+  // a whole hand: what is left over is kept as a turn about an axis, so it swings round like a joint even when it has to end up the other way
+  const X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], D = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // hands are three columns: fingers, palm, and the side between them
+  const spin = (R, o) => { const a = Math.hypot(...o); if (a < 1e-6) return R; const n = o.map(c => c / a), c = Math.cos(a), s = Math.sin(a); return R.map(v => { const x = X(n, v), d = D(n, v) * (1 - c); return v.map((q, i) => q * c + x[i] * s + n[i] * d); }); };
+  const between = (A, B, hint) => { let x = [0, 0, 0], tr = 0; for (let k = 0; k < 3; k++) { const q = X(A[k], B[k]); x = x.map((v, i) => v + q[i]); tr += D(A[k], B[k]); } const s = Math.hypot(...x) / 2, t = Math.atan2(s, (tr - 1) / 2); if (s > 1e-3) return x.map(v => v / (2 * s) * t); if (tr > 0) return x.map(v => v / 2); const n = hint && Math.hypot(...hint) > .1 ? hint : A[0], m = Math.hypot(...n); return n.map(v => v / m * Math.PI); };
+  const swing = (key, r, most, K) => { let c = h.parts[key]; if (!c || c.seen !== h.n - 1) { h.parts[key] = { seen: h.n, r, y: r, wr: [0, 0, 0], wy: [0, 0, 0], o: [0, 0, 0], ov: [0, 0, 0], young: 1 }; return r; }
+    c.seen = h.n; if (dt <= 0) return c.y; const w = between(c.r, r).map(q => q / dt), miss = Math.hypot(...w.map((q, i) => q - c.wr[i])) * dt, lim = most * dt * dt + .004;
+    if (!c.young && miss > lim) { const go = spin(c.y, c.wy.map(q => q * dt)); c.o = between(r, go, c.o); c.ov = miss > lim * 4 ? c.wy.slice() : c.wy.map((q, i) => q - w[i]); }
+    else { const e = Math.exp(-K * dt); for (let i = 0; i < 3; i++) { const a = c.o[i], b = c.ov[i] + K * a; c.o[i] = (a + b * dt) * e; c.ov[i] = (c.ov[i] - K * b * dt) * e; } }
+    c.young = 0; const y = spin(r, c.o); c.wy = between(c.y, y).map(q => q / dt); c.wr = w; c.r = r; c.y = y; return y; };
+  const api = { begin(id, place, time) { M = place; h = who.get(id); const far = h && Math.hypot(M[12] - h.x, M[14] - h.z) > .7; if (!h || far || time < h.t - 1e-6 || time - h.t > .14) who.set(id, h = { parts: {}, n: 0, t: time }); dt = time - h.t; h.t = time; h.n++; h.x = M[12]; h.z = M[14]; h.yaw = Math.atan2(-M[2], M[0]); on = true; return api; },
+    pos(k, v, most = 150) { const w = turn(v); for (let i = 0; i < 3; i++) w[i] += M[12 + i]; const y = ease(k, w, most); return turn([y[0] - M[12], y[1] - M[13], y[2] - M[14]], 1); },
+    hand(k, g, p, most = 420, K = 10) { const l = Math.hypot(...g), G = g.map(v => v / l), a = D(p, G), q = p.map((v, i) => v - G[i] * a), m = Math.hypot(...q) || 1, P = q.map(v => v / m), y = swing(k, [turn(G), turn(P), turn(X(G, P))], most, K); return [turn(y[0], 1), turn(y[1], 1)]; },
+    // the elbow hangs from the line between shoulder and hand. It swings round that line with its own weight, and is never thrown across when the arm points along the way it hangs
+    elbow(k, axis, pole, K = 13) { const e = turn(axis), w = turn(pole), l0 = Math.hypot(...w) || 1, flat = v => { const a = D(v, e); return v.map((q, i) => q - e[i] * a); }, un = v => { const l = Math.hypot(...v); return l > 1e-6 ? v.map(q => q / l) : null; }; const f = flat(w), sure = Math.min(1, Math.hypot(...f) / l0 / .35), want = un(f); let c = h.parts[k]; if (!c || c.seen !== h.n - 1) { h.parts[k] = { seen: h.n, y: want || pole, w: 0 }; return pole; }
+      c.seen = h.n; let y = un(flat(c.y)) || want || c.y; if (want && dt > 0) { const a = Math.atan2(D(X(y, want), e), D(y, want)), kk = K * K * sure; c.w = (c.w + kk * a * dt) / (1 + 2 * K * dt + kk * dt * dt); const t = c.w * dt, s = X(e, y), C = Math.cos(t), Z = Math.sin(t); y = y.map((q, i) => q * C + s[i] * Z); } c.y = y; return turn(y, 1); },
+    ang(k, v, most = 190) { return ease(k, v, most, 1); }, yaw(k, v, most = 190) { return wrap(ease(k, [v + h.yaw], most, 1)[0] - h.yaw); },
+    // fingers open before they close round something else
+    grip(k, v) { const g = Math.floor(v + 1e-4), a = Math.max(0, v - g); let c = h.parts[k]; if (!c || c.seen < h.n - 1) { h.parts[k] = { seen: h.n, g, a }; return v; } c.seen = h.n; const s = 8 * dt; if (c.g !== g) { c.a = Math.max(0, c.a - s * 1.4); if (c.a < .06) { c.g = g; } } else c.a += Math.max(-s, Math.min(s, a - c.a)); return c.g + Math.min(.999, c.a); } };
+  return api; }
