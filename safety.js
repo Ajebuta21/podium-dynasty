@@ -2,8 +2,8 @@
 // The body is one skin: a band that runs round the car (nose, sides, tail) and a cover on top (bonnet, cabin, boot). The race decides where the car is; this only draws it.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as K from './circuit.js?v=fe1dc954';
-import { mirrored } from './look.js?v=fe1dc954';
+import * as K from './circuit.js?v=d9862fc2';
+import { mirrored } from './look.js?v=d9862fc2';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), WHEEL = [1.36, -1.34], RAD = .356, ARCH = .398, mat = (color, roughness, metalness, more = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const cat = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);

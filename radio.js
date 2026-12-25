@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=fe1dc954';
-import { worn } from './pit.js?v=fe1dc954';
-import { original, byCode } from './teams.js?v=fe1dc954';
-import { CLIPS, STAMP } from './voices.js?v=fe1dc954';
+import * as K from './circuit.js?v=d9862fc2';
+import { worn } from './pit.js?v=d9862fc2';
+import { original, byCode } from './teams.js?v=d9862fc2';
+import { CLIPS, STAMP } from './voices.js?v=d9862fc2';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
