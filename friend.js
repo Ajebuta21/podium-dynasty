@@ -1,10 +1,10 @@
 // One race on up to four phones. Each phone drives its own car. The phone that opened the room also drives the computer's cars, the safety car and the
 // result. The other cars are shown from short notes sent about twenty times a second: where a car is, how fast, and which way it points. Between
 // two notes a car carries on along the road, so a slow connection does not make it jump. A car nobody has written about for a while is driven by the computer.
-import * as K from './circuit.js?v=f78d0d1c';
-import { body } from './physics.js?v=f78d0d1c';
-import { TYRES, lapsOf } from './pit.js?v=f78d0d1c';
-import { TEAMS } from './teams.js?v=f78d0d1c';
+import * as K from './circuit.js?v=f20df9e4';
+import { body } from './physics.js?v=f20df9e4';
+import { TYRES, lapsOf } from './pit.js?v=f20df9e4';
+import { TEAMS } from './teams.js?v=f20df9e4';
 export const QUIET = 1.1; // seconds without a note before the computer takes a car
 const L = K.LENGTH, BYTES = 22, HEAD = 22, SURF = ['road', 'kerb', 'tarmac', 'grass', 'gravel'], clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), num = (v, d = 0) => Number.isFinite(v) ? v : d, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
 const roadYaw = i => Math.atan2(K.C.TZ[i], K.C.TX[i]), PIT_KEYS = ['need', 'base', 'slow', 'slowBy', 'last', 'stops', 'bent'];
