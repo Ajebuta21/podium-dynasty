@@ -1,6 +1,6 @@
 // The driving lesson: what each step says and how it knows you have done it. No drawing here; game.js shows the words
-import * as K from './circuit.js?v=f20df9e4';
-import { IN } from './pit.js?v=f20df9e4';
+import * as K from './circuit.js?v=82d57695';
+import { IN } from './pit.js?v=82d57695';
 
 const L = K.LENGTH, ahead = (s, from) => ((s - from) % L + L) % L;
 // the start of the longest stretch where the wings may open: the place to try Boost

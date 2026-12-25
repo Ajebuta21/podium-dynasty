@@ -183,7 +183,7 @@ body.school #msg{left:calc(50% + 50px)}.mtop .quiet{white-space:nowrap}body.scho
 <div class="go"><button class="big" id="drive">Start session</button><button class="line" id="watch">Watch a lap</button></div></div></section>
 <section class="screen" id="hq" aria-label="Team HQ" hidden></section>
 <section class="screen" id="stop" hidden><div class="card"><h2>Paused</h2><ul id="hurts" hidden></ul><button class="big" id="cont">Continue</button><button class="line" id="endq2" hidden>End session</button><button class="line" id="again">Restart session</button><button class="line" id="reset">Put car back on track</button><button class="line" id="open2">Settings</button><button class="line" id="mute">Turn sound off</button><button class="line" id="exit">Exit to menu</button></div></section>
-<section class="screen" id="setup" hidden><div class="card"><h2>Settings</h2><div class="tabs" id="sets" role="group" aria-label="Sections"></div><div id="rows"></div><dl id="keys"><dt>W A S D, arrows</dt><dd>drive</dd><dt>Space</dt><dd>Boost</dd><dt>C</dt><dd>camera</dd><dt>P, then 1 2 3</dt><dd>box, then soft, medium or hard tyres</dd><dt>N</dt><dd>day or night</dd><dt>R</dt><dd>back on track, repaired</dd><dt>Esc</dt><dd>pause</dd></dl><dl id="padkeys"><dt>Left stick or arrows</dt><dd>steer</dd><dt>Right trigger, left trigger</dt><dd>throttle, brake</dd><dt>A</dt><dd>Boost</dd><dt>X</dt><dd>box this lap, or stay out</dd><dt>LB, RB</dt><dd>tyres for the next stop</dd><dt>Y</dt><dd>camera</dd><dt>View</dt><dd>back on track, repaired</dd><dt>Menu</dt><dd>pause</dd><dt>In menus</dt><dd>stick to move, A to choose, B to go back</dd></dl><button class="big" id="done">Done</button><p id="credit">Some body movements use recordings from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Circuit shapes come from the f1-circuits maps by Tomislav Bacinger (MIT licence), adjusted for the game. This game is not connected with any championship, team, driver or circuit.</p></div></section>
+<section class="screen" id="setup" hidden><div class="card"><h2>Settings</h2><div class="tabs" id="sets" role="group" aria-label="Sections"></div><div id="rows"></div><dl id="keys"><dt>W A S D, arrows</dt><dd>drive</dd><dt>Space</dt><dd>Boost</dd><dt>C</dt><dd>camera</dd><dt>P, then 1 2 3</dt><dd>box, then soft, medium or hard tyres</dd><dt>N</dt><dd>day or night</dd><dt>R</dt><dd>back on track, repaired</dd><dt>Esc</dt><dd>pause</dd></dl><dl id="padkeys"><dt>Left stick or arrows</dt><dd>steer</dd><dt>Right trigger, left trigger</dt><dd>throttle, brake</dd><dt>A</dt><dd>Boost</dd><dt>X</dt><dd>box this lap, or stay out</dd><dt>LB, RB</dt><dd>tyres for the next stop</dd><dt>Y</dt><dd>camera</dd><dt>View</dt><dd>back on track, repaired</dd><dt>Menu</dt><dd>pause</dd><dt>In menus</dt><dd>stick to move, A to choose, B to go back</dd></dl><button class="big" id="done">Done</button><p id="credit">Menu music from Pixabay: Alive by DM Sound Works, Music &amp; You and Champion by Kontraa. Some body movements use recordings from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Circuit shapes come from the f1-circuits maps by Tomislav Bacinger (MIT licence), adjusted for the game. This game is not connected with any championship, team, driver or circuit.</p></div></section>
 <section class="screen" id="results" hidden><div class="card"><h2 id="resh"></h2><p id="resn"></p><ol id="resl"></ol><div class="go"><button class="big" id="rerun">Race again</button><button class="line" id="home">Menu</button></div></div></section>
 <section class="screen" id="strat" hidden><div class="card"><h2>Race strategy</h2><div class="seg" id="whose" role="group" aria-label="Whose strategy" hidden></div><p id="stratn"></p><p id="orders" hidden></p><ol id="sky" aria-label="Forecast" hidden></ol><div id="plans" role="group" aria-label="Tyre strategy"></div><div class="go"><button class="big" id="topit" hidden>To the pit wall</button><button class="big" id="togrid">To the grid</button><button class="line" id="stratx">Back</button></div><button class="quiet" id="qfirst">Go to qualifying first</button></div></section>
 <section id="maker" aria-label="Create your driver" hidden></section>
@@ -191,43 +191,43 @@ body.school #msg{left:calc(50% + 50px)}.mtop .quiet{white-space:nowrap}body.scho
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=f20df9e4';
-import { FONTS } from './livery.js?v=f20df9e4';
-import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=f20df9e4';
-import * as K from './circuit.js?v=f20df9e4';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=f20df9e4';
-import { buildWorld } from './world.js?v=f20df9e4';
-import { makeFinish, mirrored, mirrorU } from './look.js?v=f20df9e4';
-import { makeSteps, LEVEL } from './school.js?v=f20df9e4';
-import { makeRace, lineup, PACE, OT } from './race.js?v=f20df9e4';
-import { ONE_TYPE } from './rules.js?v=f20df9e4';
-import * as C from './career.js?v=f20df9e4';
-import * as PR from './press.js?v=f20df9e4';
-import { makeWall } from './wall.js?v=f20df9e4';
-import { makeLink, newCode, cleanCode, canLink, VER, SEATS } from './link.js?v=f20df9e4';
-import { makeTwin, gridFor, cleanNick, okTeam } from './friend.js?v=f20df9e4';
-import { makeField } from './field.js?v=f20df9e4';
-import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=f20df9e4';
-import { makeRain } from './rain.js?v=f20df9e4';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=f20df9e4';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=f20df9e4';
-import { makePad } from './pad.js?v=f20df9e4';
-import { makeSound } from './sound.js?v=f20df9e4';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=f20df9e4';
-import { makeMusic, THEME, MAXSONGS } from './music.js?v=f20df9e4';
-import { FOLK } from './crowd.js?v=f20df9e4';
-import { makePicture } from './picture.js?v=f20df9e4';
-import { makeBlueprint } from './blueprint.js?v=f20df9e4';
-import { makeCrew } from './crew.js?v=f20df9e4';
-import { makeSafety } from './safety.js?v=f20df9e4';
-import { makePaddock } from './paddock.js?v=f20df9e4';
-import { makeShow } from './show.js?v=f20df9e4';
-import { makePeople, looks as faceOf, badges, dressUp, dressed, fromSpec } from './folk.js?v=f20df9e4';
-import { makeMaker, blank, tidy, lidOf, tagFrom } from './maker.js?v=f20df9e4';
-import { own as ownPaint } from './livery.js?v=f20df9e4';
-import { POINTS } from './rules.js?v=f20df9e4';
-import { makeHQ, outline, swatch } from './hq.js?v=f20df9e4';
-import { TYRES, SLICKS, ALL, STOP, choices, makePit, fit, bestFor, twoTypes, lapsOf, surface, worn, laneLat, IN, OUT2 } from './pit.js?v=f20df9e4';
+import { buildCar, TEAMS } from './car.js?v=82d57695';
+import { FONTS } from './livery.js?v=82d57695';
+import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=82d57695';
+import * as K from './circuit.js?v=82d57695';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=82d57695';
+import { buildWorld } from './world.js?v=82d57695';
+import { makeFinish, mirrored, mirrorU } from './look.js?v=82d57695';
+import { makeSteps, LEVEL } from './school.js?v=82d57695';
+import { makeRace, lineup, PACE, OT } from './race.js?v=82d57695';
+import { ONE_TYPE } from './rules.js?v=82d57695';
+import * as C from './career.js?v=82d57695';
+import * as PR from './press.js?v=82d57695';
+import { makeWall } from './wall.js?v=82d57695';
+import { makeLink, newCode, cleanCode, canLink, VER, SEATS } from './link.js?v=82d57695';
+import { makeTwin, gridFor, cleanNick, okTeam } from './friend.js?v=82d57695';
+import { makeField } from './field.js?v=82d57695';
+import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=82d57695';
+import { makeRain } from './rain.js?v=82d57695';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=82d57695';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=82d57695';
+import { makePad } from './pad.js?v=82d57695';
+import { makeSound } from './sound.js?v=82d57695';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=82d57695';
+import { makeMusic, GAME, MAXSONGS } from './music.js?v=82d57695';
+import { FOLK } from './crowd.js?v=82d57695';
+import { makePicture } from './picture.js?v=82d57695';
+import { makeBlueprint } from './blueprint.js?v=82d57695';
+import { makeCrew } from './crew.js?v=82d57695';
+import { makeSafety } from './safety.js?v=82d57695';
+import { makePaddock } from './paddock.js?v=82d57695';
+import { makeShow } from './show.js?v=82d57695';
+import { makePeople, looks as faceOf, badges, dressUp, dressed, fromSpec } from './folk.js?v=82d57695';
+import { makeMaker, blank, tidy, lidOf, tagFrom } from './maker.js?v=82d57695';
+import { own as ownPaint } from './livery.js?v=82d57695';
+import { POINTS } from './rules.js?v=82d57695';
+import { makeHQ, outline, swatch } from './hq.js?v=82d57695';
+import { TYRES, SLICKS, ALL, STOP, choices, makePit, fit, bestFor, twoTypes, lapsOf, surface, worn, laneLat, IN, OUT2 } from './pit.js?v=82d57695';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK + (AIR.wet > .1 ? '-wet' : '') : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); return true; } catch { return false; } }, get works() { try { localStorage.setItem('solara-try', '1'); localStorage.removeItem('solara-try'); return true; } catch { return false; } } };
 // careers are kept in four places. The first one is where the only career used to be
@@ -252,7 +252,7 @@ const S = makeCar(), clock = makeClock(S), ai = makeAI(.95), helper = makeHelper
 const NOTE = { Easy: 'Brakes for every corner and follows the road. Steer to move across it.', Normal: 'You brake and steer. The car slows down for you if you are late, and helps you round the corner.', Expert: 'Very little help with steering, none with braking. You can slide it.', Pro: 'No help at all. Wheels lock and spin.' };
 const NEW = (() => { try { if (!store.get('cfg', null) && !/"cfg"/.test(window.name)) store.set('hello', 1); } catch { } return !!store.get('hello', 0); })();
 let lesson = null; // the driving lesson while it runs
-const cfg = Object.assign({ level: touchy ? 'Easy' : 'Normal', aids: null, team: 'Solara', night: 0, fans: true, radio: 'all', dvoice: 'ACH', music: 1, steer: 'slide', wheel: 5, dmg: 1, event: 'race', sky: 'dry', skyN: 7, laps: 5, pace: null, auto: null, gfx: 'auto', snd: 1, tags: true, map: 'live', rules: 'relaxed', sc: true, dnf: true, seat: 0, fps: 'auto', count: false, rumble: true, slot: 0 }, store.get('cfg', {})); if (!AIDS[cfg.level]) cfg.level = 'Normal'; if (!VOICES.some(v => v[0] === cfg.dvoice)) cfg.dvoice = cfg.dvoice === 'b' ? 'NGA' : 'ACH'; if (!cfg.aids || !(cfg.v >= 3)) cfg.aids = { ...AIDS[cfg.level] }; if (!(cfg.v >= 4)) cfg.laps = 5; cfg.v = 4; if (!(cfg.slot >= 0 && cfg.slot < SLOTN)) cfg.slot = 0; let career = C.upgrade(store.get(slotKey(cfg.slot), null)), names = store.get('names', null); try { const w = JSON.parse(window.name.split('|').slice(1).join('|')); if (!career && w.career && !store.works) career = C.upgrade(w.career); names ||= w.names; if (w.cfg && !store.get('cfg', null)) Object.assign(cfg, w.cfg); if (w.tune) store.tune = w.tune; window.name = `track-${K.TRACK}|${JSON.stringify({ ...w, then: null })}`; } catch { } names ||= {}; rename(names); if (self !== top && cfg.steer === 'tilt') cfg.steer = 'slide'; // a page inside another page is not given the motion sensors
+const cfg = Object.assign({ level: touchy ? 'Easy' : 'Normal', aids: null, team: 'Solara', night: 0, fans: true, radio: 'all', dvoice: 'ACH', music: 1, steer: 'slide', wheel: 5, dmg: 1, event: 'race', sky: 'dry', skyN: 7, laps: 5, pace: null, auto: null, gfx: 'auto', snd: 1, tags: true, map: 'live', rules: 'relaxed', sc: true, dnf: true, seat: 0, fps: 'auto', count: false, rumble: true, slot: 0 }, store.get('cfg', {})); if (!AIDS[cfg.level]) cfg.level = 'Normal'; if (!VOICES.some(v => v[0] === cfg.dvoice)) cfg.dvoice = cfg.dvoice === 'b' ? 'NGA' : 'ACH'; if (!cfg.aids || !(cfg.v >= 3)) cfg.aids = { ...AIDS[cfg.level] }; if (!(cfg.v >= 4)) cfg.laps = 5; cfg.v = 4; if (!(cfg.slot >= 0 && cfg.slot < SLOTN)) cfg.slot = 0; let career = C.upgrade(store.get(slotKey(cfg.slot), null)), names = store.get('names', null); try { const w = JSON.parse(window.name.split('|').slice(1).join('|')); if (!career && w.career && !store.works) career = C.upgrade(w.career); names ||= w.names; if (w.cfg && !store.get('cfg', null)) Object.assign(cfg, w.cfg); if (Array.isArray(w.tune)) store.tune = w.tune; window.name = `track-${K.TRACK}|${JSON.stringify({ ...w, then: null })}`; } catch { } names ||= {}; rename(names); if (self !== top && cfg.steer === 'tilt') cfg.steer = 'slide'; // a page inside another page is not given the motion sensors
 // the circuit chosen in the menu. The game goes there only when a session starts
 let goal = !THEN && K.TRACKS[cfg.goal] ? cfg.goal : K.TRACK; const there = () => K.TRACKS[goal];
 const save = () => store.set('cfg', lesson ? { ...cfg, event: lesson.back, sky: lesson.sky } : cfg), autoGas = () => cfg.auto ?? (touchy && cfg.level === 'Easy' && !pad.live);
@@ -291,13 +291,13 @@ function aids() { press('[data-alone]', b => (b.dataset.alone === 'true') === !!
 // team radio: what is said also shows as text. The voice files are fetched only when a race needs them
 const radio = makeRadio({ show(who, text, code) { const id = who ? who + text : ''; if (radio.shown === id) return; radio.shown = id; $('radio').hidden = !who; if (!who) return; $('radio').className = who; $('radio').querySelector('b').textContent = who === 'r' ? byCode[code]?.[0] || '' : who === 'd' ? inCareer() ? meName() : friendly() ? nick() : mine()[0] : { e: 'Engineer', s: 'Strategist', b: 'Team principal' }[who]; $('radiot').textContent = text; } }); let voice = null;
 function air() { radio.on = cfg.radio !== 'off' && !race?.watch; radio.few = cfg.radio === 'key'; radio.voice = asLead() ? voiceFor(career.as) : inCareer() ? career.you?.voice || cfg.dvoice : voiceFor(mine()[1]); radio.rival = inCareer() ? career.rival : null; if (!radio.on) radio.clear(); if (noise && !voice) voice = makeVoice(noisy, noise); if (voice) { voice.level(cfg.snd * 1.15); if (radio.on && race) voice.warm(radio.voice); } radio.sound = cfg.snd ? voice : null; }
-// music for the menus and ceremonies: the theme, and any songs added from this device
+// music for the menus and ceremonies: the game's songs, and any songs added from this device
 const music = makeMusic({ store, changed(song) { const b = $('open4'); b.textContent = 'Music'; b.title = song ? `Playing: ${song.name}` : ''; const p = document.querySelector('.playing'); if (p) p.textContent = song ? `Now playing: ${song.name}` : 'Nothing is playing'; } });
 function tune() { const on = mode === 'menu' || mode === 'podium'; music.step(noisy, on && !!cfg.snd && cfg.music > 0 && !document.hidden, (cfg.snd < 1 ? .5 : 1) * cfg.music * (radio.talking || voice?.busy ? .3 : mode === 'podium' ? .8 : hq.open ? .75 : 1), mode === 'podium'); }
-function songs() { const list = el('div'), note = el('p', 'soft', ''), file = Object.assign(el('input'), { type: 'file', multiple: true, accept: 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac', hidden: true }), draw = () => { const own = music.songs, one = s => el('div', 'hr', el('span', 'ht', el('b', '', s.name)), btn('Play', () => { music.pick(s.id); }), ...(s.id ? [btn('Remove', async () => { await music.remove(s.id); draw(); })] : own.length ? [Object.assign(btn(music.set.theme ? 'In the mix' : 'Left out', () => { music.theme(!music.set.theme); draw(); }), { ariaPressed: String(music.set.theme) })] : [])); list.replaceChildren(one(THEME), ...own.map(one)); };
+function songs() { const list = el('div'), note = el('p', 'soft', ''), file = Object.assign(el('input'), { type: 'file', multiple: true, accept: 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac', hidden: true }), draw = () => { const own = music.songs, one = s => el('div', 'hr', el('span', 'ht', el('b', '', s.name)), btn('Play', () => { music.pick(s.id); }), ...(!s.url ? [btn('Remove', async () => { await music.remove(s.id); draw(); })] : own.length ? [Object.assign(btn(music.mixed(s.id) ? 'In the mix' : 'Left out', () => { music.mix(s.id, !music.mixed(s.id)); draw(); }), { ariaPressed: String(music.mixed(s.id)) })] : [])); list.replaceChildren(...[...GAME, ...own].map(one)); };
   file.onchange = async () => { note.textContent = 'Adding'; const before = music.songs.length, bad = await music.add([...file.files]); file.value = ''; const n = music.songs.length - before; note.textContent = [n ? `${n} song${n > 1 ? 's' : ''} added.` : '', ...bad.map(b => b + '.'), music.kept ? '' : 'This browser cannot keep songs, so they stay only until you close the game.'].filter(Boolean).join(' '); draw(); if (n) music.pick(music.songs[before].id); }; draw();
   const vol = el('div', 'seg'); vol.setAttribute('role', 'group'); vol.setAttribute('aria-label', 'Menu music'); for (const [t, v] of [['On', 1], ['Quiet', .4], ['Off', 0]]) { const b = btn(t, () => { cfg.music = v; aids(); for (const q of vol.children) q.setAttribute('aria-pressed', q === b); }, ''); b.setAttribute('aria-pressed', cfg.music === v); vol.append(b); }
-  sheet('Menu music', [el('p', 'soft', `Add up to ${MAXSONGS} songs from this device. They play in the menus and stay on this device only.`), el('div', 'opt', el('span', '', 'Music'), vol), el('p', 'playing', music.now ? `Now playing: ${music.now.name}` : 'Nothing is playing'), list, note, file], btn('Add songs', () => file.click(), 'big'), btn('Next song', () => music.skip()), btn('Done', shut)); }
+  sheet('Menu music', [el('p', 'soft', `Add up to ${MAXSONGS} of your own songs. They stay on this device only.`), el('div', 'opt', el('span', '', 'Music'), vol), el('p', 'playing', music.now ? `Now playing: ${music.now.name}` : 'Nothing is playing'), list, note, file], btn('Add songs', () => file.click(), 'big'), btn('Next song', () => music.skip()), btn('Done', shut)); }
 const say = (t, kind = '', s = 2.8) => { $('msg').textContent = t; $('msg').className = kind; $('msg').hidden = false; msgT = s; };
 for (const n in TEAMS) { const b = document.createElement('button'); b.dataset.n = n; b.append(swatch(n), el('span', '', TEAMS[n].name), el('em', '', String(TEAMS[n].car))); b.title = `${TEAMS[n].name}. Car rating ${TEAMS[n].car}`; b.onclick = () => setTeam(n); $('teams').append(b); }
 for (const k in K.TRACKS) { const o = K.outline(k), b = document.createElement('button'); b.dataset.go = k; b.setAttribute('aria-pressed', k === goal); b.title = `${K.TRACKS[k].note}. ${o.km.toFixed(1)} km, ${o.corners} corners`; b.append(outline(k), el('span', '', K.TRACKS[k].name), el('small', '', `${o.km.toFixed(1)} km, ${o.corners} corners`));
