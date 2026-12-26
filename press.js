@@ -1,7 +1,7 @@
 // The press: what they ask after a race, what your answer does, and the stories they write. Plain data and sums, no drawing here.
-import * as C from './career.js?v=82d57695';
-import * as K from './circuit.js?v=82d57695';
-import { TEAMS, KEYS, byCode, strength } from './teams.js?v=82d57695';
+import * as C from './career.js?v=c2d46b24';
+import * as K from './circuit.js?v=c2d46b24';
+import { TEAMS, KEYS, byCode, strength } from './teams.js?v=c2d46b24';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), pick = (c, a) => a[Math.floor(C.roll(c) * a.length)];
 const full = k => byCode[k]?.[0] || 'A rival', last = k => full(k).split(' ').at(-1), me = c => C.nameOf(c), mine = c => me(c).split(' ').at(-1), teamOf = (c, k) => KEYS.find(t => c.seats[t].includes(k)), place = t => K.TRACKS[t]?.name || 'the race', up = s => s[0].toUpperCase() + s.slice(1);
 const PAPERS = ['Grid Weekly', 'The Pit Board', 'Race Day', 'Sector Three', 'The Paddock Post'];

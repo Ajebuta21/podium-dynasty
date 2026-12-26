@@ -1,12 +1,12 @@
 // The ceremonies on the main straight. After a race: the top three with trophies and champagne. In a career: signing for a team, a new season, and the award for the driver of the season.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=82d57695';
+import * as K from './circuit.js?v=c2d46b24';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GRIP, makePeople, makeCast, looks, dressed, solve, ROW } from './folk.js?v=82d57695';
-import { clock } from './flow.js?v=82d57695';
-import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=82d57695';
-import { FONTS } from './livery.js?v=82d57695';
-import { TEAMS, BRANDS } from './teams.js?v=82d57695';
+import { GRIP, makePeople, makeCast, looks, dressed, solve, ROW } from './folk.js?v=c2d46b24';
+import { clock } from './flow.js?v=c2d46b24';
+import { at as clip, pose as posed, mix, long, stroll, stand, ease, span, along } from './move.js?v=c2d46b24';
+import { FONTS } from './livery.js?v=c2d46b24';
+import { TEAMS, BRANDS } from './teams.js?v=c2d46b24';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), go = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, mixp = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 // treads to climb by: [x from, x to, z from, z to, height], on the platform
 const TREAD = [[-1.12, -.675, .62, 1.24, .27], [-1.12, -.675, -.62, .62, .54], [-.675, .675, 2.41, 2.98, .19]], EDGE = 4.8, RISE = [[EDGE, EDGE + .5, .15]];

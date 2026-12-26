@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=82d57695';
-import { worn } from './pit.js?v=82d57695';
-import { original, byCode } from './teams.js?v=82d57695';
-import { CLIPS, STAMP } from './voices.js?v=82d57695';
+import * as K from './circuit.js?v=c2d46b24';
+import { worn } from './pit.js?v=c2d46b24';
+import { original, byCode } from './teams.js?v=c2d46b24';
+import { CLIPS, STAMP } from './voices.js?v=c2d46b24';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -63,7 +63,7 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
     if (t > 7 && once('start')) { const d = me.grid - me.pos; R.say([d >= 2 ? 'launch.2' : d <= -2 ? 'launch.4' : null, `pos.${me.pos}.1`], { pri: 2, ttl: 7 }); m.pos = m.told = me.pos; m.posAt = t; m.done.one = true; }
     pitLane(dt, { race, S, me, lap, laps, t });
     // places won and lost, once they have settled. A fight that goes back and forth is told once, when it is over
-    if (m.done.one && !P.on && !S.wreck) { if (me.pos !== m.pos) { m.pos = me.pos; m.posT = 0; } else m.posT = (m.posT || 0) + dt; const n = me.pos, was = m.told; if (n !== was && m.posT > 1.5) { const up = n < was, big = up ? (n === 1 ? 'gain.7' : n <= 3 && was > 3 ? 'gain.6' : n <= 10 && was > 10 ? 'gain.5' : null) : was === 1 ? 'loss.6' : was <= 3 && n > 3 ? 'loss.5' : was <= 10 && n > 10 ? 'loss.4' : null, news = big && !said.has(big); if (news || t - (m.posAt ?? -99) > 24) { R.say([news ? big : null, news && n === 1 ? null : `pos.${n}.1`], { pri: 2, ttl: 5, tag: 'pos' }); m.told = n; m.posAt = t; } } }
+    if (m.done.one && !P.on && !S.wreck) { if (me.pos !== m.pos) { m.pos = me.pos; m.posT = 0; } else m.posT = (m.posT || 0) + dt; const n = me.pos, was = m.told; if (n !== was && m.posT > 1.5) { const up = n < was, big = race?.dash && n > 1 && was > 1 ? null : up ? (n === 1 ? 'gain.7' : n <= 3 && was > 3 ? 'gain.6' : n <= 10 && was > 10 ? 'gain.5' : null) : was === 1 ? 'loss.6' : was <= 3 && n > 3 ? 'loss.5' : was <= 10 && n > 10 ? 'loss.4' : null, news = big && !said.has(big); if (news || t - (m.posAt ?? -99) > 24) { R.say([news ? big : null, news && n === 1 ? null : `pos.${n}.1`], { pri: 2, ttl: 5, tag: 'pos' }); m.told = n; m.posAt = t; } } }
     // a new lap: only the ones that matter
     if (lap > m.lap) { m.lap = lap; const left = laps - lap + 1, half = laps >= 6 && lap === Math.floor(laps / 2) + 1, next = me.plan?.stops.find(s => !s.used); R.say(left === 1 ? 'laps.1.1' : left === 5 && laps > 8 ? 'half.2' : half ? 'half.1' : left === 3 && laps > 5 ? 'laps.3.1' : null, { pri: left === 1 ? 2 : 1, ttl: 14, tag: 'laps' }); if (next && !P.call && lap === next.lap - 1) R.say('plan.4', { ttl: 16 }); m.gapLap = false; }
     tyres(dt, { S, me, lap, laps }); harm(dt, S, race);
@@ -119,9 +119,9 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   R.grid = at => { line = []; hush(); R.say(at === 1 ? ['pole.1', 'd.win'] : at === 2 ? ['pole.2', 'd.thanks'] : at <= 10 ? ['pole.3', 'd.ok'] : ['pole.4', 'd.bad'], { pri: 2, ttl: 20 }); };
 
   // ---- the flag. o: { pos, grid, wins (before today), mate (their place), margin, hope, crash, team, first (who won), rival (their place) }
-  R.finish = o => { const n = o.pos, ok = { pri: 2, ttl: 60 }; line = []; hush(); R.say(`finish.${n}.1`, { ...ok, pri: 3 }); const lead = m?.led && o.grid === 1, duel = o.rival ? (n < o.rival ? 't.beat' : 't.lost') : null;
-    if (n === 1) { const w = o.career && !o.wins ? 'win.5' : o.grid >= 10 ? 'win.3' : HOME[o.team] === K.TRACK ? 'win.8' : o.margin !== null && o.margin < 1.2 ? 'win.6' : lead ? 'win.4' : o.wins >= 3 && odds(.5) ? 'win.7' : any('win', 1, 2); R.say(['d.win', w, 'd.thanks'], ok); R.say(any('boss.win', 1, 2, 3), ok); }
-    else { if (n <= 3) R.say(['d.podium', 'good.1'], ok); else if (o.crash && n > 10) R.say(['d.bad', 'boss.bad.2'], ok); else if (n < o.hope - 2) R.say(['good.2', 'd.thanks'], ok); else if (n === 4 || n === 11) R.say(['bad.4', 'd.bad'], ok); else if (n <= 10) R.say(['good.3', duel || (o.mate && n < o.mate ? 'good.4' : null)], ok); else R.say([any('bad', 1, 2, 3), 'd.bad', n > o.hope + 5 ? any('boss.bad', 1, 3) : null], ok); if (duel) R.say(duel, ok); if (o.first && them(o.first, 'win')) R.say([them(o.first, 'win'), them(o.first, 'thanks')], ok); } if (m) m.kind = 'over'; };
+  R.finish = o => { const n = o.pos, ok = { pri: 2, ttl: 60 }; line = []; hush(); /* a sprint has no podium, and points only for the first eight */ R.say(o.dash && [2, 3, 9, 10].includes(n) ? `pos.${n}.1` : `finish.${n}.1`, { ...ok, pri: 3 }); const lead = m?.led && o.grid === 1, duel = o.rival ? (n < o.rival ? 't.beat' : 't.lost') : null;
+    if (o.dash && n < 4) R.say([n === 1 ? 'd.win' : null, 'good.1', 'd.thanks', duel], ok); else if (n === 1) { const w = o.career && !o.wins ? 'win.5' : o.grid >= 10 ? 'win.3' : HOME[o.team] === K.TRACK ? 'win.8' : o.margin !== null && o.margin < 1.2 ? 'win.6' : lead ? 'win.4' : o.wins >= 3 && odds(.5) ? 'win.7' : any('win', 1, 2); R.say(['d.win', w, 'd.thanks'], ok); R.say(any('boss.win', 1, 2, 3), ok); }
+    else { if (n <= 3) R.say(['d.podium', 'good.1'], ok); else if (o.crash && n > 10) R.say(['d.bad', 'boss.bad.2'], ok); else if (n < o.hope - 2) R.say(['good.2', 'd.thanks'], ok); else if (n === 4 || n === 11) R.say(['bad.4', 'd.bad'], ok); else if (n <= (o.dash ? 8 : 10)) R.say(['good.3', duel || (o.mate && n < o.mate ? 'good.4' : null)], ok); else R.say([any('bad', 1, 2, 3), 'd.bad', n > o.hope + 5 ? any('boss.bad', 1, 3) : null], ok); if (duel) R.say(duel, ok); if (o.first && them(o.first, 'win')) R.say([them(o.first, 'win'), them(o.first, 'thanks')], ok); } if (m) m.kind = 'over'; };
   R.over = () => { line = []; hush(); R.say(['d.fine', 'd.bad'], { pri: 3, ttl: 8 }); };
   // the last race of a season: the champion is heard, whoever it is
   R.champion = team => { said.clear(); R.say(['title.1', 'd.title', any('title', 3), any('boss.title', 1, 2), team ? 'title.2' : null], { pri: 3, ttl: 9 }); }; R.teamTitle = () => R.say(['title.2', 'boss.title.2'], { pri: 3, ttl: 9 }); R.theirTitle = code => { said.clear(); R.say(CLIPS[code] ? [`@${code}.title`, `@${code}.thanks`] : null, { pri: 3, ttl: 9 }); };

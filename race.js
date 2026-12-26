@@ -1,10 +1,10 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=82d57695';
-import { makeCar, makeAI, AIDS } from './physics.js?v=82d57695';
-import { AIR, clear, wearRate } from './weather.js?v=82d57695';
-import { gripAt, SLICKS, BURST, lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS, IN, OUT2 } from './pit.js?v=82d57695';
-import { ONE_TYPE } from './rules.js?v=82d57695';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=82d57695';
+import * as K from './circuit.js?v=c2d46b24';
+import { makeCar, makeAI, AIDS } from './physics.js?v=c2d46b24';
+import { AIR, clear, wearRate } from './weather.js?v=c2d46b24';
+import { gripAt, SLICKS, BURST, lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS, IN, OUT2 } from './pit.js?v=c2d46b24';
+import { ONE_TYPE } from './rules.js?v=c2d46b24';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=c2d46b24';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 // Overtake Mode: cross the detection point, at the last corner, within a second of the car ahead, and the next lap brings about three seconds of extra electric power
