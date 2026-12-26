@@ -1,6 +1,6 @@
 // Race replays. Every race writes down where each car is, fifteen times a second, in a few bytes per car.
 // Watching it again puts those values back into the same cars, so the race's own cameras, crews and sounds draw it.
-import * as K from './circuit.js?v=1732d332';
+import * as K from './circuit.js?v=a1ac6668';
 const RATE = 15, BLOCK = 256, NF = 5, NB = 20, LIMIT = 60 * 25; // samples per second, samples per block, numbers and bytes per car, the longest recording in seconds
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), GROUND = ['road', 'kerb', 'tarmac', 'grass', 'gravel'], KIND = ['S', 'M', 'H', 'I', 'W'];
 const near = a => Math.atan2(Math.sin(a), Math.cos(a)), cell = s => ((Math.floor(s / K.DS) % K.N) + K.N) % K.N;

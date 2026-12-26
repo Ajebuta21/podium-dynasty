@@ -1,7 +1,7 @@
 // The career, in two kinds. Driver: you are only a driver, with contracts, rivals, your own money and your own skills; the team runs itself. Team: you run the team, and each season you race as one of its two drivers, with parts, buildings, sponsors and a teammate to hire. Plain data and sums, no drawing here.
-import { POINTS } from './rules.js?v=1732d332';
-import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength, feel, seconds, AGE, enlist } from './teams.js?v=1732d332';
-import { junior } from './juniors.js?v=1732d332';
+import { POINTS } from './rules.js?v=a1ac6668';
+import { TEAMS, KEYS, DRIVERS, byCode, BRANDS, POOL, SLOTS, strength, feel, seconds, AGE, enlist } from './teams.js?v=a1ac6668';
+import { junior } from './juniors.js?v=a1ac6668';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), copy = o => JSON.parse(JSON.stringify(o));
 // the season: circuit, night, laps, and how likely rain is there
 export const ROUNDS = [['bahrain', 1, 5, 0], ['suzuka', 0, 5, .4], ['kyalami', 0, 7, .25], ['monaco', 0, 7, .25], ['montreal', 0, 5, .4], ['silverstone', 0, 7, .45], ['spa', 0, 5, .55], ['zandvoort', 0, 7, .4], ['monza', 0, 7, .2], ['singapore', 1, 5, .4], ['austin', 0, 5, .15], ['interlagos', 1, 10, .45]].map(([track, night, laps, wet]) => ({ track, night, laps, wet, sprint: ['montreal', 'silverstone', 'zandvoort', 'singapore'].includes(track) }));

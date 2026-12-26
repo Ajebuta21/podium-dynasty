@@ -205,44 +205,44 @@ body.replay #hud>*:not(#tags),body.replay #touch,body.replay #camb,body.replay #
 <section class="screen" id="report" hidden><div class="card"><div id="repcar" style="grid-row:1/4"></div><h2 id="reph">Heavy crash</h2><p id="rep"></p><div class="go"><button class="big" id="fixit">Back on track</button><button class="line" id="over">Restart</button></div></div></section>
 <script type="module">
 import * as THREE from 'three';
-import { buildCar, TEAMS } from './car.js?v=1732d332';
-import { FONTS } from './livery.js?v=1732d332';
-import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=1732d332';
-import * as K from './circuit.js?v=1732d332';
-import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=1732d332';
-import { buildWorld } from './world.js?v=1732d332';
-import { makeFinish, mirrored, mirrorU } from './look.js?v=1732d332';
-import { makeSteps, LEVEL } from './school.js?v=1732d332';
-import { makeRace, lineup, PACE, OT } from './race.js?v=1732d332';
-import { ONE_TYPE } from './rules.js?v=1732d332';
-import * as C from './career.js?v=1732d332';
-import * as PR from './press.js?v=1732d332';
-import { makeWall } from './wall.js?v=1732d332';
-import { makeLink, newCode, cleanCode, canLink, VER, SEATS } from './link.js?v=1732d332';
-import { makeTwin, gridFor, cleanNick, okTeam } from './friend.js?v=1732d332';
-import { makeField } from './field.js?v=1732d332';
-import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=1732d332';
-import { makeRain } from './rain.js?v=1732d332';
-import { shadeWith, carSaver, LEAN } from './lean.js?v=1732d332';
-import { rolling, ownTyres, strip, carcass } from './cabin.js?v=1732d332';
-import { makePad } from './pad.js?v=1732d332';
-import { makeSound } from './sound.js?v=1732d332';
-import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=1732d332';
-import { makeMusic, GAME, MAXSONGS } from './music.js?v=1732d332';
-import { FOLK } from './crowd.js?v=1732d332';
-import { makePicture } from './picture.js?v=1732d332';
-import { makeBlueprint } from './blueprint.js?v=1732d332';
-import { makeCrew } from './crew.js?v=1732d332';
-import { makeSafety } from './safety.js?v=1732d332';
-import { makePaddock } from './paddock.js?v=1732d332';
-import { makeTape, makeReplay } from './replay.js?v=1732d332';
-import { makeShow } from './show.js?v=1732d332';
-import { makePeople, looks as faceOf, badges, dressUp, dressed, fromSpec } from './folk.js?v=1732d332';
-import { makeMaker, blank, tidy, lidOf, tagFrom } from './maker.js?v=1732d332';
-import { own as ownPaint } from './livery.js?v=1732d332';
-import { POINTS } from './rules.js?v=1732d332';
-import { makeHQ, outline, swatch } from './hq.js?v=1732d332';
-import { TYRES, SLICKS, ALL, STOP, choices, makePit, fit, bestFor, twoTypes, lapsOf, surface, worn, laneLat, IN, OUT2 } from './pit.js?v=1732d332';
+import { buildCar, TEAMS } from './car.js?v=a1ac6668';
+import { FONTS } from './livery.js?v=a1ac6668';
+import { kitOf, feel, seconds, DRIVERS, KEYS, SLOTS, BRANDS, tagOf, byCode, rename, original, strength, dress } from './teams.js?v=a1ac6668';
+import * as K from './circuit.js?v=a1ac6668';
+import { makeCar, makeAI, makeClock, makeHelper, makeWheel, AIDS } from './physics.js?v=a1ac6668';
+import { buildWorld } from './world.js?v=a1ac6668';
+import { makeFinish, mirrored, mirrorU } from './look.js?v=a1ac6668';
+import { makeSteps, LEVEL } from './school.js?v=a1ac6668';
+import { makeRace, lineup, PACE, OT } from './race.js?v=a1ac6668';
+import { ONE_TYPE } from './rules.js?v=a1ac6668';
+import * as C from './career.js?v=a1ac6668';
+import * as PR from './press.js?v=a1ac6668';
+import { makeWall } from './wall.js?v=a1ac6668';
+import { makeLink, newCode, cleanCode, canLink, VER, SEATS } from './link.js?v=a1ac6668';
+import { makeTwin, gridFor, cleanNick, okTeam } from './friend.js?v=a1ac6668';
+import { makeField } from './field.js?v=a1ac6668';
+import { AIR, SKIES, makeWeather, steady as evenly, clear, wetK } from './weather.js?v=a1ac6668';
+import { makeRain } from './rain.js?v=a1ac6668';
+import { shadeWith, carSaver, LEAN } from './lean.js?v=a1ac6668';
+import { rolling, ownTyres, strip, carcass } from './cabin.js?v=a1ac6668';
+import { makePad } from './pad.js?v=a1ac6668';
+import { makeSound } from './sound.js?v=a1ac6668';
+import { makeRadio, makeVoice, VOICES, voiceFor } from './radio.js?v=a1ac6668';
+import { makeMusic, GAME, MAXSONGS } from './music.js?v=a1ac6668';
+import { FOLK } from './crowd.js?v=a1ac6668';
+import { makePicture } from './picture.js?v=a1ac6668';
+import { makeBlueprint } from './blueprint.js?v=a1ac6668';
+import { makeCrew } from './crew.js?v=a1ac6668';
+import { makeSafety } from './safety.js?v=a1ac6668';
+import { makePaddock } from './paddock.js?v=a1ac6668';
+import { makeTape, makeReplay } from './replay.js?v=a1ac6668';
+import { makeShow } from './show.js?v=a1ac6668';
+import { makePeople, looks as faceOf, badges, dressUp, dressed, fromSpec } from './folk.js?v=a1ac6668';
+import { makeMaker, blank, tidy, lidOf, tagFrom } from './maker.js?v=a1ac6668';
+import { own as ownPaint } from './livery.js?v=a1ac6668';
+import { POINTS } from './rules.js?v=a1ac6668';
+import { makeHQ, outline, swatch } from './hq.js?v=a1ac6668';
+import { TYRES, SLICKS, ALL, STOP, choices, makePit, fit, bestFor, twoTypes, lapsOf, surface, worn, laneLat, IN, OUT2 } from './pit.js?v=a1ac6668';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, still = matchMedia('(prefers-reduced-motion:reduce)').matches, touchy = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && innerWidth < 950;
 const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`, own = k => /^(best|trace|bests)$/.test(k) ? k + '-' + K.TRACK + (AIR.wet > .1 ? '-wet' : '') : k, store = { get(k, d) { k = own(k); try { return JSON.parse(localStorage.getItem('solara-' + k)) ?? d; } catch { return d; } }, set(k, v) { k = own(k); try { localStorage.setItem('solara-' + k, JSON.stringify(v)); return true; } catch { return false; } }, get works() { try { localStorage.setItem('solara-try', '1'); localStorage.removeItem('solara-try'); return true; } catch { return false; } } };
 // careers are kept in four places. The first one is where the only career used to be
@@ -361,7 +361,7 @@ function pickLead() { if (!C.canPick(career)) return; const two = [career.as, C.
 function split() { const T = TEAMS[career.team].name, way = (k, a, b) => { const q = btn('', () => { C.choose(career, k); keep(); $('sheet').hidden = true; wear(); base(); }, 'offer deal1'); q.append(el('span', '', el('b', '', a), el('small', '', b))); return q; }; sheet('Two careers now', [el('p', 'soft', 'Driving and running the team are now separate careers. Your results, car and skills stay as they are. Pick how this one goes on.'), way('driver', 'Driver', `You only drive for ${T}. You keep your ${C.cash(career.purse)} and get ${C.cash(C.share(career))} from the team when you step down as team principal.`), way('team', 'Team principal', `You run ${T} and race as one of its two drivers. Your own money joins the team budget. No more contracts with other teams.`)], btn('Back', shut)); }
 // a contract offer as a button: what they pay, for how long, and what they expect
 const bid = (o, f, c = career) => { const T = TEAMS[o.team], b = btn('', f, 'offer deal1'), v = c ? C.carOf(c, o.team) : T.car; b.append(swatch(o.team), el('span', '', el('b', '', o.stay ? `Stay with ${T.name}` : T.name), el('small', '', `Car rated ${Math.round(v)}. ${C.cash(o.pay)} a race for ${o.years} season${o.years > 1 ? 's' : ''}`), el('small', '', `They want ${o.goal === 1 ? 'the title' : `${C.nth(o.goal)} or better in the championship`}, and pay ${C.cash(o.bonus)} for it`))); return b; };
-const BOSS = { Mako: 'Theo Wolfram', Corsa: 'Fredo Vasari', Solara: 'Andrew Stellan', Nordlys: 'Laurent Mekkes', Piuma: 'Alan Permain', Volta: 'Flavio Briano', Dalton: 'Ayo Komatsuya', Kessler: 'Jonas Wheatleigh', Fenwick: 'James Vowell', Harrow: 'Andy Cowells', Monarch: 'Graeme Lowden' }, bossOf = t => ({ name: BOSS[t], boss: true, look: 'boss' + t }), meIn = team => ({ name: meName(), code: myCode(), woman: career.you ? career.you.look.w : cfg.dvoice === 'NGA', team, me: true });
+const BOSS = { Mako: 'Theo Wolfram', Corsa: 'Fredo Vasari', Solara: 'Andrew Stellan', Nordlys: 'Laurent Mekkes', Piuma: 'Alan Permain', Volta: 'Flavio Briano', Dalton: 'Ayo Komatsuya', Kessler: 'Jonas Wheatleigh', Fenwick: 'James Vowell', Harrow: 'Andy Cowells', Monarch: 'Grant Lowdell' }, bossOf = t => ({ name: BOSS[t], boss: true, look: 'boss' + t }), meIn = team => ({ name: meName(), code: myCode(), woman: career.you ? career.you.look.w : cfg.dvoice === 'NGA', team, me: true });
 // ---- your own driver: the panel beside the figure in the menu
 const maker = makeMaker($('maker'), { el, btn, change() { suitUp(); }, say(v) { if (noise && !voice) air(); if (voice && cfg.snd && cfg.radio !== 'off') voice.play('d.win', v).catch(() => { }); }, back() { unmake(); }, done(d) { const edit = maker.edit, then = maker.then; if (edit) { const { name, style, ...you } = d; career.name = name; career.you = { ...you, style: career.you?.style || 'all' }; keep(); } else store.set('maker', d); unmake(); if (edit) base('driver'); else then?.(); } });
 function create(edit = false, then = null) { const d = edit ? career.you ? { ...career.you, name: career.name } : { ...blank(), name: career.name, tag: myTag(), num: TEAMS[career.team].num | 0 || 1, voice: cfg.dvoice, lid: null } : store.get('maker', null) || { ...blank(), voice: cfg.dvoice === 'NGA' ? 'ACH' : cfg.dvoice }; maker.edit = edit; maker.then = then; turn1 = 0; if (!maker.on) { dusk = nightTo; if (dusk) setNight(0, true); } document.body.classList.add('making'); maker.open(d, { title: edit ? 'Your driver' : 'Create your driver', go: edit ? 'Save' : 'Continue', fresh: !edit, tab: 'who' }); cut = true; }
