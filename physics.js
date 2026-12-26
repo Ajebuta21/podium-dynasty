@@ -1,8 +1,8 @@
 // The car on the road: tyre grip with downforce, weight on two axles, kerbs, grass, gravel, walls and damage.
 // Also the computer driver, and the timing and track-limit rules. No drawing here, so it can be tested alone.
-import * as K from './circuit.js?v=a1ac6668';
-import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=a1ac6668';
-import { wearTyres } from './pit.js?v=a1ac6668';
+import * as K from './circuit.js?v=2f7e7c83';
+import { TRACK_LIMITS, JUMP_START, KIND } from './rules.js?v=2f7e7c83';
+import { wearTyres } from './pit.js?v=2f7e7c83';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign;
 const FRONT = 1.72, REAR = 1.68, BASE = FRONT + REAR, WIDE = .98; // axle distances and half width of the car
 const UP = [0, 26, 36, 46, 56, 66.5, 77, 87];
@@ -18,15 +18,17 @@ export function makeWheel() { let x = 0; return (dt, key, analog, V, sens = 1) =
   if (analog !== null && !key) { x += clamp(analog - x, -14 * dt, 14 * dt); return x; }
   const calm = clamp(1.12 - V / 190, .62, 1), rate = key === 0 ? 7.5 : sgn(key) !== sgn(x) && Math.abs(x) > .02 ? 14 : (6.8 - 3 * Math.abs(x)) * calm * sens; x += clamp(key - x, -rate * dt, rate * dt); return x; }; }
 
+export const BENT = .4, OFF = [.6, .7]; // from here on half the front wing is gone, and from here on the whole front or rear wing
 export function makeCar(s = K.slot(0).s, lat = K.slot(0).lat) {
   const fresh = () => ({ fw: 0, rw: 0, floor: 0, eng: 0, w: [0, 0, 0, 0] });
-  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, ot: 0, over: false, hot: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, tow: 0, tune: 1, base: 1, craft: 1, rainy: 0, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
+  const c = { v: 0, u: 0, w: 0, yaw: 0, x: 0, z: 0, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, steer: 0, wings: 0, open: false, gear: 1, up: 0, down: 0, cut: 0, rpm: 0, g: 0, gl: 0, soc: .8, kw: 0, boost: false, ot: 0, over: false, hot: false, surface: 'road', wheels: ['road', 'road', 'road', 'road'], slip: 0, slipF: 0, dmg: fresh(), lost: [], flat: -1, blow: false, hit: 0, contact: null, tc: 0, abs: 0, esc: 0, spin: 0, wreck: null, crash: null, frail: 1, nose: 1, fws: 1, tow: 0, tune: 1, base: 1, craft: 1, rainy: 0, tyre: null, tf: 1, tr: 1, tg: 1, aero: 1, i: 0, s: 0, lat: 0, off: false, get wing() { return c.dmg.fw; } };
   // v forward speed, u sideways speed (right +), w turning speed (right +)
   c.put = (s, lat = 0) => { const p = K.place(s, lat); Object.assign(c, { v: 0, u: 0, w: 0, yaw: Math.atan2(p.tz, p.tx), x: p.x, z: p.z, i: p.i, thr: 0, brk: 0, thrT: 0, brkT: 0, delta: 0, gear: 1, slip: 0, hit: 0, boost: false, ot: 0, over: false, hot: false, open: false, wings: 0, g: 0, gl: 0, kw: 0, wreck: null, crash: null, contact: null, spin: 0, tc: 0, abs: 0, esc: 0 }); where(); };
+  c.front = () => c.dmg.fw > OFF[0] ? 3 : c.dmg.fw <= BENT ? 0 : c.fws > 0 ? 1 : 2; // what is left of the front wing: 0 all of it, 1 the right end is gone, 2 the left end, 3 nothing
   c.fix = () => { c.dmg = fresh(); c.lost.length = 0; if (c.flat >= 0) { c.flat = -1; if (c.tyre) c.tyre.burst = c.tyre.dist / c.tyre.life + .3; } };
   const where = () => { const L = K.locate(c.x, c.z, c.i); c.i = L.i; c.s = L.s; c.lat = L.lat; };
   const surf = (x, z) => { const L = K.locate(x, z, c.i), a = Math.abs(L.lat), k = L.lat > 0 ? 'R' : 'L'; if (a < K.HALF) return 'road'; const d = a - K.HALF, i = L.i; if (d < K.S['kerb' + k][i]) return 'kerb'; if (d < K.S['run' + k][i]) return 'tarmac'; return K.S['grav' + k][i] > .5 ? 'gravel' : 'grass'; };
-  const hurt = (zone, side, j) => { const D = c.dmg; j *= c.frail; if (!j) return; if (zone === 'fw') { D.fw = clamp(D.fw + Math.max(0, j - 1.6) * .11); hurt(0, side, j * .62); return; } if (zone === 'rw') { D.rw = clamp(D.rw + Math.max(0, j - 3) * .08); D.eng = clamp(D.eng + Math.max(0, j - 5) * .045); hurt(2, side, j * .5); return; }
+  const hurt = (zone, side, j) => { const D = c.dmg; j *= c.frail; if (!j) return; if (zone === 'fw') { if (D.fw < BENT) c.fws = side; D.fw = clamp(D.fw + Math.max(0, j * c.nose - 1.6) * .11); hurt(0, side, j * .62); return; } if (zone === 'rw') { D.rw = clamp(D.rw + Math.max(0, j - 3) * .08); D.eng = clamp(D.eng + Math.max(0, j - 5) * .045); hurt(2, side, j * .5); return; }
     const q = zone + (side > 0 ? 1 : 0); D.w[q] = clamp(D.w[q] + Math.max(0, j - 3.2) * .1); D.floor = clamp(D.floor + Math.max(0, j - 4) * .045); if (zone === 2) D.eng = clamp(D.eng + Math.max(0, j - 8) * .025); if (D.w[q] >= 1 && !c.lost.includes(q)) c.lost.push(q); };
 
   // One hit against a wall: push back, scrub along it, and turn the car about the corner that touched

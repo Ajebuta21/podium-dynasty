@@ -1,9 +1,9 @@
 // Team radio: who speaks, when, and never two at once. The words live in voices.js, the sound in voices-*.mp3
 // The rule: a line is said only if it tells the driver something new or marks a big moment, and no sentence is heard twice in a race
-import * as K from './circuit.js?v=a1ac6668';
-import { worn } from './pit.js?v=a1ac6668';
-import { original, byCode } from './teams.js?v=a1ac6668';
-import { CLIPS, STAMP } from './voices.js?v=a1ac6668';
+import * as K from './circuit.js?v=2f7e7c83';
+import { worn } from './pit.js?v=2f7e7c83';
+import { original, byCode } from './teams.js?v=2f7e7c83';
+import { CLIPS, STAMP } from './voices.js?v=2f7e7c83';
 const near = (a, b) => ((a - b) % K.LENGTH + K.LENGTH * 1.5) % K.LENGTH - K.LENGTH / 2; // metres from b to a along the road
 const GAPS = Object.keys(CLIPS.crew).filter(k => /^gap\.ahead\.\d+/.test(k)).map(k => +k.split('.')[2]).sort((a, b) => a - b);
 const HOME = { Corsa: 'monza', Fenwick: 'silverstone', Harrow: 'silverstone' };
@@ -119,9 +119,9 @@ export function makeRadio({ show = () => { }, rnd = Math.random } = {}) {
   R.grid = at => { line = []; hush(); R.say(at === 1 ? ['pole.1', 'd.win'] : at === 2 ? ['pole.2', 'd.thanks'] : at <= 10 ? ['pole.3', 'd.ok'] : ['pole.4', 'd.bad'], { pri: 2, ttl: 20 }); };
 
   // ---- the flag. o: { pos, grid, wins (before today), mate (their place), margin, hope, crash, team, first (who won), rival (their place) }
-  R.finish = o => { const n = o.pos, ok = { pri: 2, ttl: 60 }; line = []; hush(); /* a sprint has no podium, and points only for the first eight */ R.say(o.dash && [2, 3, 9, 10].includes(n) ? `pos.${n}.1` : `finish.${n}.1`, { ...ok, pri: 3 }); const lead = m?.led && o.grid === 1, duel = o.rival ? (n < o.rival ? 't.beat' : 't.lost') : null;
+  R.finish = o => { const n = o.pos, ok = { pri: 2, ttl: 60 }; line = []; hush(); /* a sprint has no podium, and points only for the first eight */ R.say(o.dash && [2, 3, 9, 10].includes(n) ? `pos.${n}.1` : `finish.${n}.1`, { ...ok, pri: 3 }); const lead = m?.led && o.grid === 1, duel = o.rival ? (n < o.rival ? 't.beat' : 't.lost') : null; let told = false;
     if (o.dash && n < 4) R.say([n === 1 ? 'd.win' : null, 'good.1', 'd.thanks', duel], ok); else if (n === 1) { const w = o.career && !o.wins ? 'win.5' : o.grid >= 10 ? 'win.3' : HOME[o.team] === K.TRACK ? 'win.8' : o.margin !== null && o.margin < 1.2 ? 'win.6' : lead ? 'win.4' : o.wins >= 3 && odds(.5) ? 'win.7' : any('win', 1, 2); R.say(['d.win', w, 'd.thanks'], ok); R.say(any('boss.win', 1, 2, 3), ok); }
-    else { if (n <= 3) R.say(['d.podium', 'good.1'], ok); else if (o.crash && n > 10) R.say(['d.bad', 'boss.bad.2'], ok); else if (n < o.hope - 2) R.say(['good.2', 'd.thanks'], ok); else if (n === 4 || n === 11) R.say(['bad.4', 'd.bad'], ok); else if (n <= (o.dash ? 8 : 10)) R.say(['good.3', duel || (o.mate && n < o.mate ? 'good.4' : null)], ok); else R.say([any('bad', 1, 2, 3), 'd.bad', n > o.hope + 5 ? any('boss.bad', 1, 3) : null], ok); if (duel) R.say(duel, ok); if (o.first && them(o.first, 'win')) R.say([them(o.first, 'win'), them(o.first, 'thanks')], ok); } if (m) m.kind = 'over'; };
+    else { if (n <= 3) R.say(['d.podium', 'good.1'], ok); else if (o.crash && n > 10) R.say(['d.bad', 'boss.bad.2'], ok); else if (n < o.hope - 2) R.say(['good.2', 'd.thanks'], ok); else if (n === 4 || n === 11) R.say(['bad.4', 'd.bad'], ok); else if (n <= (o.dash ? 8 : 10)) R.say(['good.3', (told = !!duel) ? duel : (o.mate && n < o.mate ? 'good.4' : null)], ok); else R.say([any('bad', 1, 2, 3), 'd.bad', n > o.hope + 5 ? any('boss.bad', 1, 3) : null], ok); if (duel && !told) R.say(duel, ok); if (o.first && them(o.first, 'win')) R.say([them(o.first, 'win'), them(o.first, 'thanks')], ok); } if (m) m.kind = 'over'; };
   R.over = () => { line = []; hush(); R.say(['d.fine', 'd.bad'], { pri: 3, ttl: 8 }); };
   // the last race of a season: the champion is heard, whoever it is
   R.champion = team => { said.clear(); R.say(['title.1', 'd.title', any('title', 3), any('boss.title', 1, 2), team ? 'title.2' : null], { pri: 3, ttl: 9 }); }; R.teamTitle = () => R.say(['title.2', 'boss.title.2'], { pri: 3, ttl: 9 }); R.theirTitle = code => { said.clear(); R.say(CLIPS[code] ? [`@${code}.title`, `@${code}.thanks`] : null, { pri: 3, ttl: 9 }); };
