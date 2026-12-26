@@ -2,7 +2,7 @@
 // Ground plane is x/z in metres, y is up. Heading 0 points along +x and right-hand turns are positive.
 const R = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 // Eight real circuits. src/tracks.mjs fits each one to the long, level straight that the pits and the grid need; km, corners [from, to, signed radius, name] and hills [x, z, metres] come with it
-import { TRACKS } from './tracks.js?v=c2d46b24'; export { TRACKS };
+import { TRACKS } from './tracks.js?v=1732d332'; export { TRACKS };
 const OLD = { solara: 'monaco', velden: 'spa', zahra: 'bahrain', monteval: 'suzuka' }; export const real = k => TRACKS[k] ? k : OLD[k] ?? 'monza'; // saves made before the real circuits
 // The choice is kept on this device; changing circuit reloads the page, because everything here is worked out once
 const chosen = () => { let k = globalThis.process?.env?.TRACK; try { k ??= localStorage.getItem('solara-track'); } catch { } if (!k && typeof window !== 'undefined' && /^track-/.test(window.name)) k = window.name.slice(6).split('|')[0]; return real(k); };

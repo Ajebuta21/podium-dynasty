@@ -1,6 +1,6 @@
 // The pit wall: the screen a team boss works from while both cars race. Timing on the left, the two drivers and their orders on the right.
 // The race itself, the cameras and the sound live elsewhere; here is only what you see and press
-import { TYRES, SLICKS, ALL, worn } from './pit.js?v=c2d46b24';
+import { TYRES, SLICKS, ALL, worn } from './pit.js?v=1732d332';
 const el = (t, c, ...kids) => { const e = document.createElement(t); if (c) e.className = c; e.append(...kids); return e; }, txt = (e, v) => { if (e.textContent !== v) e.textContent = v; }, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const btn = (t, f, c = '') => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; }, last = n => n.trim().split(/\s+/).at(-1), PACES = [['save', 'Save tyres'], ['normal', 'Normal'], ['push', 'Push']], TEAM = [['free', 'Free to race'], ['hold', 'Hold position'], ['swap', 'Swap places']];
 export const SPEEDS = [1, 2, 5];

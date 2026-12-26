@@ -1,9 +1,9 @@
 // Make your own driver: name, face, hair, helmet and the way you drive. The figure beside the car changes as you choose. This file holds the choices and the panel; the game draws the driver.
-import { TONES, HAIRS, EYES, CUTS, BEARDS, SIZES, FACES } from './folk.js?v=c2d46b24';
-import { COUNTRIES } from './juniors.js?v=c2d46b24';
-import { VOICES } from './radio.js?v=c2d46b24';
-import { STYLES, SKILL } from './career.js?v=c2d46b24';
-import { clip } from './teams.js?v=c2d46b24';
+import { TONES, HAIRS, EYES, CUTS, BEARDS, SIZES, FACES } from './folk.js?v=1732d332';
+import { COUNTRIES } from './juniors.js?v=1732d332';
+import { VOICES } from './radio.js?v=1732d332';
+import { STYLES, SKILL } from './career.js?v=1732d332';
+import { clip } from './teams.js?v=1732d332';
 export const PAINT = [['White', '#f2f3f4'], ['Silver', '#a9b0b7'], ['Black', '#15171b'], ['Red', '#d8202c'], ['Orange', '#f26a1b'], ['Yellow', '#f7c81e'], ['Green', '#1f9a50'], ['Lime', '#b4dc2c'], ['Teal', '#12a5a0'], ['Sky', '#4fb4ee'], ['Blue', '#1c4fc4'], ['Navy', '#152350'], ['Purple', '#6a35b5'], ['Pink', '#ee5a9c']];
 export const LIDS = ['Blade', 'Sweep', 'Shards', 'Wind', 'Fade', 'Band'];
 // the helmet artwork uses four colours in its own order for each design; here there are three to pick
