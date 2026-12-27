@@ -1,10 +1,10 @@
 // A race between many cars: how rivals follow, pass and defend, what happens when cars touch, and who is where. No drawing here.
-import * as K from './circuit.js?v=2f7e7c83';
-import { makeCar, makeAI, AIDS } from './physics.js?v=2f7e7c83';
-import { AIR, clear, wearRate } from './weather.js?v=2f7e7c83';
-import { gripAt, SLICKS, BURST, lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS, IN, OUT2 } from './pit.js?v=2f7e7c83';
-import { ONE_TYPE } from './rules.js?v=2f7e7c83';
-import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=2f7e7c83';
+import * as K from './circuit.js?v=85bf36a6';
+import { makeCar, makeAI, AIDS } from './physics.js?v=85bf36a6';
+import { AIR, clear, wearRate } from './weather.js?v=85bf36a6';
+import { gripAt, SLICKS, BURST, lapsOf, makePit, fit, worn, rivalPlan, twoTypes, bay, pitOrder, outlook, bestFor, LOSS, IN, OUT2 } from './pit.js?v=85bf36a6';
+import { ONE_TYPE } from './rules.js?v=85bf36a6';
+import { DRIVERS as PEOPLE, TEAMS, KEYS, byCode, strength, kitOf } from './teams.js?v=85bf36a6';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sgn = Math.sign, L = K.LENGTH, wrap = d => ((d + L * 1.5) % L + L) % L - L / 2;
 export const DRIVERS = PEOPLE.filter(d => d[2]);
 // Overtake Mode: cross the detection point, at the last corner, within a second of the car ahead, and the next lap brings about three seconds of extra electric power
@@ -38,7 +38,7 @@ export function makeRace(hero, { roster = null, laps = 3, pace = 'Medium', team 
   // A car parked at the side, or a crash near the end, brings the virtual one: everybody slows down and keeps the gap
   R.sc = null; R.calls = 0; const running = o => !o.gone && !o.out && !o.S.wreck && !o.S.pit.on, leader = () => R.order.find(o => running(o) && o.end === null) || R.order.find(o => !o.gone && !o.out && o.end === null), PITS = K.HALF + 13.6;
   // the most speed a car may carry while it is out: nobody passes, and nobody has to brake hard when it is called
-  R.cap = o => { const c = R.sc; if (!c || o.S.pit.on || o.end !== null) return 1e3; const S = o.S, V = K.IDEAL.V[(S.i + Math.round(S.v * .25 / K.DS)) % K.N], slow = c.kind === 'vsc'; let lim = clamp(V * (slow ? .64 : .95), 14, slow ? 58 : 82), d = 1e9, v = 0; for (const q of all) { if (q === o || !running(q) || q.S.v < 5) continue; const x = wrap(q.S.s - S.s); if (x < -3 || x < 3 && all.indexOf(q) > all.indexOf(o)) continue; /* side by side: one of the two always gives way */ if (x < d) { d = Math.max(0, x); v = q.S.v; } } if (c.on && !c.away) { const x = wrap(c.s - S.s); if (x > 1 && x < d) { d = x; v = c.v; } }
+  R.cap = o => { const c = R.sc; if (!c || o.S.pit.on || o.end !== null) return 1e3; const S = o.S, V = K.IDEAL.V[(S.i + Math.round(S.v * .25 / K.DS)) % K.N], slow = c.kind === 'vsc'; let lim = clamp(V * (slow ? .64 : .95), 14, slow ? 58 : 82), d = 1e9, v = 0; for (const q of all) { if (q === o || !running(q) || q.S.v < 5) continue; const x = wrap(q.S.s - S.s); if (x < -3 || x < 3 && q.pos > o.pos) continue; /* side by side: the one behind in the order gives way */ if (x < d) { d = Math.max(0, x); v = q.S.v; } } if (c.on && !c.away) { const x = wrap(c.s - S.s); if (x > 1 && x < d) { d = x; v = c.v; } }
     if (!slow && o === leader() && (c.away || !c.on)) { const to = wrap(K.START - S.s); lim = Math.min(lim, c.away && to > 0 && to < 110 ? 1e3 : clamp(V * (c.away ? .66 : .56), 14, c.away ? 50 : 42)); } if (d < 420) lim = Math.min(lim, Math.max(4, v + clamp((d - 5.3 - (slow ? 6 : 5 + S.v * .13)) * .34, -9, 24))); return lim + 45 * (1 - clamp(c.t / 5)); };
   const tellAll = (ev, c, o) => { R.safety?.(ev, c, o); R.net?.flag(ev, c, o); }, trouble = o => { const lead = leader(); if (!safety || R.net && !R.net.boss() || quali || R.won || !lead) return; const left = laps - lead.prog / L, big = !!o.S.wreck || o.S.lost.length > 0 && Math.abs(o.S.lat) < K.HALF + 6; if (R.sc) { R.sc.why.push(o); if (big && R.sc.kind === 'sc' && !R.sc.away) { R.sc.phase = R.sc.on ? 'train' : 'call'; R.sc.tt = 0; } return; } if (left < .5) return;
     R.sc = { kind: big && left > 2.1 ? 'sc' : 'vsc', phase: 'call', t: 0, tt: 0, on: false, away: false, why: [o], asked: new Set(), s: 0, lat: 0, v: 0, x: 0, z: 0, yaw: 0, i: 0 }; { const n = Math.floor(lead.prog / L), late = (1 - lead.prog / L + n) * K.IDEAL.T * 1.7 < 42; R.sc.home = Math.min(laps - 2, n + (late ? 1 : 0)); R.sc.cheap = R.sc.kind === 'sc' && R.sc.home > n; } R.calls++; tellAll('out', R.sc, o); };
@@ -89,6 +89,7 @@ export function makeRace(hero, { roster = null, laps = 3, pace = 'Medium', team 
       if (slow && fd < 60 || !held && o.cool <= 0 && !quali && !R.sc && o.end === null && R.t > 4 && (dive || straight && R.t > 9 && gap < 5 + V * .05 + Math.max(0, close) * 1.5 && close > -.5 && (gap + 1.5) / (Math.max(0, close) + 2.6 + (S.ot > 0 ? 1.6 : 0)) < (turn - V * .5) / V)) { const r = K.HALF - 1.2 - q.lat, l = K.HALF - 1.2 + q.lat, inn = inner > 0 ? r : l, out = inner > 0 ? l : r; o.side = slow ? (r > l ? 1 : -1) : inn > 3 ? inner : out > 3 && !dive ? -inner : 0; if (o.side && !slow && all.some(p => p !== o && p !== front && !p.gone && !p.S.pit.on && Math.abs(wrap(p.S.s - q.s)) < 9 && (p.S.lat - q.lat) * o.side > 1)) o.side = 0; /* that side is taken */ if (o.side) { o.mark = front; o.pull = 0; want = clamp(q.lat + o.side * (slow ? 3.6 : 3.15), -K.HALF + 1.2, K.HALF - 1.2); } }
       else if (straight && turn > V * .9 && fd < 48 && !quali && R.t > 11) want = clamp(q.lat, -K.HALF + 1.2, K.HALF - 1.2); } // in the slipstream
     if (front) { const q = front.S, slow = lame(q), apart = Math.abs(S.lat - q.lat); if (apart < 2.2) { const gap = Math.max(0, fd - 6.1 - (o.mark || straight ? 0 : V * .06)); cap = q.v + gap * (slow ? .42 : .62) + (o.mark && !slow ? 2.5 + 1.5 * o.bold : 0); if (slow) cap = Math.min(cap, Math.sqrt(q.v * q.v + 2 * 22 * gap)); cap = Math.max(cap, slow && fd < 14 ? 5 : 0); } }
+    if (R.sc) cap = Math.min(cap, R.cap(o)); // following somebody never lifts the limit behind the safety car
     // one move to cover the inside when a faster car is coming, made early and held; never into a car already there
     if (!o.mark && rear && !quali && !R.sc && o.end === null && R.t > 8 && straight && turn < V * 6 && turn > V * 1.4 && rd > 9 && rd < 26 && !(o.boss && rear.boss) && rear.S.v - V > (rear.hum ? .8 - .5 * o.spite : .8) && o.held !== TI[S.i] && nerve(o, rear) > .4) { o.held = TI[S.i]; o.cover = rnd() < .75 + (rear.hum ? .2 * o.spite : 0) ? clamp(inner * (K.HALF - 3.4), -K.HALF + 1.2, K.HALF - 1.2) : null; }
     if (o.cover != null) { if (o.held !== TI[S.i] || !straight || turn < V * .7 || o.mark) o.cover = null; else if (want === null || front) want = o.cover; }

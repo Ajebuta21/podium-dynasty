@@ -1,11 +1,11 @@
 // The other cars on track. Each is a light copy of the real car: same shape and artwork, one drawing per car, fewer triangles far away.
 import * as THREE from 'three';
-import * as K from './circuit.js?v=2f7e7c83';
-import { TYRES } from './pit.js?v=2f7e7c83';
-import { LEAN } from './lean.js?v=2f7e7c83';
-import { treaded } from './cabin.js?v=2f7e7c83';
-import { mirrored } from './look.js?v=2f7e7c83';
-import { OFF } from './physics.js?v=2f7e7c83';
+import * as K from './circuit.js?v=85bf36a6';
+import { TYRES } from './pit.js?v=85bf36a6';
+import { LEAN } from './lean.js?v=85bf36a6';
+import { treaded } from './cabin.js?v=85bf36a6';
+import { mirrored } from './look.js?v=85bf36a6';
+import { OFF } from './physics.js?v=85bf36a6';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SHEET = { Paint_Chassis: [0, 0, .5, .5], Paint_EngineCover: [.5, 0, .5, .5], Paint_Wings: [0, .5, .5, .5], Paint_Sidepod_R: [.5, .5, .25, .25], Paint_Sidepod_L: [.75, .5, .25, .25], Paint_Helmet: [.64, .755, .355, .1775], Visor: [.64, .94, .11, .055] }; // left, top, width, height
 

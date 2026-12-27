@@ -1,12 +1,12 @@
 // Procedural open-wheel race car. Units: metres. +X = forward, +Y = up, +Z = right-hand side.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEAMS, applyLivery, tyres, yours } from './livery.js?v=2f7e7c83';
-import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=2f7e7c83';
-import { glove as realGlove, build as realBody } from './folk.js?v=2f7e7c83';
-import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=2f7e7c83';
-import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=2f7e7c83';
-import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=2f7e7c83';
+import { TEAMS, applyLivery, tyres, yours } from './livery.js?v=85bf36a6';
+import { piece, skinOf, join, hand, CLOTH, add as vadd, sub as vsub, mix as vmix, unit, cross as vcross, dot as vdot } from './body.js?v=85bf36a6';
+import { glove as realGlove, build as realBody } from './folk.js?v=85bf36a6';
+import { headAt, crownAt, SHIELD, shieldAt, rise, CROWN } from './lid.js?v=85bf36a6';
+import { FACE, BUTTONS, DIALS, drawFace, drawLeds, drawScreen } from './dash.js?v=85bf36a6';
+import { WIDE, cabinMaterials, paintCabin, buildCabin, treaded } from './cabin.js?v=85bf36a6';
 export { TEAMS };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -459,11 +459,11 @@ export function buildCar() {
     const Q = parts.SteeringWheel.quaternion.copy(Zq).multiply(q.setFromAxisAngle(V(1, 0, 0), steer * LOCK));
     parts.Helmet.rotation.set(steer * .15, -look, g * .016); { const pu = pull(up), pd = pull(down); parts.Paddle_R.rotation.y = -pu * .15; parts.Paddle_L.rotation.y = pd * .15; for (const [k, v] of [['R', pu], ['L', pd]]) { const o = parts['Hand_' + k].getObjectByName('Hand_' + k + '_glove'); if (o?.morphTargetInfluences) o.morphTargetInfluences[0] = 1 - v; o && (o.userData.pull = v); } } // two fingers pull the paddle in and let it spring back; // braking throws the head forward
     for (const m of [1, -1]) { // each hand turns freely about its grip; pick the angle that keeps the wrist straightest
-      let best; const N = 24, cost = [], up = -m * steer, slip = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -steer * LOCK * .30).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), .33 + .10 * up)); // up: this hand is the high one. The palm slips round the grip a little, so the wrist need not follow the whole turn
-      const solve = a => { tugs.R = pull(up); tugs.L = pull(down); const hq = slip.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x + .020 * up, SH.y + .024 * up, SH.z * m);
+      let best; const N = 24, cost = [], hi = -m * steer, slip = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -steer * LOCK * .30).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), .33 + .10 * hi)); // hi: this hand is the high one. The palm slips round the grip a little, so the wrist need not follow the whole turn
+      const solve = a => { tugs.R = pull(up); tugs.L = pull(down); const hq = slip.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), T = V(-.092, -.004, .022 * m).applyQuaternion(hq).add(V(0, 0, GX * m)).applyQuaternion(Q).add(PIV), S0 = V(SH.x + .020 * hi, SH.y + .024 * hi, SH.z * m);
         const e = T.clone().sub(S0); let d = e.length(); e.normalize();
         const slack = (UA + FA_) * .985, reach = Math.max(0, d - slack + .03); const give = Math.min(.09, reach * reach / (reach + .03) * 1.6); S0.addScaledVector(e, give); d = Math.min(d - give, slack); // the shoulder blade slides forward before the arm locks out
-        const ca = (UA * UA + d * d - FA_ * FA_) / (2 * UA * d), P = V(0, -1, (.34 + (up > 0 ? .55 : .20) * up) * m); P.addScaledVector(e, -P.dot(e)).normalize();
+        const ca = (UA * UA + d * d - FA_ * FA_) / (2 * UA * d), P = V(0, -1, (.34 + (hi > 0 ? .55 : .20) * hi) * m); P.addScaledVector(e, -P.dot(e)).normalize();
         const E = S0.clone().addScaledVector(e, UA * ca).addScaledVector(P, UA * Math.sqrt(1 - ca * ca)), back = V(-.985, -.03, -.165 * m).applyQuaternion(hq).applyQuaternion(Q), fore = T.clone().sub(E).normalize();
         const bend = back.angleTo(fore.clone().negate()); return { a, hq, E, T, S0, fore, n: e.clone().cross(P).normalize(), bend, c: bend * bend + .30 * a * a }; };
       for (let i = 0; i <= N; i++) { const t = solve(lerp(-.55, .55, i / N)); cost.push(t.c); if (!best || t.c < best.c) { best = t; best.i = i; } }
